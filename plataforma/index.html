@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hibrity Platform — Protótipo</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050507; --bg2:#0a0a0d; --card:#121214; --line:rgba(255,255,255,.08);
+  --blue:#2563eb; --blue2:#1a4fb8; --gold:#fbbf24; --green:#10b981; --red:#ef4444;
+  --txt:#fff; --mut:rgba(255,255,255,.55); --mut2:rgba(255,255,255,.35);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--txt);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(37,99,235,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(37,99,235,.05) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0}
+h1,h2,h3,h4,.sora{font-family:Sora,sans-serif}
+a{color:var(--blue);text-decoration:none}
+.hidden{display:none!important}
+
+/* ---------- LOGIN ---------- */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;padding:16px}
+#login::after{content:'';position:absolute;top:-10%;left:10%;width:800px;height:800px;background:radial-gradient(circle,rgba(37,99,235,.12) 0%,transparent 70%);pointer-events:none}
+.login-box{background:linear-gradient(180deg,rgba(18,18,20,.95),rgba(10,10,12,.95));border:1px solid var(--line);border-radius:20px;padding:40px 36px;width:420px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.6);position:relative;z-index:1}
+.logo{font-family:Sora;font-weight:900;font-size:26px;text-align:center;background:linear-gradient(90deg,#2563eb,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.login-box h1{font-size:20px;text-align:center;margin:8px 0 4px}
+.login-box .sub{text-align:center;color:var(--mut);font-size:13px;margin-bottom:22px}
+label{display:block;font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+input,select,textarea{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:14px;background:var(--bg2);color:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 22px;font-weight:700;font-size:14px;background:linear-gradient(135deg,#1a4fb8,#2563eb);color:#fff;transition:filter .15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#111}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff}
+.btn.sm{padding:8px 14px;font-size:12px}
+.btn.full{width:100%}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- SHELL ---------- */
+#shell{display:none;min-height:100vh;position:relative;z-index:1}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:12px 20px;background:rgba(5,5,7,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+#topbar .brand{font-family:Sora;font-weight:800;font-size:17px}
+#topbar .brand span{background:linear-gradient(90deg,#2563eb,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+#topbar .spacer{flex:1}
+.plan-pill{padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(251,191,36,.14);color:var(--gold);border:1px solid rgba(251,191,36,.3);cursor:pointer}
+.seg{display:flex;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg div{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;color:var(--mut);cursor:pointer}
+.seg div.active{background:var(--blue);color:#fff}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#fbbf24);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#111;cursor:pointer}
+#layout{display:flex;min-height:calc(100vh - 60px)}
+#sidebar{width:225px;background:var(--bg2);border-right:1px solid var(--line);padding:18px 12px;flex-shrink:0}
+#sidebar .nav-item{display:flex;gap:10px;align-items:center;color:var(--mut);padding:11px 12px;border-radius:10px;font-size:14px;font-weight:500;cursor:pointer;margin-bottom:2px}
+#sidebar .nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+#sidebar .nav-item.active{background:var(--blue);color:#fff}
+#sidebar .divider{border-top:1px solid var(--line);margin:12px 6px}
+#sidebar .section{font-size:10px;font-weight:700;letter-spacing:1px;color:var(--mut2);text-transform:uppercase;padding:0 12px;margin-bottom:6px}
+#main{flex:1;padding:28px 32px;min-width:0;max-width:1200px}
+
+/* ---------- COMMON ---------- */
+.page-title{font-size:24px;margin-bottom:4px}
+.page-sub{color:var(--mut);font-size:13.5px;margin-bottom:24px}
+.card{background:linear-gradient(180deg,rgba(18,18,20,.9),rgba(10,10,12,.9));border:1px solid var(--line);border-radius:14px;padding:20px;transition:border-color .15s,box-shadow .15s}
+.card.clickable{cursor:pointer}
+.card.clickable:hover{border-color:rgba(251,191,36,.4);box-shadow:0 0 0 1px rgba(251,191,36,.3) inset,0 20px 60px rgba(37,99,235,.15)}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.stat .num{font-family:Sora;font-size:28px;font-weight:800}
+.stat .lbl{color:var(--mut);font-size:12.5px;margin-top:2px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.badge .dot{width:6px;height:6px;border-radius:50%}
+.b-prod{background:rgba(16,185,129,.15);color:var(--green)}.b-prod .dot{background:var(--green)}
+.b-mig{background:rgba(37,99,235,.18);color:#7ea6ff}.b-mig .dot{background:#7ea6ff}
+.b-proto{background:rgba(251,191,36,.15);color:var(--gold)}.b-proto .dot{background:var(--gold)}
+.b-off{background:rgba(255,255,255,.08);color:var(--mut2)}.b-off .dot{background:var(--mut2)}
+.b-gen{background:rgba(168,85,247,.18);color:#c084fc}.b-gen .dot{background:#c084fc}
+.b-new{background:rgba(168,85,247,.18);color:#c084fc}.b-new .dot{background:#c084fc}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.chip{padding:7px 15px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);cursor:pointer}
+.chip.active{background:var(--blue);border-color:var(--blue);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mut2);font-size:11px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
+.pill{padding:2px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.p-free{background:rgba(255,255,255,.08);color:var(--mut)}
+.p-pro{background:rgba(37,99,235,.18);color:#7ea6ff}
+.p-biz{background:rgba(251,191,36,.15);color:var(--gold)}
+
+/* ---------- APP GRID ---------- */
+#appGrid,.myGrid,.addGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.app-icon{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:12px;background:rgba(37,99,235,.15)}
+.app-card h3{font-size:15px;margin-bottom:4px}
+.app-card .desc{color:var(--mut);font-size:12.5px;line-height:1.5;min-height:38px}
+.app-card .meta{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.app-card .stack{font-size:10.5px;color:var(--mut2);font-family:monospace}
+.add-card{border-style:dashed;border-color:rgba(37,99,235,.4)}
+.add-card .plus{font-size:22px;color:#7ea6ff;font-weight:800;margin-bottom:8px}
+
+/* ---------- MODAL ---------- */
+#modalWrap{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto}
+#modalWrap.show{display:flex}
+#modal{background:var(--bg2);border:1px solid var(--line);border-radius:18px;max-width:640px;width:100%;padding:28px}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.modal-head h2{font-size:19px}
+.x{cursor:pointer;color:var(--mut);font-size:20px;background:none;border:none;line-height:1}
+.feature-list{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.feature-list div{font-size:13px;color:var(--mut);display:flex;gap:7px;align-items:flex-start}
+.feature-list div::before{content:'✓';color:var(--green);font-weight:700}
+.feature-list div.lock::before{content:'🔒'}
+.feature-list div.lock{color:var(--mut2)}
+.kv{display:flex;gap:10px;font-size:13px;margin-top:6px}
+.kv b{color:var(--mut2);font-weight:600;min-width:110px;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.locked-note{margin-top:14px;padding:12px 14px;border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.06);border-radius:10px;font-size:12.5px;color:var(--gold)}
+
+/* ---------- PLANOS ---------- */
+.plan-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-bottom:24px}
+.plan-card{position:relative;display:flex;flex-direction:column}
+.plan-card.cur{border-color:rgba(16,185,129,.5);box-shadow:0 0 0 1px rgba(16,185,129,.3) inset}
+.plan-card .tag{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--green);color:#fff;font-size:10px;font-weight:800;padding:3px 12px;border-radius:999px;text-transform:uppercase;letter-spacing:.5px}
+.plan-card .preco{font-family:Sora;font-size:32px;font-weight:800;margin:10px 0 2px}
+.plan-card .preco small{font-size:13px;color:var(--mut);font-weight:500}
+.plan-card ul{list-style:none;margin:14px 0 18px;flex:1}
+.plan-card li{font-size:13px;color:var(--mut);padding:5px 0;display:flex;gap:8px}
+.plan-card li::before{content:'✓';color:var(--green);font-weight:700}
+.plan-card li.no{color:var(--mut2)}
+.plan-card li.no::before{content:'—';color:var(--mut2)}
+.adapt-box{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.05);border-radius:14px;padding:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.adapt-box .price{font-family:Sora;font-size:20px;font-weight:800;color:var(--gold)}
+
+/* ---------- WIZARD ---------- */
+.steps{display:flex;gap:6px;margin-bottom:26px}
+.step{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08)}
+.step.done{background:var(--blue)}
+.tpl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tpl{padding:16px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:rgba(255,255,255,.02)}
+.tpl:hover{border-color:rgba(37,99,235,.5)}
+.tpl.sel{border-color:var(--gold);background:rgba(251,191,36,.06)}
+.tpl .t-icon{font-size:22px;margin-bottom:8px}
+.tpl h4{font-size:14px;margin-bottom:4px}
+.tpl p{font-size:12px;color:var(--mut);line-height:1.45}
+.gen-log{font-family:monospace;font-size:12.5px;line-height:2;color:var(--mut);background:#000;border:1px solid var(--line);border-radius:10px;padding:16px;min-height:220px}
+.gen-log .ok{color:var(--green)}
+.gen-log .run{color:var(--gold)}
+.spinner{display:inline-block;width:12px;height:12px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.review-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.review-row span:first-child{color:var(--mut)}
+
+/* ---------- RESPONSIVE / UTIL ---------- */
+@media(max-width:820px){
+  #sidebar{display:none}
+  #main{padding:18px}
+  .feature-list{grid-template-columns:1fr}
+}
+.toast{position:fixed;top:70px;right:20px;background:var(--green);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transform:translateY(-10px);transition:all .3s;pointer-events:none;max-width:340px}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<div id="login">
+  <div class="login-box">
+    <div class="logo">HIBRITY</div>
+    <h1>Plataforma de Associados</h1>
+    <p class="sub">Um login. Todos os apps e sistemas prontos para usar.</p>
+    <label>E-mail</label>
+    <input id="email" type="email" placeholder="voce@email.com" value="associado@email.com">
+    <label>Senha</label>
+    <input id="pass" type="password" placeholder="••••••••" value="demo1234">
+    <label>Perfil de demonstração</label>
+    <select id="loginProfile">
+      <option value="user">Associado — Pessoa (R$ 9,99/mês)</option>
+      <option value="biz">Associado — Empresa (R$ 19,99/mês)</option>
+      <option value="hibrity">Operação Hibrity (interno)</option>
+    </select>
+    <button class="btn full" onclick="doLogin()">Entrar na plataforma</button>
+    <p style="text-align:center;color:var(--mut2);font-size:11px;margin-top:18px">Protótipo — autenticação simulada, pronta para plugar no Supabase Auth</p>
+  </div>
+</div>
+
+<!-- ============ SHELL ============ -->
+<div id="shell">
+  <div id="topbar">
+    <div class="brand">HIBRITY <span>PLATFORM</span></div>
+    <div class="spacer"></div>
+    <div class="seg" id="segProfile">
+      <div data-p="user" onclick="setProfile('user')">👤 Associado</div>
+      <div data-p="hibrity" onclick="setProfile('hibrity')">🛠️ Operação</div>
+    </div>
+    <div class="plan-pill" id="planPill" onclick="go('planos')"></div>
+    <div class="avatar" id="userAv" title="Sair (clique)"></div>
+  </div>
+  <div id="layout">
+    <div id="sidebar">
+      <div id="navUser">
+        <div class="section">Meu espaço</div>
+        <div class="nav-item" data-view="meus" onclick="go('meus')">🏠 Meus Aplicativos</div>
+        <div class="nav-item" data-view="planos" onclick="go('planos')">💳 Meu Plano</div>
+        <div class="nav-item" data-view="carteira" onclick="go('carteira')">💰 Carteira Clube</div>
+        <div class="nav-item" onclick="openAdaptacao()">🧩 Adaptar um app p/ mim</div>
+        <div class="divider"></div>
+        <div class="section">Em breve</div>
+        <div class="nav-item" style="opacity:.4">📄 Faturas</div>
+        <div class="nav-item" style="opacity:.4">👥 Indique e ganhe</div>
+        <div class="divider"></div>
+        <div style="padding:0 12px"><button class="btn ghost sm full" onclick="logout()">Sair</button></div>
+      </div>
+      <div id="navHibrity" class="hidden">
+        <div class="section">Operação Hibrity</div>
+        <div class="nav-item" data-view="hub" onclick="go('hub')">🗂️ Hub de Aplicações</div>
+        <div class="nav-item" data-view="nova" onclick="go('nova')">✨ Nova Aplicação</div>
+        <div class="nav-item" data-view="admin" onclick="go('admin')">🛡️ Administração</div>
+        <div class="divider"></div>
+        <div class="section">Em breve</div>
+        <div class="nav-item" style="opacity:.4">📥 Pedidos de adaptação</div>
+        <div class="nav-item" style="opacity:.4">📈 Métricas de uso</div>
+        <div class="divider"></div>
+        <div style="padding:0 12px"><button class="btn ghost sm full" onclick="logout()">Sair</button></div>
+      </div>
+    </div>
+    <div id="main">
+
+      <!-- ===== VIEW: MEUS APPS (associado) ===== -->
+      <div id="view-meus">
+        <h1 class="page-title">Meus Aplicativos</h1>
+        <p class="page-sub">Todos os apps da sua assinatura, prontos para usar. Ative até <b id="limiteTxt"></b> e ative mais quando quiser.</p>
+        <div class="stat-grid">
+          <div class="card stat"><div class="num" id="stAtivos"></div><div class="lbl">apps ativos</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)" id="stDisp"></div><div class="lbl">disponíveis para ativar</div></div>
+          <div class="card stat"><div class="num" style="color:var(--gold)" id="stPlano"></div><div class="lbl" id="stPlanoLbl"></div></div>
+        </div>
+        <h3 class="sora" style="margin:4px 0 12px">Ativos</h3>
+        <div class="myGrid" id="myGrid"></div>
+        <h3 class="sora" style="margin:26px 0 12px">Adicionar do catálogo</h3>
+        <div class="addGrid" id="addGrid"></div>
+      </div>
+
+      <!-- ===== VIEW: PLANOS (associado) ===== -->
+      <div id="view-planos" class="hidden">
+        <h1 class="page-title">Meu Plano</h1>
+        <p class="page-sub">Freemium: todos os apps disponíveis com recursos básicos. Recursos adicionais ao mudar de plano.</p>
+        <div class="plan-grid" id="planGrid"></div>
+        <div class="adapt-box">
+          <div style="flex:1;min-width:240px">
+            <h3 class="sora" style="margin-bottom:6px">🧩 Adaptação sob medida</h3>
+            <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Precisa que um app ou sistema funcione exatamente do seu jeito? Solicite uma adaptação: paga apenas <b>30% adicional sobre o seu plano</b> e nossa equipe personaliza o app para a sua necessidade.</p>
+          </div>
+          <div style="text-align:center">
+            <div class="price" id="adaptPrice"></div>
+            <div style="color:var(--mut2);font-size:11px;margin:4px 0 10px">sua mensalidade com adaptação</div>
+            <button class="btn gold" onclick="openAdaptacao()">Solicitar adaptação</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== VIEW: CARTEIRA (associado) ===== -->
+      <div id="view-carteira" class="hidden">
+        <h1 class="page-title">Carteira Clube Hibrity</h1>
+        <p class="page-sub">Seus créditos da plataforma. Use agora ou guarde e veja o valor crescer.</p>
+        <div class="stat-grid">
+          <div class="card stat"><div class="num" style="color:var(--green)" id="wSaldo"></div><div class="lbl">crédito disponível (usa no plano, Plus ou adaptação)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--gold)" id="wGuardado"></div><div class="lbl" id="wGuardadoLbl">guardado — cresce até o resgate</div></div>
+          <div class="card stat"><div class="num" style="color:#7ea6ff" id="wIndic"></div><div class="lbl">indicações que pagaram 2 mensalidades</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+          <h3 class="sora" style="margin-bottom:8px">🎁 Indique e ganhe</h3>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.6;margin-bottom:12px">Compartilhe seu link: quando seu amigo pagar a 2ª mensalidade, vocês dois ganham <b>R$ 10 de cashback</b> para escolher entre usar agora ou guardar e multiplicar.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <code style="background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12.5px;flex:1;min-width:220px">hibrity.com/i/associado7</code>
+            <button class="btn sm" onclick="copyLink()">Copiar link</button>
+            <button class="btn gold sm" onclick="simIndicacao()">Simular indicação</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:10px">📅 Participação nos Resultados</h3>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Todo ano, no Aniversário Hibrity, <b>1% da receita anual</b> é repartido em créditos entre associados ativos com 6+ meses de casa — ponderado por tempo, plano e indicações. Relatório aberto, sem letra miúda.</p>
+          <table style="margin-top:10px">
+            <thead><tr><th>Relatório do ano (exemplo)</th><th style="text-align:right">Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Receita anual</td><td style="text-align:right">R$ 141.480</td></tr>
+              <tr><td>Custos (infra, equipe, suporte)</td><td style="text-align:right">R$ 89.200</td></tr>
+              <tr><td><b>1% da receita repartido</b></td><td style="text-align:right;color:var(--gold)"><b>R$ 1.414</b></td></tr>
+              <tr><td>Seu crédito (exemplo: 2 anos, plano Empresa, 3 indicações)</td><td style="text-align:right;color:var(--green)"><b>R$ 14,70</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:10px">📜 Regras do Clube</h3>
+          <div style="color:var(--mut);font-size:13px;line-height:2">
+            1. Crédito é emitido pela Hibrity — nunca vendido por dinheiro.<br>
+            2. Crédito disponível vale 100% para plano, Plus e adaptação.<br>
+            3. Guardado: vira <b>1,5x em 12 meses</b> ou <b>2x em 24 meses</b>, resgatável em dinheiro.<br>
+            4. Cashback ganho só libera após o indicado pagar a 2ª mensalidade.<br>
+            5. Regras já emitidas nunca mudam para trás.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="sora" style="margin-bottom:10px">Extrato</h3>
+          <table id="extratoTable"></table>
+        </div>
+      </div>
+
+      <!-- ===== VIEW: HUB (operação) ===== -->
+      <div id="view-hub" class="hidden">
+        <h1 class="page-title">Hub de Aplicações</h1>
+        <p class="page-sub">Catálogo completo da plataforma (visão interna). Clique em um app para ver detalhes.</p>
+        <div class="stat-grid" id="statGrid"></div>
+        <div class="filters" id="filters"></div>
+        <div id="appGrid"></div>
+      </div>
+
+      <!-- ===== VIEW: NOVA APLICACAO (operação) ===== -->
+      <div id="view-nova" class="hidden">
+        <h1 class="page-title">Nova Aplicação</h1>
+        <p class="page-sub">A fábrica de apps: escolha um template, configure e a plataforma gera a aplicação.</p>
+        <div class="steps"><div class="step done" id="st1"></div><div class="step" id="st2"></div><div class="step" id="st3"></div></div>
+
+        <div id="wiz1">
+          <h3 class="sora" style="margin-bottom:14px">1. Escolha o template</h3>
+          <div class="tpl-grid" id="tplGrid"></div>
+          <div style="margin-top:20px;display:flex;justify-content:flex-end">
+            <button class="btn" id="btnStep1" onclick="toStep2()" disabled>Continuar →</button>
+          </div>
+        </div>
+
+        <div id="wiz2" class="hidden">
+          <h3 class="sora" style="margin-bottom:14px">2. Configure a aplicação</h3>
+          <div class="card" style="max-width:480px">
+            <label>Nome da aplicação</label>
+            <input id="cfgName" placeholder="Ex.: Estoque da Padaria São José">
+            <label>Categoria</label>
+            <select id="cfgCat">
+              <option>Gestão</option><option>Financeiro</option><option>Vendas</option>
+              <option>Operações</option><option>Atendimento</option><option>Portal</option>
+            </select>
+            <label>Público</label>
+            <select id="cfgPub"><option>Disponível para Pessoas e Empresas</option><option>Somente Empresas</option><option>Somente Pessoas</option></select>
+            <label style="margin-top:6px">Cor de identidade</label>
+            <select id="cfgColor"><option>Azul Hibrity</option><option>Verde</option><option>Roxo</option><option>Laranja</option></select>
+          </div>
+          <div style="margin-top:20px;display:flex;justify-content:space-between">
+            <button class="btn ghost" onclick="toStep(1)">← Voltar</button>
+            <button class="btn" onclick="toStep3()">Revisar →</button>
+          </div>
+        </div>
+
+        <div id="wiz3" class="hidden">
+          <h3 class="sora" style="margin-bottom:14px">3. Revisão e geração</h3>
+          <div class="card" id="reviewCard" style="max-width:560px;margin-bottom:16px"></div>
+          <div style="display:flex;gap:10px;margin-bottom:22px">
+            <button class="btn ghost" onclick="toStep(2)">← Voltar</button>
+            <button class="btn gold" id="btnGen" onclick="generate()">⚡ Gerar aplicação</button>
+          </div>
+          <div id="genArea" class="hidden">
+            <div class="gen-log" id="genLog"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== VIEW: ADMIN (operação) ===== -->
+      <div id="view-admin" class="hidden">
+        <h1 class="page-title">Administração</h1>
+        <p class="page-sub">Associados, planos e receita da plataforma.</p>
+        <div class="stat-grid">
+          <div class="card stat"><div class="num" style="color:#7ea6ff">2.340</div><div class="lbl">associados ativos</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)">R$ 31.4k</div><div class="lbl">receita mensal (MRR)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--gold)">87</div><div class="lbl">adaptações ativas (+30%)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)">R$ 4.120</div><div class="lbl">reserva de resgates (guardados)</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;border-color:rgba(37,99,235,.35);background:rgba(37,99,235,.05)">
+          <div style="font-size:12px;font-weight:700;color:#7ea6ff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Hibrity</div>
+          <div style="font-size:13.5px;color:var(--mut)">Programa de fidelidade: cashback por indicação/fidelidade + Participação nos Resultados (1% da receita anual, em créditos). Provisionamento da reserva feito mensalmente.</div>
+        </div>
+        <div class="card">
+          <h3 class="sora" style="margin-bottom:12px">Associados (amostra)</h3>
+          <table>
+            <thead><tr><th>Associado</th><th>Plano</th><th>Apps</th><th>Adaptação</th><th>Mensalidade</th></tr></thead>
+            <tbody>
+              <tr><td>associado@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>3/3</td><td>—</td><td>R$ 9,99</td></tr>
+              <tr><td>padaria@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>3/3</td><td>✓ Estoque</td><td>R$ 25,99</td></tr>
+              <tr><td>clinica@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>2/3</td><td>—</td><td>R$ 19,99</td></tr>
+              <tr><td>joana@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>2/3</td><td>✓ Financas</td><td>R$ 12,99</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ============ MODAL ============ -->
+<div id="modalWrap" onclick="if(event.target===this)closeModal()">
+  <div id="modal"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DADOS (mock — depois vem do Supabase) ================= */
+const APPS = [
+  {id:'financo',nome:'Financas',icon:'💰',cat:'Financeiro',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Controle financeiro: contas, lançamentos, gráficos e metas.',
+   features:['Contas e lançamentos','Gráficos e relatórios','Lançamento por foto do recibo','Importação de extrato','Metas e alertas inteligentes','Conciliação automática'],
+   avancado:'Conciliação automática, metas inteligentes e importação de extrato.'},
+  {id:'gesto',nome:'Estoque',icon:'📦',cat:'Gestão',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Estoque e compras: produtos, entrada/saída, fornecedores e recompra.',
+   features:['Controle de produtos','Entrada e saída','Fornecedores','Alertas de estoque mínimo','Compras automáticas','Entrada por NF-e'],
+   avancado:'Compras automáticas e leitura de NF-e.'},
+  {id:'agenda',nome:'Agenda',icon:'📅',cat:'Atendimento',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Agenda de serviços e compromissos com lembretes.',
+   features:['Agenda diária e semanal','Cadastro de clientes','Lembretes','Histórico de atendimentos','Confirmação automática','Encaixe inteligente'],
+   avancado:'Confirmação automática e encaixe inteligente.'},
+  {id:'vendas',nome:'Vendas',icon:'🛒',cat:'Vendas',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'CRM simples: pipeline de vendas, clientes e follow-up.',
+   features:['Cadastro de clientes','Pipeline de vendas','Follow-up','Orçamentos','Relatórios de conversão','Automação de follow-up'],
+   avancado:'Relatórios de conversão e automação de follow-up.'},
+  {id:'anote',nome:'Pedidos',icon:'🍽️',cat:'Atendimento',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Pedidos e delivery: cardápio, mesas, cozinha e entregas.',
+   features:['Cardápio digital','Pedidos de mesa','Delivery','Impressão de comanda','Integração com Agenda','KDS de cozinha'],
+   avancado:'Integração com Agenda e KDS de cozinha.'},
+  {id:'routergo',nome:'Entregas',icon:'🚚',cat:'Operações',pub:'empresa',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Roteirização e gestão de entregas com mapa e motoristas.',
+   features:['Cadastro de entregas','Mapa de rotas','App do motorista','Roteirização automática','Comprovantes','Dispatch automático'],
+   avancado:'Roteirização e dispatch automáticos.'},
+  {id:'equipe',nome:'Equipe',icon:'👥',cat:'Gestão',pub:'empresa',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Gestão de equipe: escalas, ponto e portal do colaborador.',
+   features:['Cadastro de colaboradores','Escalas','Controle de ponto','Portal do colaborador','Espelho de ponto','Integração folha'],
+   avancado:'Espelho de ponto e integração com folha.'},
+  {id:'imobia',nome:'Imóveis',icon:'🏢',cat:'Vendas',pub:'empresa',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Gestão imobiliária: imóveis, contratos, visitas e corretores.',
+   features:['Cadastro de imóveis','Contratos','Agenda de visitas','Portal público do imóvel','Corretores','Avaliação com IA'],
+   avancado:'Portal público e avaliação com IA.'},
+  {id:'manutencao',nome:'Manutenção',icon:'🔧',cat:'Operações',pub:'empresa',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Chamados de manutenção com tickets, chat e setores.',
+   features:['Abertura de chamados','Fila de atendimento','Chat por chamado','Setores e usuários','SLA e prazos','Checklists técnicos'],
+   avancado:'SLA e checklists técnicos.'},
+  {id:'kidscare',nome:'KidsCare',icon:'🧒',cat:'Portal',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Portal de cuidado infantil: rotinas, ocorrências e comunicação.',
+   features:['Rotinas diárias','Ocorrências','Comunicação com família','Agenda da instituição','Relatórios de evolução','Pagamentos e mensalidades'],
+   avancado:'Relatórios de evolução e mensalidades.'},
+  {id:'pagcheck',nome:'Recebimentos',icon:'💳',cat:'Financeiro',pub:'ambos',status:'prod',stack:'Template · Supabase',basic:true,
+   desc:'Controle de recebimentos e conferência de pagamentos.',
+   features:['Registro de recebimentos','Conferência','Lembretes de cobrança','Integração Financas','Link de pagamento','Conciliação'],
+   avancado:'Link de pagamento e conciliação.'},
+  {id:'portalsite',nome:'Meu Site',icon:'🎨',cat:'Portal',pub:'empresa',status:'prod',stack:'Neovizer · Template',basic:true,
+   desc:'Site editável da sua empresa, publicado em minutos.',
+   features:['Editor visual','Temas prontos','Domínio próprio','Formulário de contato','SEO básico','Blog'],
+   avancado:'SEO avançado e blog.'},
+];
+const STATUS = {
+  prod:{label:'Produção',cls:'b-prod'},
+  mig:{label:'Em migração',cls:'b-mig'},
+  proto:{label:'Protótipo',cls:'b-proto'},
+  off:{label:'Arquivado',cls:'b-off'},
+  gen:{label:'Em geração',cls:'b-gen'},
+};
+const TEMPLATES = [
+  {icon:'📦',nome:'Estoque & Compras',desc:'Produtos, entrada/saída, fornecedores e recompra automática.'},
+  {icon:'💰',nome:'Financeiro',desc:'Contas, lançamentos, gráficos e fluxo de caixa.'},
+  {icon:'📅',nome:'Agendamentos',desc:'Agenda de serviços, clientes e lembretes.'},
+  {icon:'🛒',nome:'Vendas / CRM',desc:'Pipeline de vendas, clientes e follow-up.'},
+  {icon:'🍽️',nome:'Pedidos & Delivery',desc:'Cardápio, mesas, delivery e cozinha.'},
+  {icon:'🧒',nome:'Portal de Atendimento',desc:'Portal para clientes ou beneficiários.'},
+  {icon:'🔧',nome:'Chamados',desc:'Tickets, chat e fila de atendimento.'},
+  {icon:'🎨',nome:'Site / Landing',desc:'Site editável gerado pelo Neovizer.'},
+];
+const PLANS = {
+  pessoal:{id:'pessoal',nome:'Pessoal',preco:9.99,apps:3,pub:['ambos'],nivel:'Recursos básicos',
+    perks:['Até 3 apps ao mesmo tempo','Todos os apps do catálogo disponíveis','Recursos básicos de cada app','1 usuário'],
+    no:['Recursos avançados','Adaptação sob medida (disponível como adicional)']},
+  empresa:{id:'empresa',nome:'Empresa',preco:19.99,apps:3,pub:['ambos','empresa'],nivel:'Recursos básicos',
+    perks:['Até 3 sistemas/apps ao mesmo tempo','Apps + sistemas exclusivos para empresas','Recursos básicos de cada app','Multiusuário (3)'],
+    no:['Recursos avançados','Adaptação sob medida (disponível como adicional)']},
+  pessoal_plus:{id:'pessoal_plus',nome:'Pessoal Plus',preco:16.90,apps:5,pub:['ambos'],nivel:'Recursos avançados',sugestao:true,
+    perks:['Até 5 apps ao mesmo tempo','Recursos avançados liberados','1 usuário','Suporte prioritário'],
+    no:['Multiusuário']},
+  empresa_plus:{id:'empresa_plus',nome:'Empresa Plus',preco:34.90,apps:7,pub:['ambos','empresa'],nivel:'Recursos avançados',sugestao:true,
+    perks:['Até 7 sistemas/apps','Recursos avançados liberados','Multiusuário ilimitado','Suporte prioritário'],
+    no:[]},
+};
+const ADAPT_RATE = 0.30;
+
+/* ================= ESTADO ================= */
+let profile = 'user';            // user | hibrity
+let planId = 'pessoal';          // plano do associado
+let myApps = ['financo','agenda','vendas'];   // apps ativos do associado
+let curFilter = 'todos';
+let selTpl = null;
+let step = 1;
+
+/* ================= CARTEIRA (Clube Hibrity) ================= */
+const WALLET = {
+  saldo: 15.00,
+  guardado: [{v: 10.00, mult: 1.5, meses: 12, ganhoEm: '10/10/2026', liberaEm: '10/10/2027'}],
+  indicacoes: 2,
+  extrato: [
+    ['10/12/2026', 'Participação nos Resultados (aniversário)', '+R$ 5,00'],
+    ['10/10/2026', 'Cashback de indicação (guardado)', 'R$ 10,00 → 1,5x'],
+    ['01/10/2026', 'Boas-vindas', '+R$ 5,00'],
+  ],
+};
+const brl = v => 'R$ ' + v.toFixed(2).replace('.',',');
+
+function renderCarteira(){
+  document.getElementById('wSaldo').textContent = brl(WALLET.saldo);
+  const g = WALLET.guardado.reduce((a,x)=>a+x.v*x.mult, 0);
+  document.getElementById('wGuardado').textContent = brl(g);
+  document.getElementById('wGuardadoLbl').textContent = WALLET.guardado.length
+    ? 'guardado — liberam em ' + WALLET.guardado.map(x=>x.liberaEm).join(', ')
+    : 'guardado — cresce até o resgate';
+  document.getElementById('wIndic').textContent = WALLET.indicacoes;
+  document.getElementById('extratoTable').innerHTML =
+    '<thead><tr><th>Data</th><th>Movimento</th><th style="text-align:right">Valor</th></tr></thead><tbody>' +
+    WALLET.extrato.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td style="text-align:right;color:var(--green)">${e[2]}</td></tr>`).join('') +
+    '</tbody>';
+}
+function copyLink(){
+  toast('Link copiado 📋 (simulação)');
+}
+function simIndicacao(){
+  toast('Seu amigo pagou a 2ª mensalidade — cashback liberado! 🎉');
+  setTimeout(()=>openCashback(10, 'Indicação concluída'), 900);
+}
+function openCashback(valor, motivo){
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head"><h2>🎁 Você ganhou ${brl(valor)}</h2><button class="x" onclick="closeModal()">✕</button></div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6">${motivo}. Escolha o que fazer com o crédito:</p>
+    <div style="display:grid;gap:12px;margin-top:16px">
+      <div class="card clickable" style="border-color:rgba(16,185,129,.4)" onclick="usarCashback(${valor})">
+        <b>Usar agora — ${brl(valor)}</b>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Cai no saldo e vale para plano, Plus ou adaptação.</div>
+      </div>
+      <div class="card clickable" style="border-color:rgba(251,191,36,.4)" onclick="guardarCashback(${valor},1.5,12)">
+        <b>Guardar e multiplicar — ${brl(valor*1.5)} em dinheiro</b>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Resgatável em dinheiro após 12 meses de casa.</div>
+      </div>
+      <div class="card clickable" style="border-color:rgba(37,99,235,.4)" onclick="guardarCashback(${valor},2,24)">
+        <b>Guardar mais tempo — ${brl(valor*2)} em dinheiro</b>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Resgatável em dinheiro após 24 meses de casa.</div>
+      </div>
+    </div>`;
+  document.getElementById('modalWrap').classList.add('show');
+}
+function usarCashback(v){
+  WALLET.saldo += v;
+  WALLET.extrato.unshift([hoje(), 'Cashback (uso imediato)', '+R$ ' + v.toFixed(2)]);
+  closeModal(); renderCarteira();
+  toast(brl(v) + ' no saldo ✅');
+}
+function guardarCashback(v, mult, meses){
+  const libera = new Date(Date.now() + meses*30*864e5).toLocaleDateString('pt-BR');
+  WALLET.guardado.push({v, mult, meses, ganhoEm: hoje(), liberaEm: libera});
+  WALLET.extrato.unshift([hoje(), 'Cashback (guardado)', 'R$ ' + v.toFixed(2) + ' → ' + mult + 'x']);
+  closeModal(); renderCarteira();
+  toast('Guardado: ' + brl(v*mult) + ' liberam em ' + libera + ' 🔒');
+}
+function hoje(){ return new Date().toLocaleDateString('pt-BR'); }
+
+const plan = () => PLANS[planId];
+
+/* ================= LOGIN ================= */
+function doLogin(){
+  profile = document.getElementById('loginProfile').value;
+  if(profile === 'biz'){ planId = 'empresa'; profile = 'user'; myApps = ['financo','gesto','routergo']; }
+  if(profile === 'user' && planId!=='empresa'){ planId = 'pessoal'; myApps = ['financo','agenda','vendas']; }
+  const email = document.getElementById('email').value.trim() || 'associado@email.com';
+  document.getElementById('userAv').textContent = email.slice(0,2).toUpperCase();
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('shell').style.display = 'block';
+  applyProfile();
+  if(profile === 'hibrity') renderHub();
+  toast('Bem-vindo à plataforma 👋');
+}
+function logout(){
+  document.getElementById('shell').style.display = 'none';
+  document.getElementById('login').style.display = 'flex';
+}
+document.getElementById('userAv').onclick = logout;
+
+function setProfile(p){
+  profile = p;
+  if(p === 'hibrity' && planId !== 'pessoal') planId = 'pessoal';
+  applyProfile();
+}
+function applyProfile(){
+  document.querySelectorAll('#segProfile div').forEach(d=>d.classList.toggle('active', d.dataset.p===profile));
+  document.getElementById('segProfile').style.display = 'flex';
+  document.getElementById('navUser').classList.toggle('hidden', profile!=='user');
+  document.getElementById('navHibrity').classList.toggle('hidden', profile!=='hibrity');
+  const pill = document.getElementById('planPill');
+  pill.style.display = profile==='user' ? 'inline-flex' : 'none';
+  if(profile==='user') pill.textContent = plan().nome + ' · ' + brl(plan().preco) + '/mês';
+  go(profile==='user' ? 'meus' : 'hub');
+}
+
+/* ================= NAVEGAÇÃO ================= */
+function go(view){
+  document.querySelectorAll('[id^=view-]').forEach(v=>v.classList.add('hidden'));
+  document.getElementById('view-'+view).classList.remove('hidden');
+  document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
+  if(view==='meus') renderMeus();
+  if(view==='planos') renderPlanos();
+  if(view==='carteira') renderCarteira();
+  if(view==='hub') renderHub();
+  if(view==='nova') renderTemplates();
+}
+
+/* ================= MEUS APPS ================= */
+function catalogForMe(){
+  return APPS.filter(a=>plan().pub.includes(a.pub));
+}
+function renderMeus(){
+  const p = plan();
+  document.getElementById('limiteTxt').textContent = p.apps + ' apps';
+  document.getElementById('stAtivos').textContent = myApps.length + '/' + p.apps;
+  document.getElementById('stDisp').textContent = catalogForMe().length - myApps.length;
+  document.getElementById('stPlano').textContent = p.nome;
+  document.getElementById('stPlanoLbl').textContent = brl(p.preco) + '/mês · ' + p.nivel.toLowerCase();
+  const ativos = myApps.map(id=>APPS.find(a=>a.id===id)).filter(Boolean);
+  document.getElementById('myGrid').innerHTML = ativos.map(a=>
+    `<div class="card clickable app-card" onclick="openMeuApp('${a.id}')">
+      <div class="app-icon">${a.icon}</div>
+      <h3>${a.nome}</h3>
+      <div class="desc">${a.desc}</div>
+      <div class="meta"><span class="badge b-prod"><span class="dot"></span>pronto para usar</span><span class="stack">${a.cat}</span></div>
+    </div>`).join('');
+  const disp = catalogForMe().filter(a=>!myApps.includes(a.id));
+  document.getElementById('addGrid').innerHTML = disp.map(a=>
+    `<div class="card clickable app-card add-card" onclick="addApp('${a.id}')">
+      <div class="plus">+</div>
+      <h3>${a.nome}</h3>
+      <div class="desc">${a.desc}</div>
+      <div class="meta"><span class="badge b-mig"><span class="dot"></span>toque para ativar</span><span class="stack">${a.cat}</span></div>
+    </div>`).join('') || '<p style="color:var(--mut);font-size:13px">Todo o catálogo já está ativo. Novos apps aparecem aqui automaticamente. 🎉</p>';
+}
+function addApp(id){
+  if(myApps.includes(id)) return;
+  if(myApps.length >= plan().apps){
+    openLimiteModal();
+    return;
+  }
+  myApps.push(id);
+  renderMeus();
+  toast('App ativado e pronto para usar ✅');
+}
+function removeApp(id){
+  myApps = myApps.filter(x=>x!==id);
+  closeModal();
+  renderMeus();
+  toast('App desativado — pode reativar quando quiser');
+}
+function openMeuApp(id){
+  const a = APPS.find(x=>x.id===id); if(!a) return;
+  const p = plan();
+  const feats = a.features.map((f,i)=>{
+    const locked = i >= 3 && p.id === 'pessoal' || i >= 3 && p.id === 'empresa';
+    return `<div class="${locked?'lock':''}">${f}${locked?' <small>(avançado)</small>':''}</div>`;
+  }).join('');
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div class="app-icon" style="margin:0">${a.icon}</div>
+        <div><h2>${a.nome}</h2><span class="badge b-prod"><span class="dot"></span>pronto para usar</span></div>
+      </div>
+      <button class="x" onclick="closeModal()">✕</button>
+    </div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6">${a.desc}</p>
+    <div class="feature-list">${feats}</div>
+    ${p.id==='pessoal'||p.id==='empresa' ? `<div class="locked-note">🔒 Recursos avançados disponíveis ao mudar de plano: ${a.avancado} <a href="#" onclick="event.preventDefault();closeModal();go('planos')">Ver planos →</a></div>`:''}
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn" onclick="toast('Abrindo ${a.nome}… (simulado)')">Abrir aplicativo</button>
+      <button class="btn ghost" onclick="openAdaptacao('${a.id}')">Adaptar para minha necessidade</button>
+      <button class="btn ghost" onclick="removeApp('${a.id}')">Desativar</button>
+    </div>`;
+  document.getElementById('modalWrap').classList.add('show');
+}
+function openLimiteModal(){
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head"><h2>Limite de ${plan().apps} apps atingido</h2><button class="x" onclick="closeModal()">✕</button></div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.7">Seu plano <b>${plan().nome}</b> permite <b>${plan().apps} apps ativos</b> com recursos básicos.<br><br>Para ativar mais apps <b>e liberar os recursos avançados</b>, mude para um plano superior — ou desative um app que não está usando.</p>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn gold" onclick="closeModal();go('planos')">Ver planos superiores</button>
+      <button class="btn ghost" onclick="closeModal()">Deixar como está</button>
+    </div>`;
+  document.getElementById('modalWrap').classList.add('show');
+}
+
+/* ================= PLANOS ================= */
+function renderPlanos(){
+  const p = plan();
+  const order = ['pessoal','pessoal_plus','empresa','empresa_plus'];
+  document.getElementById('planGrid').innerHTML = order.map(id=>{
+    const pl = PLANS[id];
+    const isCur = id === planId;
+    return `<div class="card plan-card ${isCur?'cur':''}">
+      ${isCur?'<div class="tag">seu plano</div>':''}
+      ${pl.sugestao?'<div class="tag" style="background:var(--blue)">sugestão</div>':''}
+      <h3>${pl.nome}</h3>
+      <div class="preco">${brl(pl.preco)}<small>/mês</small></div>
+      <div style="color:var(--mut2);font-size:12px">${pl.nivel}</div>
+      <ul>${pl.perks.map(x=>`<li>${x}</li>`).join('')}${pl.no.map(x=>`<li class="no">${x}</li>`).join('')}</ul>
+      ${isCur
+        ? '<button class="btn ghost full" disabled>Plano atual</button>'
+        : `<button class="btn ${pl.preco>p.preco?'gold':'ghost'} full" onclick="changePlan('${id}')">${pl.preco>p.preco?'Mudar para este plano':'Voltar para este plano'}</button>`}
+    </div>`;
+  }).join('');
+  document.getElementById('adaptPrice').textContent = brl(p.preco * (1+ADAPT_RATE)) + '/mês';
+}
+function changePlan(id){
+  planId = id;
+  renderPlanos();
+  document.getElementById('planPill').textContent = plan().nome + ' · ' + brl(plan().preco) + '/mês';
+  renderMeus();
+  toast('Plano alterado para ' + plan().nome + ' ✅ (simulação)');
+}
+
+/* ================= ADAPTAÇÃO ================= */
+function openAdaptacao(appId){
+  const p = plan();
+  const opts = APPS.filter(a=>plan().pub.includes(a.pub)).map(a=>`<option value="${a.id}" ${a.id===appId?'selected':''}>${a.nome}</option>`).join('');
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head"><h2>🧩 Adaptação sob medida</h2><button class="x" onclick="closeModal()">✕</button></div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6">Nossa equipe adapta um app ou sistema exatamente para a sua necessidade. Você paga apenas <b>30% adicional sobre o plano</b> — total de <b>${brl(p.preco*(1+ADAPT_RATE))}/mês</b> (hoje: ${brl(p.preco)}).</p>
+    <div style="margin-top:14px">
+      <label>App ou sistema a adaptar</label>
+      <select id="adApp">${opts}</select>
+      <label>Descreva a adaptação desejada</label>
+      <textarea id="adTxt" rows="3" placeholder="Ex.: no Financas, quero lançar as vendas do caixa direto por categoria e receber relatório semanal no WhatsApp"></textarea>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px">
+      <button class="btn gold" onclick="enviarAdaptacao()">Enviar solicitação</button>
+      <button class="btn ghost" onclick="closeModal()">Cancelar</button>
+    </div>`;
+  document.getElementById('modalWrap').classList.add('show');
+}
+function enviarAdaptacao(){
+  const appSel = document.getElementById('adApp');
+  const nome = appSel && appSel.options[appSel.selectedIndex] ? appSel.options[appSel.selectedIndex].text : 'app';
+  closeModal();
+  toast('Solicitação enviada! Nossa equipe responde em até 24h 📩');
+}
+
+/* ================= HUB (operação) ================= */
+function renderHub(){
+  const live = APPS.filter(a=>a.status==='prod').length;
+  document.getElementById('statGrid').innerHTML = `
+    <div class="card stat"><div class="num">${APPS.length}</div><div class="lbl">apps no catálogo</div></div>
+    <div class="card stat"><div class="num" style="color:var(--green)">${live}</div><div class="lbl">em produção</div></div>
+    <div class="card stat"><div class="num" style="color:var(--gold)">2.340</div><div class="lbl">associados</div></div>
+    <div class="card stat"><div class="num" style="color:#7ea6ff">87</div><div class="lbl">adaptações ativas</div></div>`;
+  const cats = ['todos',...new Set(APPS.map(a=>a.cat))];
+  document.getElementById('filters').innerHTML = cats.map(c=>
+    `<div class="chip ${c===curFilter?'active':''}" onclick="setFilter('${c}')">${c==='todos'?'Todos':c}</div>`).join('');
+  renderGrid();
+}
+function setFilter(c){ curFilter = c; renderHub(); }
+function renderGrid(){
+  const list = APPS.filter(a=>curFilter==='todos'||a.cat===curFilter);
+  document.getElementById('appGrid').innerHTML = list.map(a=>{
+    const s = STATUS[a.status];
+    return `<div class="card clickable app-card" onclick="openApp('${a.id}')">
+      <div class="app-icon">${a.icon}</div>
+      <h3>${a.nome}</h3>
+      <div class="desc">${a.desc}</div>
+      <div class="meta">
+        <span class="badge ${s.cls}"><span class="dot"></span>${s.label}</span>
+        <span class="stack">${a.pub==='empresa'?'Empresas':'Pessoas e Empresas'}</span>
+      </div>
+    </div>`;
+  }).join('') || '<p style="color:var(--mut)">Nenhum app nesta categoria.</p>';
+}
+function openApp(id){
+  const a = APPS.find(x=>x.id===id); if(!a) return;
+  const s = STATUS[a.status];
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head">
+      <div style="display:flex;gap:14px;align-items:center">
+        <div class="app-icon" style="margin:0">${a.icon}</div>
+        <div><h2>${a.nome}</h2><span class="badge ${s.cls}"><span class="dot"></span>${s.label}</span></div>
+      </div>
+      <button class="x" onclick="closeModal()">✕</button>
+    </div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6">${a.desc}</p>
+    ${a.features.length?`<div class="feature-list">${a.features.map(f=>`<div>${f}</div>`).join('')}</div>`:''}
+    <div class="kv"><b>Público</b><span>${a.pub==='empresa'?'Somente Empresas':'Pessoas e Empresas'}</span></div>
+    <div class="kv"><b>Stack</b><span style="font-family:monospace;font-size:12.5px">${a.stack}</span></div>
+    <div class="card" style="margin-top:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+      <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Operação</div>
+      <div style="font-size:13.5px;color:var(--mut)">Publicado no catálogo — visível para ${a.pub==='empresa'?'associados Empresa':'todos os associados'} conforme o plano.</div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
+      <button class="btn" onclick="toast('Abrindo aplicação… (simulado)')">Abrir aplicação</button>
+      <button class="btn ghost" onclick="toast('Publicando atualização… (simulado)')">Publicar atualização</button>
+      <button class="btn gold" onclick="closeModal();go('nova')">Gerar versão nova</button>
+    </div>`;
+  document.getElementById('modalWrap').classList.add('show');
+}
+
+/* ================= WIZARD (operação) ================= */
+function renderTemplates(){
+  document.getElementById('tplGrid').innerHTML = TEMPLATES.map((t,i)=>
+    `<div class="tpl ${selTpl===i?'sel':''}" onclick="selTplFn(${i})">
+      <div class="t-icon">${t.icon}</div><h4>${t.nome}</h4><p>${t.desc}</p>
+    </div>`).join('');
+}
+function selTplFn(i){
+  selTpl = i; renderTemplates();
+  document.getElementById('btnStep1').disabled = false;
+}
+function toStep(n){
+  step = n;
+  for(let i=1;i<=3;i++){
+    document.getElementById('wiz'+i).classList.toggle('hidden', i!==n);
+    document.getElementById('st'+i).classList.toggle('done', i<=n);
+  }
+  if(n===3){
+    const t = TEMPLATES[selTpl];
+    document.getElementById('reviewCard').innerHTML = [
+      ['Template', t.icon+' '+t.nome],
+      ['Nome', document.getElementById('cfgName').value || '(sem nome)'],
+      ['Categoria', document.getElementById('cfgCat').value],
+      ['Público', document.getElementById('cfgPub').value],
+      ['Identidade', document.getElementById('cfgColor').value],
+      ['Banco de dados', 'Instância dedicada no Supabase da plataforma'],
+      ['Autenticação', 'Login único da plataforma (SSO)'],
+      ['Deploy', 'Subdomínio: '+(document.getElementById('cfgName').value||'app').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.hibrity.com'],
+    ].map(([k,v])=>`<div class="review-row"><span>${k}</span><b>${v}</b></div>`).join('');
+  }
+}
+function toStep2(){
+  if(selTpl===null) return;
+  toStep(2);
+}
+function generate(){
+  const btn = document.getElementById('btnGen');
+  btn.disabled = true; btn.textContent = 'Gerando…';
+  document.getElementById('genArea').classList.remove('hidden');
+  const log = document.getElementById('genLog');
+  log.innerHTML = '';
+  const t = TEMPLATES[selTpl];
+  const name = document.getElementById('cfgName').value || t.nome;
+  const steps = [
+    ['Criando projeto ' + name, 'projeto criado'],
+    ['Provisionando banco de dados (Supabase)', 'schema aplicado ✓'],
+    ['Configurando login único (SSO da plataforma)', 'auth vinculado ✓'],
+    ['Gerando telas a partir do template ' + t.nome, '12 telas geradas ✓'],
+    ['Aplicando identidade visual', 'tema aplicado ✓'],
+    ['Publicando no catálogo dos associados', 'no ar ✓'],
+  ];
+  let i = 0;
+  function next(){
+    if(i>0) log.innerHTML = log.innerHTML.replace(/<span class="spinner"><\/span>$/,'<span class="ok">✓ ' + steps[i-1][1] + '</span>');
+    if(i>=steps.length){
+      const app = {id:'gen'+Date.now(),icon:t.icon,cat:'Gestão',pub:'ambos',status:'gen',stack:'Template · Supabase',
+        desc:name+' — gerada pela fábrica de apps.',features:['Gerada a partir do template '+t.nome,'Login único da plataforma','Instância dedicada'],
+        avancado:'—'};
+      APPS.unshift(app);
+      document.getElementById('btnGen').disabled = false;
+      document.getElementById('btnGen').textContent = '⚡ Gerar outra aplicação';
+      log.innerHTML += '<br><span class="ok" style="font-size:14px;font-weight:700">🎉 '+name+' publicada no catálogo!</span><br><span style="color:var(--mut2)">Ela já aparece no Hub e disponível para os associados conforme o plano.</span>';
+      toast('Aplicação publicada no catálogo (simulação) 🎉');
+      return;
+    }
+    log.innerHTML += '<div><span class="spinner"></span><span class="run">'+steps[i][0]+'…</span></div>';
+    i++;
+    setTimeout(next, 700);
+  }
+  next();
+}
+
+/* ================= UTIL ================= */
+function closeModal(){ document.getElementById('modalWrap').classList.remove('show'); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
