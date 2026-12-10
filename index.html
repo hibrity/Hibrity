@@ -145,6 +145,7 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
     <div><b class="grad">1</b><span>login para tudo</span></div>
     <div><b class="grad">0</b><span>instalação</span></div>
     <div><b class="grad">7 dias</b><span>grátis para testar</span></div>
+    <div><b class="grad">1.000</b><span>apps no roadmap</span></div>
   </div>
 </section>
 
@@ -208,6 +209,14 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
   </div>
 </section>
 
+<!-- ============ ROADMAP ============ -->
+<section id="roadmap">
+  <div style="text-align:center"><span class="tag">Roadmap</span></div>
+  <h2 class="sec">Rumo a 1.000 apps</h2>
+  <p class="sub">O catálogo cresce toda semana: cada setor ganha apps especializados gerados pela fábrica Hibrity, a partir dos mesmos templates. Estes já estão no plano de produção.</p>
+  <div class="cat-grid" id="roadGrid"></div>
+</section>
+
 <!-- ============ FAQ ============ -->
 <section>
   <div style="text-align:center"><span class="tag">Dúvidas</span></div>
@@ -240,6 +249,7 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="/catalogo-1000.js"></script>
 <script>
 /* ============ DADOS PÚBLICOS ============ */
 const APPS = [
@@ -346,6 +356,14 @@ function toast(msg){
   setTimeout(()=>t.classList.remove('show'), 2800);
 }
 renderCatalog();
+
+function renderRoad(){
+  const m = {};
+  (window.APPS_EXTRA||[]).forEach(a=>{ m[a.cat]=(m[a.cat]||0)+1; });
+  document.getElementById('roadGrid').innerHTML = Object.entries(m).map(([c,n])=>
+    `<div class="app"><div class="ic">🧭</div><h3>${c}</h3><p>${n} apps especializados no plano de produção, gerados a partir dos templates da fábrica Hibrity.</p><div class="try"><b>${n} apps</b><span>no roadmap</span></div></div>`).join('');
+}
+renderRoad();
 </script>
 </body>
 </html>

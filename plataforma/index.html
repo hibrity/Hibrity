@@ -399,6 +399,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 
 <div class="toast" id="toast"></div>
 
+<script src="/catalogo-1000.js"></script>
 <script>
 /* ================= DADOS (mock — depois vem do Supabase) ================= */
 const APPS = [
@@ -527,12 +528,15 @@ const APPS = [
   {id:'agentcobranca',nome:'Agente de Cobrança',icon:'💵',cat:'IA',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
    desc:'Agente que cobra atrasados com educação e registra promessas de pagamento.',features:['Agente que cobra atrasados com educação e registra promessas de pagamento.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Acordo negociado pelo agente com limite definido por você.'}
 ];
+if (window.APPS_EXTRA) APPS.push(...window.APPS_EXTRA);
+
 const STATUS = {
   prod:{label:'Produção',cls:'b-prod'},
   mig:{label:'Em migração',cls:'b-mig'},
   proto:{label:'Protótipo',cls:'b-proto'},
   off:{label:'Arquivado',cls:'b-off'},
   gen:{label:'Em geração',cls:'b-gen'},
+  road:{label:'Roadmap',cls:'b-off'},
 };
 const TEMPLATES = [
   {icon:'📦',nome:'Estoque & Compras',desc:'Produtos, entrada/saída, fornecedores e recompra automática.'},
@@ -687,7 +691,7 @@ function go(view){
 
 /* ================= MEUS APPS ================= */
 function catalogForMe(){
-  return APPS.filter(a=>plan().pub.includes(a.pub));
+  return APPS.filter(a=>plan().pub.includes(a.pub) && a.status!=='road');
 }
 function renderMeus(){
   const p = plan();
