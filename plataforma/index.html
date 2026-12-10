@@ -195,6 +195,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <div class="section">Meu espaço</div>
         <div class="nav-item" data-view="meus" onclick="go('meus')">🏠 Meus Aplicativos</div>
         <div class="nav-item" data-view="planos" onclick="go('planos')">💳 Meu Plano</div>
+        <div class="nav-item" data-view="carteira" onclick="go('carteira')">💰 Carteira Clube</div>
         <div class="nav-item" onclick="openAdaptacao()">🧩 Adaptar um app p/ mim</div>
         <div class="divider"></div>
         <div class="section">Em breve</div>
@@ -248,6 +249,57 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
             <div style="color:var(--mut2);font-size:11px;margin:4px 0 10px">sua mensalidade com adaptação</div>
             <button class="btn gold" onclick="openAdaptacao()">Solicitar adaptação</button>
           </div>
+        </div>
+      </div>
+
+      <!-- ===== VIEW: CARTEIRA (associado) ===== -->
+      <div id="view-carteira" class="hidden">
+        <h1 class="page-title">Carteira Clube Hibrity</h1>
+        <p class="page-sub">Seus créditos da plataforma. Use agora ou guarde e veja o valor crescer.</p>
+        <div class="stat-grid">
+          <div class="card stat"><div class="num" style="color:var(--green)" id="wSaldo"></div><div class="lbl">crédito disponível (usa no plano, Plus ou adaptação)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--gold)" id="wGuardado"></div><div class="lbl" id="wGuardadoLbl">guardado — cresce até o resgate</div></div>
+          <div class="card stat"><div class="num" style="color:#7ea6ff" id="wIndic"></div><div class="lbl">indicações que pagaram 2 mensalidades</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+          <h3 class="sora" style="margin-bottom:8px">🎁 Indique e ganhe</h3>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.6;margin-bottom:12px">Compartilhe seu link: quando seu amigo pagar a 2ª mensalidade, vocês dois ganham <b>R$ 10 de cashback</b> para escolher entre usar agora ou guardar e multiplicar.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <code style="background:#000;border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:12.5px;flex:1;min-width:220px">hibrity.com/i/associado7</code>
+            <button class="btn sm" onclick="copyLink()">Copiar link</button>
+            <button class="btn gold sm" onclick="simIndicacao()">Simular indicação</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:10px">📅 Participação nos Resultados</h3>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Todo ano, no Aniversário Hibrity, <b>1% da receita anual</b> é repartido em créditos entre associados ativos com 6+ meses de casa — ponderado por tempo, plano e indicações. Relatório aberto, sem letra miúda.</p>
+          <table style="margin-top:10px">
+            <thead><tr><th>Relatório do ano (exemplo)</th><th style="text-align:right">Valor</th></tr></thead>
+            <tbody>
+              <tr><td>Receita anual</td><td style="text-align:right">R$ 141.480</td></tr>
+              <tr><td>Custos (infra, equipe, suporte)</td><td style="text-align:right">R$ 89.200</td></tr>
+              <tr><td><b>1% da receita repartido</b></td><td style="text-align:right;color:var(--gold)"><b>R$ 1.414</b></td></tr>
+              <tr><td>Seu crédito (exemplo: 2 anos, plano Empresa, 3 indicações)</td><td style="text-align:right;color:var(--green)"><b>R$ 14,70</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:10px">📜 Regras do Clube</h3>
+          <div style="color:var(--mut);font-size:13px;line-height:2">
+            1. Crédito é emitido pela Hibrity — nunca vendido por dinheiro.<br>
+            2. Crédito disponível vale 100% para plano, Plus e adaptação.<br>
+            3. Guardado: vira <b>1,5x em 12 meses</b> ou <b>2x em 24 meses</b>, resgatável em dinheiro.<br>
+            4. Cashback ganho só libera após o indicado pagar a 2ª mensalidade.<br>
+            5. Regras já emitidas nunca mudam para trás.
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="sora" style="margin-bottom:10px">Extrato</h3>
+          <table id="extratoTable"></table>
         </div>
       </div>
 
@@ -316,6 +368,11 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <div class="card stat"><div class="num" style="color:#7ea6ff">2.340</div><div class="lbl">associados ativos</div></div>
           <div class="card stat"><div class="num" style="color:var(--green)">R$ 31.4k</div><div class="lbl">receita mensal (MRR)</div></div>
           <div class="card stat"><div class="num" style="color:var(--gold)">87</div><div class="lbl">adaptações ativas (+30%)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)">R$ 4.120</div><div class="lbl">reserva de resgates (guardados)</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;border-color:rgba(37,99,235,.35);background:rgba(37,99,235,.05)">
+          <div style="font-size:12px;font-weight:700;color:#7ea6ff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Hibrity</div>
+          <div style="font-size:13.5px;color:var(--mut)">Programa de fidelidade: cashback por indicação/fidelidade + Participação nos Resultados (1% da receita anual, em créditos). Provisionamento da reserva feito mensalmente.</div>
         </div>
         <div class="card">
           <h3 class="sora" style="margin-bottom:12px">Associados (amostra)</h3>
@@ -435,8 +492,75 @@ let curFilter = 'todos';
 let selTpl = null;
 let step = 1;
 
-const plan = () => PLANS[planId];
+/* ================= CARTEIRA (Clube Hibrity) ================= */
+const WALLET = {
+  saldo: 15.00,
+  guardado: [{v: 10.00, mult: 1.5, meses: 12, ganhoEm: '10/10/2026', liberaEm: '10/10/2027'}],
+  indicacoes: 2,
+  extrato: [
+    ['10/12/2026', 'Participação nos Resultados (aniversário)', '+R$ 5,00'],
+    ['10/10/2026', 'Cashback de indicação (guardado)', 'R$ 10,00 → 1,5x'],
+    ['01/10/2026', 'Boas-vindas', '+R$ 5,00'],
+  ],
+};
 const brl = v => 'R$ ' + v.toFixed(2).replace('.',',');
+
+function renderCarteira(){
+  document.getElementById('wSaldo').textContent = brl(WALLET.saldo);
+  const g = WALLET.guardado.reduce((a,x)=>a+x.v*x.mult, 0);
+  document.getElementById('wGuardado').textContent = brl(g);
+  document.getElementById('wGuardadoLbl').textContent = WALLET.guardado.length
+    ? 'guardado — liberam em ' + WALLET.guardado.map(x=>x.liberaEm).join(', ')
+    : 'guardado — cresce até o resgate';
+  document.getElementById('wIndic').textContent = WALLET.indicacoes;
+  document.getElementById('extratoTable').innerHTML =
+    '<thead><tr><th>Data</th><th>Movimento</th><th style="text-align:right">Valor</th></tr></thead><tbody>' +
+    WALLET.extrato.map(e=>`<tr><td>${e[0]}</td><td>${e[1]}</td><td style="text-align:right;color:var(--green)">${e[2]}</td></tr>`).join('') +
+    '</tbody>';
+}
+function copyLink(){
+  toast('Link copiado 📋 (simulação)');
+}
+function simIndicacao(){
+  toast('Seu amigo pagou a 2ª mensalidade — cashback liberado! 🎉');
+  setTimeout(()=>openCashback(10, 'Indicação concluída'), 900);
+}
+function openCashback(valor, motivo){
+  document.getElementById('modal').innerHTML = `
+    <div class="modal-head"><h2>🎁 Você ganhou ${brl(valor)}</h2><button class="x" onclick="closeModal()">✕</button></div>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6">${motivo}. Escolha o que fazer com o crédito:</p>
+    <div style="display:grid;gap:12px;margin-top:16px">
+      <div class="card clickable" style="border-color:rgba(16,185,129,.4)" onclick="usarCashback(${valor})">
+        <b>Usar agora — ${brl(valor)}</b>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Cai no saldo e vale para plano, Plus ou adaptação.</div>
+      </div>
+      <div class="card clickable" style="border-color:rgba(251,191,36,.4)" onclick="guardarCashback(${valor},1.5,12)">
+        <b>Guardar e multiplicar — ${brl(valor*1.5)} em dinheiro</b>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Resgatável em dinheiro após 12 meses de casa.</div>
+      </div>
+      <div class="card clickable" style="border-color:rgba(37,99,235,.4)" onclick="guardarCashback(${valor},2,24)">
+        <b>Guardar mais tempo — ${brl(valor*2)} em dinheiro</b>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Resgatável em dinheiro após 24 meses de casa.</div>
+      </div>
+    </div>`;
+  document.getElementById('modalWrap').classList.add('show');
+}
+function usarCashback(v){
+  WALLET.saldo += v;
+  WALLET.extrato.unshift([hoje(), 'Cashback (uso imediato)', '+R$ ' + v.toFixed(2)]);
+  closeModal(); renderCarteira();
+  toast(brl(v) + ' no saldo ✅');
+}
+function guardarCashback(v, mult, meses){
+  const libera = new Date(Date.now() + meses*30*864e5).toLocaleDateString('pt-BR');
+  WALLET.guardado.push({v, mult, meses, ganhoEm: hoje(), liberaEm: libera});
+  WALLET.extrato.unshift([hoje(), 'Cashback (guardado)', 'R$ ' + v.toFixed(2) + ' → ' + mult + 'x']);
+  closeModal(); renderCarteira();
+  toast('Guardado: ' + brl(v*mult) + ' liberam em ' + libera + ' 🔒');
+}
+function hoje(){ return new Date().toLocaleDateString('pt-BR'); }
+
+const plan = () => PLANS[planId];
 
 /* ================= LOGIN ================= */
 function doLogin(){
@@ -480,6 +604,7 @@ function go(view){
   document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
   if(view==='meus') renderMeus();
   if(view==='planos') renderPlanos();
+  if(view==='carteira') renderCarteira();
   if(view==='hub') renderHub();
   if(view==='nova') renderTemplates();
 }
