@@ -41,10 +41,8 @@ header nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
 .hero p{color:var(--mut);font-size:17px;max-width:640px;margin:0 auto 30px;line-height:1.6}
 .hero .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
 .hero .micro{color:var(--mut2);font-size:12.5px}
-.trust{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:46px}
-.trust div{background:linear-gradient(180deg,rgba(18,18,20,.9),rgba(10,10,12,.9));border:1px solid var(--line);border-radius:14px;padding:18px 26px;min-width:150px}
-.trust b{font-family:Sora;font-size:24px;display:block}
-.trust span{color:var(--mut);font-size:12.5px}
+.hero .chips{margin-top:34px;color:var(--mut2);font-size:13px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hero .chips span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;background:rgba(255,255,255,.02)}
 
 /* seções */
 .tag{display:inline-block;font-size:11.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:#7ea6ff;margin-bottom:12px}
@@ -145,21 +143,14 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
 
 <!-- ============ HERO ============ -->
 <section class="hero">
-  <div class="pill">🎁 Escolha um app e teste 7 dias grátis — sem cartão</div>
-  <h1>Todos os apps e sistemas do seu negócio, <span class="grad">em um só lugar</span></h1>
-  <p>Financeiro, estoque, agenda, vendas, entregas e muito mais. Um login, nada para instalar, tudo pronto para usar — a partir de <b>R$ 9,99/mês</b>.</p>
+  <h1>Todos os apps do seu negócio, <span class="grad">em um só lugar</span></h1>
+  <p>Um login, nada para instalar, tudo pronto para usar — a partir de <b>R$ 9,99/mês</b>.</p>
   <div class="ctas">
     <button class="btn gold" onclick="openTrial()">Testar 7 dias grátis</button>
     <a class="btn ghost" href="#apps">Ver apps e sistemas</a>
   </div>
   <div class="micro">Sem cartão de crédito · Cancele quando quiser</div>
-  <div class="trust">
-    <div><b class="grad">8</b><span>setores de negócio</span></div>
-    <div><b class="grad">1</b><span>login para tudo</span></div>
-    <div><b class="grad">0</b><span>instalação</span></div>
-    <div><b class="grad">7 dias</b><span>grátis para testar</span></div>
-    <div><b class="grad">1.000</b><span>apps e sistemas</span></div>
-  </div>
+  <div class="chips"><span>1.000 apps e sistemas</span><span>8 setores</span><span>1 login para tudo</span><span>0 instalação</span></div>
 </section>
 
 <!-- ============ COMO FUNCIONA ============ -->
