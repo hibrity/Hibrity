@@ -103,6 +103,19 @@ h2.sec{font-size:clamp(24px,3.6vw,34px);letter-spacing:-.5px;margin-bottom:12px;
 footer{border-top:1px solid var(--line);padding:34px 20px;text-align:center;color:var(--mut2);font-size:12.5px;position:relative;z-index:1}
 footer a{color:var(--mut);text-decoration:none;margin:0 10px}
 
+/* setores */
+.sector-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:8px}
+.sector-card{background:linear-gradient(180deg,rgba(18,18,20,.9),rgba(10,10,12,.9));border:1px solid var(--line);border-radius:16px;padding:22px;cursor:pointer;transition:border-color .15s,box-shadow .15s;text-align:center}
+.sector-card:hover{border-color:rgba(251,191,36,.45);box-shadow:0 16px 50px rgba(37,99,235,.14)}
+.sector-card.open{border-color:var(--gold);box-shadow:0 0 0 1px rgba(251,191,36,.35) inset}
+.sector-card .sic{width:52px;height:52px;border-radius:14px;background:rgba(37,99,235,.15);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px}
+.sector-card h3{font-size:15.5px}
+.sector-card .cnt{color:var(--mut);font-size:12.5px;margin-top:6px}
+.sector-card .cnt b{color:var(--gold)}
+.sector-card .abrir{display:inline-block;margin-top:12px;color:#7ea6ff;font-size:12.5px;font-weight:700}
+.sector-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 14px;flex-wrap:wrap}
+.sector-head h3{font-size:18px}
+
 /* modal trial */
 #mwrap{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 #mwrap.show{display:flex}
@@ -166,8 +179,8 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
   <div style="text-align:center"><span class="tag">Catálogo</span></div>
   <h2 class="sec">Escolha um app e teste grátis por 7 dias</h2>
   <p class="sub">Tudo faz parte da mesma plataforma, organizado por setor: Essenciais (para todo negócio) + 8 setores especializados. Clique em qualquer app para começar seu teste de 7 dias.</p>
-  <div class="filters" id="filters"></div>
-  <div class="cat-grid" id="appGrid"></div>
+  <div class="sector-grid" id="sectorGrid"></div>
+  <div id="sectorOpen"></div>
 </section>
 
 <!-- ============ PLANOS ============ -->
@@ -326,6 +339,64 @@ function card(a){
     </div>`;
 }
 
+const SECTOR_ICON = {'Essenciais':'⭐','Saúde & Bem-estar':'🩺','Beleza & Estética':'💇','Alimentação':'🍽️','Varejo':'🛍️','Serviços Técnicos':'🔧','Automotivo':'🚗','Educação & Esporte':'🎓','Profissionais':'💼'};
+let openSector = null;
+
+function sectorCount(name){
+  return {
+    base: APPS.filter(a=>a.cat===name).length,
+    extra: (window.APPS_EXTRA||[]).filter(a=>a.cat===name).length,
+  };
+}
+
+function renderSectors(){
+  document.getElementById('sectorGrid').innerHTML = SETORES.map(name=>{
+    const c = sectorCount(name);
+    const total = c.base + c.extra;
+    return `<div class="sector-card ${openSector===name?'open':''}" onclick="toggleSector('${name}')">
+      <div class="sic">${SECTOR_ICON[name]||'🧭'}</div>
+      <h3>${name}</h3>
+      <div class="cnt"><b>${total}</b> apps e sistemas para este setor</div>
+      <span class="abrir">${openSector===name?'Fechar ✕':'Ver apps →'}</span>
+    </div>`;
+  }).join('');
+}
+
+function toggleSector(name){
+  openSector = openSector===name ? null : name;
+  renderSectors();
+  renderOpen();
+  if(openSector){
+    const el = document.getElementById('sectorOpen');
+    if(el && el.firstChild) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+  }
+}
+
+function renderOpen(){
+  const box = document.getElementById('sectorOpen');
+  if(!openSector){ box.innerHTML = ''; return; }
+  const extra = (window.APPS_EXTRA||[]).filter(a=>a.cat===openSector);
+  const base = APPS.filter(a=>a.cat===openSector);
+  const list = base.concat(extra.slice(0, Math.max(0, 24 - base.length)));
+  const resto = extra.length - Math.max(0, 24 - base.length);
+  box.innerHTML = `
+    <div class="sector-head">
+      <h3>${SECTOR_ICON[openSector]||'🧭'} ${openSector} — apps e sistemas</h3>
+      <button class="btn ghost sm" onclick="toggleSector('${openSector}')">Fechar ✕</button>
+    </div>
+    <div class="cat-grid">${list.map(card).join('')}</div>
+    ${resto>0?`<div class="chip" style="border-style:dashed;cursor:default">+ ${resto} apps deste setor no catálogo completo</div>`:''}`;
+}
+
+function card(a){
+  return `<div class="app" onclick="openTrial('${a.id}')">
+      <div class="ic">${a.icon}</div>
+      <h3>${a.nome}</h3>
+      <p>${a.desc}</p>
+      <div class="try"><b>Testar 7 dias grátis</b><span>${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
+    </div>`;
+}
+
 function renderCatalog(){
   document.getElementById('filters').innerHTML = ['todos',...SETORES].map(c=>
     `<div class="chip ${c===curFilter?'active':''}" onclick="curFilter='${c}';renderCatalog()">${c==='todos'?'Todos os apps':c}</div>`).join('');
@@ -378,7 +449,7 @@ function toast(msg){
   t.textContent = msg; t.classList.add('show');
   setTimeout(()=>t.classList.remove('show'), 2800);
 }
-renderCatalog();
+renderSectors();
 </script>
 </body>
 </html>
