@@ -146,9 +146,17 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 
 /* ---------- RESPONSIVE / UTIL ---------- */
 @media(max-width:820px){
-  #sidebar{display:none}
-  #main{padding:18px}
+  #layout{flex-direction:column}
+  #sidebar{width:100%;display:flex;overflow-x:auto;padding:10px 12px;border-right:none;border-bottom:1px solid var(--line);gap:4px;flex-shrink:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  #sidebar::-webkit-scrollbar{display:none}
+  #sidebar .nav-item{white-space:nowrap;margin-bottom:0;padding:9px 12px;font-size:13px;flex-shrink:0}
+  #sidebar .divider,#sidebar .section{display:none}
+  #main{padding:16px 14px}
   .feature-list{grid-template-columns:1fr}
+  table{display:block;overflow-x:auto;white-space:nowrap}
+  .toast{max-width:calc(100vw - 32px)}
+  #modal{padding:20px 16px}
+  #topbar{padding:10px 14px;flex-wrap:wrap}
 }
 .toast{position:fixed;top:70px;right:20px;background:var(--green);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transform:translateY(-10px);transition:all .3s;pointer-events:none;max-width:340px}
 .toast.show{opacity:1;transform:translateY(0)}
