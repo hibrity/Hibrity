@@ -141,7 +141,7 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
   </div>
   <div class="micro">Sem cartão de crédito · Cancele quando quiser</div>
   <div class="trust">
-    <div><b class="grad">12+</b><span>apps e sistemas</span></div>
+    <div><b class="grad">50</b><span>apps e sistemas</span></div>
     <div><b class="grad">1</b><span>login para tudo</span></div>
     <div><b class="grad">0</b><span>instalação</span></div>
     <div><b class="grad">7 dias</b><span>grátis para testar</span></div>
@@ -255,6 +255,44 @@ const APPS = [
   {id:'kidscare',nome:'KidsCare',icon:'🧒',cat:'Portal',pub:'ambos',desc:'Portal de cuidado infantil: rotinas, ocorrências e família.'},
   {id:'pagcheck',nome:'Recebimentos',icon:'💳',cat:'Financeiro',pub:'ambos',desc:'Controle de recebimentos e conferência de pagamentos.'},
   {id:'portalsite',nome:'Meu Site',icon:'🎨',cat:'Portal',pub:'empresa',desc:'Site editável da sua empresa, publicado em minutos.'},
+  {id:'nfs-e',nome:'Emissor NF',icon:'💸',cat:'Financeiro',pub:'ambos',novo:true,desc:'Emissão de NFS-e e NF-e com cálculo de impostos da Reforma Tributária.'},
+  {id:'cobranca',nome:'Cobranças',icon:'🔔',cat:'Financeiro',pub:'ambos',novo:true,desc:'Pix e boleto recorrentes com lembretes automáticos de pagamento.'},
+  {id:'pdv',nome:'Frente de Caixa',icon:'🧾',cat:'Gestão',pub:'ambos',novo:true,desc:'PDV rápido para venda de balcão, integrado ao Estoque.'},
+  {id:'orcamentos',nome:'Orçamentos',icon:'📄',cat:'Vendas',pub:'ambos',novo:true,desc:'Propostas e orçamentos em PDF profissional, aceitos por link.'},
+  {id:'meumei',nome:'Meu MEI',icon:'🧭',cat:'Financeiro',pub:'ambos',novo:true,desc:'Calendário do DAS, alertas de obrigações e declaração anual do MEI.'},
+  {id:'socios',nome:'Sócios & Retiradas',icon:'🤝',cat:'Financeiro',pub:'empresa',novo:true,desc:'Rateio de lucros, pró-labore e retiradas entre sócios.'},
+  {id:'agbeauty',nome:'Agenda Beleza',icon:'💇',cat:'Atendimento',pub:'ambos',novo:true,desc:'Agenda para salões e barbearias: pacotes, comissões e controle de faltas.'},
+  {id:'agpet',nome:'Agenda Pet',icon:'🐶',cat:'Atendimento',pub:'empresa',novo:true,desc:'Banho e tosa e clínica veterinária: agenda, prontuário e vacinas.'},
+  {id:'consultorio',nome:'Consultório',icon:'🩺',cat:'Atendimento',pub:'ambos',novo:true,desc:'Agenda e prontuário simples para dentistas, psicólogos e fisioterapeutas.'},
+  {id:'lembretes',nome:'Lembretes WhatsApp',icon:'💬',cat:'Atendimento',pub:'ambos',novo:true,desc:'Confirmação automática de compromissos pelo WhatsApp.'},
+  {id:'filavirtual',nome:'Fila Virtual',icon:'🎫',cat:'Atendimento',pub:'ambos',novo:true,desc:'Senha online e tempo de espera para lanchonetes, farmácias e clínicas.'},
+  {id:'nps',nome:'Satisfação',icon:'⭐',cat:'Atendimento',pub:'ambos',novo:true,desc:'Pesquisa de satisfação automática após cada atendimento.'},
+  {id:'catalogo',nome:'Catálogo WhatsApp',icon:'📲',cat:'Vendas',pub:'ambos',novo:true,desc:'Vitrine de produtos com pedido direto pelo WhatsApp.'},
+  {id:'fidelidade',nome:'Fidelidade',icon:'🎟️',cat:'Vendas',pub:'ambos',novo:true,desc:'Carimbo digital: o 10º atendimento sai grátis e o cliente volta.'},
+  {id:'campanhas',nome:'Campanhas',icon:'📣',cat:'Vendas',pub:'empresa',novo:true,desc:'Disparo de mensagens e ofertas para listas de clientes.'},
+  {id:'cupons',nome:'Cupons',icon:'🏷️',cat:'Vendas',pub:'ambos',novo:true,desc:'Cupons de desconto, combos e promoções programadas.'},
+  {id:'reputacao',nome:'Reputação',icon:'🌟',cat:'Vendas',pub:'ambos',novo:true,desc:'Pede avaliação no Google no melhor momento do atendimento.'},
+  {id:'indicacoes',nome:'Indicações',icon:'🔗',cat:'Vendas',pub:'ambos',novo:true,desc:'Programa de indicação: cliente traz cliente e ganha benefício.'},
+  {id:'tarefas',nome:'Tarefas',icon:'✅',cat:'Gestão',pub:'ambos',novo:true,desc:'Kanban simples de tarefas para pequenas equipes.'},
+  {id:'os',nome:'Ordens de Serviço',icon:'🛠️',cat:'Operações',pub:'empresa',novo:true,desc:'Assistência técnica: OS com checklist, fotos e garantia.'},
+  {id:'frota',nome:'Frota',icon:'🚗',cat:'Operações',pub:'empresa',novo:true,desc:'Abastecimento, manutenção, multas e documentos dos veículos.'},
+  {id:'checklists',nome:'Checklists',icon:'☑️',cat:'Operações',pub:'ambos',novo:true,desc:'Inspeções de rotina: abertura de loja, segurança e qualidade.'},
+  {id:'contratosv',nome:'Contratos & Vencimentos',icon:'📆',cat:'Gestão',pub:'ambos',novo:true,desc:'Alertas de renovação de contratos, aluguéis e licenças.'},
+  {id:'eventos',nome:'Eventos',icon:'🎪',cat:'Portal',pub:'ambos',novo:true,desc:'Venda de ingressos, listas e check-in por QR code.'},
+  {id:'academia',nome:'Academia',icon:'🏋️',cat:'Gestão',pub:'empresa',novo:true,desc:'Matrículas, planos mensais e check-in de alunos.'},
+  {id:'cursos',nome:'Escola & Cursos',icon:'🎓',cat:'Portal',pub:'ambos',novo:true,desc:'Aulas particulares: frequência, conteúdo e mensalidades.'},
+  {id:'treinamentos',nome:'Treinamentos',icon:'📚',cat:'Gestão',pub:'empresa',novo:true,desc:'Cursos internos com trilhas e quiz para a equipe.'},
+  {id:'assina',nome:'Assinatura de Contratos',icon:'✍️',cat:'Gestão',pub:'ambos',novo:true,desc:'Modelos de contrato prontos com assinatura eletrônica simples.'},
+  {id:'documentos',nome:'Documentos & Licenças',icon:'🗄️',cat:'Gestão',pub:'empresa',novo:true,desc:'Alvará, licença sanitária e AVCB com alerta de validade.'},
+  {id:'atas',nome:'Atas & Votações',icon:'🗳️',cat:'Gestão',pub:'empresa',novo:true,desc:'Pauta, ata e votação online para reuniões e assembleias.'},
+  {id:'igreja',nome:'Igreja & Grupos',icon:'⛪',cat:'Portal',pub:'ambos',novo:true,desc:'Membros, células, contribuições e eventos da comunidade.'},
+  {id:'condominio',nome:'Condomínio',icon:'🏘️',cat:'Gestão',pub:'empresa',novo:true,desc:'Comunicados, reservas de espaços e ocorrências.'},
+  {id:'associacao',nome:'Associações',icon:'🤲',cat:'Gestão',pub:'empresa',novo:true,desc:'Mensalidades, comunicados e assembleias de associações.'},
+  {id:'atendenteia',nome:'Atendente IA',icon:'🤖',cat:'IA',pub:'ambos',novo:true,desc:'Agente de IA que responde seus clientes 24h no WhatsApp.'},
+  {id:'conteudo',nome:'Gerador de Conteúdo',icon:'✨',cat:'IA',pub:'ambos',novo:true,desc:'Legendas, posts e artes para redes sociais criados com IA.'},
+  {id:'dados',nome:'Pergunte aos Dados',icon:'📊',cat:'IA',pub:'ambos',novo:true,desc:'IA que responde sobre o seu negócio: qual foi meu melhor mês?'},
+  {id:'agentagenda',nome:'Agente de Agendamento',icon:'🧠',cat:'IA',pub:'ambos',novo:true,desc:'Agente que marca, remarca e confirma atendimentos sozinho no WhatsApp.'},
+  {id:'agentcobranca',nome:'Agente de Cobrança',icon:'💵',cat:'IA',pub:'empresa',novo:true,desc:'Agente que cobra atrasados com educação e registra promessas de pagamento.'},
 ];
 let curFilter = 'todos';
 
@@ -268,7 +306,7 @@ function renderCatalog(){
       <div class="ic">${a.icon}</div>
       <h3>${a.nome}</h3>
       <p>${a.desc}</p>
-      <div class="try"><b>Testar 7 dias grátis</b><span>${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
+      <div class="try"><b>Testar 7 dias grátis</b><span>${a.novo?'✦ NOVO · ':''}</span><span>${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
     </div>`).join('');
 }
 
