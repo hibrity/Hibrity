@@ -530,6 +530,23 @@ const APPS = [
 ];
 if (window.APPS_EXTRA) APPS.push(...window.APPS_EXTRA);
 
+const SECTOR_OF = {
+  financo:'Essenciais',agenda:'Essenciais',vendas:'Essenciais',gesto:'Essenciais',equipe:'Essenciais',
+  recebimentos:'Essenciais',cobranca:'Essenciais',orcamentos:'Essenciais',meumei:'Essenciais',socios:'Essenciais',
+  'nfs-e':'Essenciais',lembretes:'Essenciais',nps:'Essenciais',catalogo:'Essenciais',fidelidade:'Essenciais',
+  campanhas:'Essenciais',cupons:'Essenciais',reputacao:'Essenciais',indicacoes:'Essenciais',tarefas:'Essenciais',
+  checklists:'Essenciais',contratosv:'Essenciais',assina:'Essenciais',documentos:'Essenciais',atas:'Essenciais',
+  treinamentos:'Essenciais',atendenteia:'Essenciais',conteudo:'Essenciais',dados:'Essenciais',
+  agentagenda:'Essenciais',agentcobranca:'Essenciais',pdv:'Essenciais',filavirtual:'Essenciais',
+  agpet:'Saúde & Bem-estar',consultorio:'Saúde & Bem-estar',kidscare:'Saúde & Bem-estar',
+  agbeauty:'Beleza & Estética',anote:'Alimentação',frota:'Automotivo',routergo:'Automotivo',
+  manutencao:'Serviços Técnicos',os:'Serviços Técnicos',cursos:'Educação & Esporte',academia:'Educação & Esporte',
+  eventos:'Profissionais',imobia:'Profissionais',igreja:'Profissionais',condominio:'Profissionais',
+  associacao:'Profissionais',portalsite:'Profissionais',
+};
+const SETORES = ['Essenciais','Saúde & Bem-estar','Beleza & Estética','Alimentação','Varejo','Serviços Técnicos','Automotivo','Educação & Esporte','Profissionais'];
+APPS.forEach(a=>{ if(SECTOR_OF[a.id]) a.cat = SECTOR_OF[a.id]; });
+
 const STATUS = {
   prod:{label:'Produção',cls:'b-prod'},
   mig:{label:'Em migração',cls:'b-mig'},

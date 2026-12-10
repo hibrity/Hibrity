@@ -141,11 +141,11 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
   </div>
   <div class="micro">Sem cartão de crédito · Cancele quando quiser</div>
   <div class="trust">
-    <div><b class="grad">50</b><span>apps e sistemas</span></div>
+    <div><b class="grad">8</b><span>setores de negócio</span></div>
     <div><b class="grad">1</b><span>login para tudo</span></div>
     <div><b class="grad">0</b><span>instalação</span></div>
     <div><b class="grad">7 dias</b><span>grátis para testar</span></div>
-    <div><b class="grad">1.000</b><span>apps no roadmap</span></div>
+    <div><b class="grad">1.000</b><span>apps e sistemas</span></div>
   </div>
 </section>
 
@@ -165,7 +165,7 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
 <section id="apps">
   <div style="text-align:center"><span class="tag">Catálogo</span></div>
   <h2 class="sec">Escolha um app e teste grátis por 7 dias</h2>
-  <p class="sub">Clique em qualquer app para começar seu teste agora. Novos apps chegam todo mês — sem custo extra de entrada.</p>
+  <p class="sub">Tudo faz parte da mesma plataforma, organizado por setor: Essenciais (para todo negócio) + 8 setores especializados. Clique em qualquer app para começar seu teste de 7 dias.</p>
   <div class="filters" id="filters"></div>
   <div class="cat-grid" id="appGrid"></div>
 </section>
@@ -207,14 +207,6 @@ footer a{color:var(--mut);text-decoration:none;margin:0 10px}
     Guardou o cashback: ele <b>multiplica por 1,5x em 12 meses ou 2x em 24 meses</b>, resgatável em dinheiro.
     E todo ano, no Aniversário Hibrity, <b>1% da receita da plataforma é repartido entre os associados</b> — com relatório aberto.</p>
   </div>
-</section>
-
-<!-- ============ ROADMAP ============ -->
-<section id="roadmap">
-  <div style="text-align:center"><span class="tag">Roadmap</span></div>
-  <h2 class="sec">Rumo a 1.000 apps</h2>
-  <p class="sub">O catálogo cresce toda semana: cada setor ganha apps especializados gerados pela fábrica Hibrity, a partir dos mesmos templates. Estes já estão no plano de produção.</p>
-  <div class="cat-grid" id="roadGrid"></div>
 </section>
 
 <!-- ============ FAQ ============ -->
@@ -307,17 +299,48 @@ const APPS = [
 let curFilter = 'todos';
 
 /* ============ CATÁLOGO ============ */
-function renderCatalog(){
-  const cats = ['todos',...new Set(APPS.map(a=>a.cat))];
-  document.getElementById('filters').innerHTML = cats.map(c=>
-    `<div class="chip ${c===curFilter?'active':''}" onclick="curFilter='${c}';renderCatalog()">${c==='todos'?'Todos':c}</div>`).join('');
-  document.getElementById('appGrid').innerHTML = APPS.filter(a=>curFilter==='todos'||a.cat===curFilter).map(a=>
-    `<div class="app" onclick="openTrial('${a.id}')">
+const SECTOR_OF = {
+  financo:'Essenciais',agenda:'Essenciais',vendas:'Essenciais',gesto:'Essenciais',equipe:'Essenciais',
+  recebimentos:'Essenciais',cobranca:'Essenciais',orcamentos:'Essenciais',meumei:'Essenciais',socios:'Essenciais',
+  'nfs-e':'Essenciais',lembretes:'Essenciais',nps:'Essenciais',catalogo:'Essenciais',fidelidade:'Essenciais',
+  campanhas:'Essenciais',cupons:'Essenciais',reputacao:'Essenciais',indicacoes:'Essenciais',tarefas:'Essenciais',
+  checklists:'Essenciais',contratosv:'Essenciais',assina:'Essenciais',documentos:'Essenciais',atas:'Essenciais',
+  treinamentos:'Essenciais',atendenteia:'Essenciais',conteudo:'Essenciais',dados:'Essenciais',
+  agentagenda:'Essenciais',agentcobranca:'Essenciais',pdv:'Essenciais',filavirtual:'Essenciais',
+  agpet:'Saúde & Bem-estar',consultorio:'Saúde & Bem-estar',kidscare:'Saúde & Bem-estar',
+  agbeauty:'Beleza & Estética',anote:'Alimentação',frota:'Automotivo',routergo:'Automotivo',
+  manutencao:'Serviços Técnicos',os:'Serviços Técnicos',cursos:'Educação & Esporte',academia:'Educação & Esporte',
+  eventos:'Profissionais',imobia:'Profissionais',igreja:'Profissionais',condominio:'Profissionais',
+  associacao:'Profissionais',portalsite:'Profissionais',
+};
+const SETORES = ['Essenciais','Saúde & Bem-estar','Beleza & Estética','Alimentação','Varejo','Serviços Técnicos','Automotivo','Educação & Esporte','Profissionais'];
+
+APPS.forEach(a=>{ if(SECTOR_OF[a.id]) a.cat = SECTOR_OF[a.id]; });
+
+function card(a){
+  return `<div class="app" onclick="openTrial('${a.id}')">
       <div class="ic">${a.icon}</div>
       <h3>${a.nome}</h3>
       <p>${a.desc}</p>
-      <div class="try"><b>Testar 7 dias grátis</b><span>${a.novo?'✦ NOVO · ':''}</span><span>${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
-    </div>`).join('');
+      <div class="try"><b>Testar 7 dias grátis</b><span>${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
+    </div>`;
+}
+
+function renderCatalog(){
+  document.getElementById('filters').innerHTML = ['todos',...SETORES].map(c=>
+    `<div class="chip ${c===curFilter?'active':''}" onclick="curFilter='${c}';renderCatalog()">${c==='todos'?'Todos os apps':c}</div>`).join('');
+  let list, note = '';
+  if(curFilter==='todos'){
+    list = APPS;
+    note = `<div class="chip" style="border-style:dashed;cursor:default">+ ${((window.APPS_EXTRA)||[]).length} apps especializados por setor — filtre por um setor para ver</div>`;
+  } else {
+    const extra = (window.APPS_EXTRA||[]).filter(a=>a.cat===curFilter);
+    const base = APPS.filter(a=>a.cat===curFilter);
+    list = base.concat(extra.slice(0, Math.max(0, 24 - base.length)));
+    const resto = extra.length - Math.max(0, 24 - base.length);
+    if(resto > 0) note = `<div class="chip" style="border-style:dashed;cursor:default">+ ${resto} apps deste setor no catálogo completo</div>`;
+  }
+  document.getElementById('appGrid').innerHTML = list.map(card).join('') + note;
 }
 
 /* ============ TRIAL ============ */
@@ -356,14 +379,6 @@ function toast(msg){
   setTimeout(()=>t.classList.remove('show'), 2800);
 }
 renderCatalog();
-
-function renderRoad(){
-  const m = {};
-  (window.APPS_EXTRA||[]).forEach(a=>{ m[a.cat]=(m[a.cat]||0)+1; });
-  document.getElementById('roadGrid').innerHTML = Object.entries(m).map(([c,n])=>
-    `<div class="app"><div class="ic">🧭</div><h3>${c}</h3><p>${n} apps especializados no plano de produção, gerados a partir dos templates da fábrica Hibrity.</p><div class="try"><b>${n} apps</b><span>no roadmap</span></div></div>`).join('');
-}
-renderRoad();
 </script>
 </body>
 </html>
