@@ -322,10 +322,10 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <table>
             <thead><tr><th>Associado</th><th>Plano</th><th>Apps</th><th>Adaptação</th><th>Mensalidade</th></tr></thead>
             <tbody>
-              <tr><td>associado@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>3/5</td><td>—</td><td>R$ 9,99</td></tr>
-              <tr><td>padaria@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>5/5</td><td>✓ Estoque</td><td>R$ 25,99</td></tr>
-              <tr><td>clinica@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>4/5</td><td>—</td><td>R$ 19,99</td></tr>
-              <tr><td>joana@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>2/5</td><td>✓ Financas</td><td>R$ 12,99</td></tr>
+              <tr><td>associado@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>3/3</td><td>—</td><td>R$ 9,99</td></tr>
+              <tr><td>padaria@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>3/3</td><td>✓ Estoque</td><td>R$ 25,99</td></tr>
+              <tr><td>clinica@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>2/3</td><td>—</td><td>R$ 19,99</td></tr>
+              <tr><td>joana@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>2/3</td><td>✓ Financas</td><td>R$ 12,99</td></tr>
             </tbody>
           </table>
         </div>
@@ -412,17 +412,17 @@ const TEMPLATES = [
   {icon:'🎨',nome:'Site / Landing',desc:'Site editável gerado pelo Neovizer.'},
 ];
 const PLANS = {
-  pessoal:{id:'pessoal',nome:'Pessoal',preco:9.99,apps:5,pub:['ambos'],nivel:'Recursos básicos',
-    perks:['Até 5 apps ao mesmo tempo','Todos os apps do catálogo disponíveis','Recursos básicos de cada app','1 usuário'],
+  pessoal:{id:'pessoal',nome:'Pessoal',preco:9.99,apps:3,pub:['ambos'],nivel:'Recursos básicos',
+    perks:['Até 3 apps ao mesmo tempo','Todos os apps do catálogo disponíveis','Recursos básicos de cada app','1 usuário'],
     no:['Recursos avançados','Adaptação sob medida (disponível como adicional)']},
-  empresa:{id:'empresa',nome:'Empresa',preco:19.99,apps:5,pub:['ambos','empresa'],nivel:'Recursos básicos',
-    perks:['Até 5 sistemas/apps ao mesmo tempo','Apps + sistemas exclusivos para empresas','Recursos básicos de cada app','Multiusuário (3)'],
+  empresa:{id:'empresa',nome:'Empresa',preco:19.99,apps:3,pub:['ambos','empresa'],nivel:'Recursos básicos',
+    perks:['Até 3 sistemas/apps ao mesmo tempo','Apps + sistemas exclusivos para empresas','Recursos básicos de cada app','Multiusuário (3)'],
     no:['Recursos avançados','Adaptação sob medida (disponível como adicional)']},
-  pessoal_plus:{id:'pessoal_plus',nome:'Pessoal Plus',preco:16.90,apps:8,pub:['ambos'],nivel:'Recursos avançados',sugestao:true,
-    perks:['Até 8 apps ao mesmo tempo','Recursos avançados liberados','1 usuário','Suporte prioritário'],
+  pessoal_plus:{id:'pessoal_plus',nome:'Pessoal Plus',preco:16.90,apps:5,pub:['ambos'],nivel:'Recursos avançados',sugestao:true,
+    perks:['Até 5 apps ao mesmo tempo','Recursos avançados liberados','1 usuário','Suporte prioritário'],
     no:['Multiusuário']},
-  empresa_plus:{id:'empresa_plus',nome:'Empresa Plus',preco:34.90,apps:12,pub:['ambos','empresa'],nivel:'Recursos avançados',sugestao:true,
-    perks:['Até 12 sistemas/apps','Recursos avançados liberados','Multiusuário ilimitado','Suporte prioritário'],
+  empresa_plus:{id:'empresa_plus',nome:'Empresa Plus',preco:34.90,apps:7,pub:['ambos','empresa'],nivel:'Recursos avançados',sugestao:true,
+    perks:['Até 7 sistemas/apps','Recursos avançados liberados','Multiusuário ilimitado','Suporte prioritário'],
     no:[]},
 };
 const ADAPT_RATE = 0.30;
@@ -441,7 +441,7 @@ const brl = v => 'R$ ' + v.toFixed(2).replace('.',',');
 /* ================= LOGIN ================= */
 function doLogin(){
   profile = document.getElementById('loginProfile').value;
-  if(profile === 'biz'){ planId = 'empresa'; profile = 'user'; myApps = ['financo','gesto','routergo','equipe']; }
+  if(profile === 'biz'){ planId = 'empresa'; profile = 'user'; myApps = ['financo','gesto','routergo']; }
   if(profile === 'user' && planId!=='empresa'){ planId = 'pessoal'; myApps = ['financo','agenda','vendas']; }
   const email = document.getElementById('email').value.trim() || 'associado@email.com';
   document.getElementById('userAv').textContent = email.slice(0,2).toUpperCase();
