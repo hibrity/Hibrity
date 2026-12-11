@@ -176,8 +176,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
     <input id="pass" type="password" placeholder="••••••••" value="demo1234">
     <label>Perfil de demonstração</label>
     <select id="loginProfile">
-      <option value="user">Associado — Pessoa (R$ 9,99/mês)</option>
-      <option value="biz">Associado — Empresa (R$ 19,99/mês)</option>
+      <option value="user">Associado (R$ 9,99/mês + 1% do uso)</option>
       <option value="hibrity">Operação Hibrity (interno)</option>
     </select>
     <button class="btn full" onclick="doLogin()">Entrar na plataforma</button>
@@ -230,7 +229,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
       <!-- ===== VIEW: MEUS APPS (associado) ===== -->
       <div id="view-meus">
         <h1 class="page-title">Meus Aplicativos</h1>
-        <p class="page-sub">Todos os apps da sua assinatura, prontos para usar. Ative até <b id="limiteTxt"></b> e ative mais quando quiser.</p>
+        <p class="page-sub">Todos os sistemas da plataforma, prontos para usar. Ative quantos quiser — por cada um, 1% do que ele movimentar.</p>
         <div class="stat-grid">
           <div class="card stat"><div class="num" id="stAtivos"></div><div class="lbl">apps ativos</div></div>
           <div class="card stat"><div class="num" style="color:var(--green)" id="stDisp"></div><div class="lbl">disponíveis para ativar</div></div>
@@ -245,16 +244,16 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
       <!-- ===== VIEW: PLANOS (associado) ===== -->
       <div id="view-planos" class="hidden">
         <h1 class="page-title">Meu Plano</h1>
-        <p class="page-sub">Freemium: todos os apps disponíveis com recursos básicos. Recursos adicionais ao mudar de plano.</p>
+        <p class="page-sub">Associação única de R$ 9,99/mês. Por cada sistema que você escolher, paga apenas 1% do que ele movimentar — demo antes, sem fidelidade.</p>
         <div class="plan-grid" id="planGrid"></div>
         <div class="adapt-box">
           <div style="flex:1;min-width:240px">
             <h3 class="sora" style="margin-bottom:6px">🧩 Adaptação sob medida</h3>
-            <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Precisa que um app ou sistema funcione exatamente do seu jeito? Solicite uma adaptação: paga apenas <b>30% adicional sobre o seu plano</b> e nossa equipe personaliza o app para a sua necessidade.</p>
+            <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Precisa que um app ou sistema funcione exatamente do seu jeito? Solicite uma adaptação: nossa equipe personaliza e você recebe um <b>orçamento fechado antes</b> — sem mensalidade surpresa.</p>
           </div>
           <div style="text-align:center">
             <div class="price" id="adaptPrice"></div>
-            <div style="color:var(--mut2);font-size:11px;margin:4px 0 10px">sua mensalidade com adaptação</div>
+            <div style="color:var(--mut2);font-size:11px;margin:4px 0 10px">você aprova antes de contratar</div>
             <button class="btn gold" onclick="openAdaptacao()">Solicitar adaptação</button>
           </div>
         </div>
@@ -265,7 +264,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <h1 class="page-title">Carteira Clube Hibrity</h1>
         <p class="page-sub">Seus créditos da plataforma. Use agora ou guarde e veja o valor crescer.</p>
         <div class="stat-grid">
-          <div class="card stat"><div class="num" style="color:var(--green)" id="wSaldo"></div><div class="lbl">crédito disponível (usa no plano, Plus ou adaptação)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)" id="wSaldo"></div><div class="lbl">crédito disponível (usa na associação, sistemas ou adaptação)</div></div>
           <div class="card stat"><div class="num" style="color:var(--gold)" id="wGuardado"></div><div class="lbl" id="wGuardadoLbl">guardado — cresce até o resgate</div></div>
           <div class="card stat"><div class="num" style="color:#7ea6ff" id="wIndic"></div><div class="lbl">indicações que pagaram 2 mensalidades</div></div>
         </div>
@@ -282,14 +281,14 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 
         <div class="card" style="margin-bottom:16px">
           <h3 class="sora" style="margin-bottom:10px">📅 Participação nos Resultados</h3>
-          <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Todo ano, no Aniversário Hibrity, <b>1% da receita anual</b> é repartido em créditos entre associados ativos com 6+ meses de casa — ponderado por tempo, plano e indicações. Relatório aberto, sem letra miúda.</p>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Todo ano, no Aniversário Hibrity, <b>1% da receita anual</b> é repartido em créditos entre associados ativos com 6+ meses de casa — ponderado por tempo de casa e indicações. Relatório aberto, sem letra miúda.</p>
           <table style="margin-top:10px">
             <thead><tr><th>Relatório do ano (exemplo)</th><th style="text-align:right">Valor</th></tr></thead>
             <tbody>
               <tr><td>Receita anual</td><td style="text-align:right">R$ 141.480</td></tr>
               <tr><td>Custos (infra, equipe, suporte)</td><td style="text-align:right">R$ 89.200</td></tr>
               <tr><td><b>1% da receita repartido</b></td><td style="text-align:right;color:var(--gold)"><b>R$ 1.414</b></td></tr>
-              <tr><td>Seu crédito (exemplo: 2 anos, plano Empresa, 3 indicações)</td><td style="text-align:right;color:var(--green)"><b>R$ 14,70</b></td></tr>
+              <tr><td>Seu crédito (exemplo: 2 anos de casa, 3 indicações)</td><td style="text-align:right;color:var(--green)"><b>R$ 14,70</b></td></tr>
             </tbody>
           </table>
         </div>
@@ -387,9 +386,9 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <table>
             <thead><tr><th>Associado</th><th>Plano</th><th>Apps</th><th>Adaptação</th><th>Mensalidade</th></tr></thead>
             <tbody>
-              <tr><td>associado@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>3/3</td><td>—</td><td>R$ 9,99</td></tr>
+              <tr><td>associado@email.com</td><td><span class="pill p-free">Associado</span></td><td>3 ativos</td><td>—</td><td>R$ 9,99 + 1%</td></tr>
               <tr><td>padaria@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>3/3</td><td>✓ Estoque</td><td>R$ 25,99</td></tr>
-              <tr><td>clinica@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>2/3</td><td>—</td><td>R$ 19,99</td></tr>
+              <tr><td>clinica@email.com</td><td><span class="pill p-biz">Associado</span></td><td>2 ativos</td><td>—</td><td>R$ 9,99 + 1%</td></tr>
               <tr><td>joana@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>2/3</td><td>✓ Financas</td><td>R$ 12,99</td></tr>
             </tbody>
           </table>
@@ -575,20 +574,11 @@ const TEMPLATES = [
   {icon:'🎨',nome:'Site / Landing',desc:'Site editável gerado pelo Neovizer.'},
 ];
 const PLANS = {
-  pessoal:{id:'pessoal',nome:'Pessoal',preco:9.99,apps:3,pub:['ambos'],nivel:'Recursos básicos',
-    perks:['Até 3 apps ao mesmo tempo','Todos os apps do catálogo disponíveis','Recursos básicos de cada app','1 usuário'],
-    no:['Recursos avançados','Adaptação sob medida (disponível como adicional)']},
-  empresa:{id:'empresa',nome:'Empresa',preco:19.99,apps:3,pub:['ambos','empresa'],nivel:'Recursos básicos',
-    perks:['Até 3 sistemas/apps ao mesmo tempo','Apps + sistemas exclusivos para empresas','Recursos básicos de cada app','Multiusuário (3)'],
-    no:['Recursos avançados','Adaptação sob medida (disponível como adicional)']},
-  pessoal_plus:{id:'pessoal_plus',nome:'Pessoal Plus',preco:16.90,apps:5,pub:['ambos'],nivel:'Recursos avançados',sugestao:true,
-    perks:['Até 5 apps ao mesmo tempo','Recursos avançados liberados','1 usuário','Suporte prioritário'],
-    no:['Multiusuário']},
-  empresa_plus:{id:'empresa_plus',nome:'Empresa Plus',preco:34.90,apps:7,pub:['ambos','empresa'],nivel:'Recursos avançados',sugestao:true,
-    perks:['Até 7 sistemas/apps','Recursos avançados liberados','Multiusuário ilimitado','Suporte prioritário'],
+  associado:{id:'associado',nome:'Associado',preco:9.99,apps:99,pub:['ambos','empresa'],
+    nivel:'Associação R$ 9,99/mês + 1% do que cada sistema movimenta',
+    perks:['Associação única: R$ 9,99/mês','Escolha livremente os sistemas que quiser','Por cada sistema: 1% do que ele movimentar','Demo antes e teste no seu negócio, sem compromisso','Sem fidelidade — pare quando quiser','Clube Hibrity: cashback, indicações e 1% anual'],
     no:[]},
 };
-const ADAPT_RATE = 0.30;
 
 /* ================= ESTADO ================= */
 let profile = 'user';            // user | hibrity
@@ -671,8 +661,7 @@ const plan = () => PLANS[planId];
 /* ================= LOGIN ================= */
 function doLogin(){
   profile = document.getElementById('loginProfile').value;
-  if(profile === 'biz'){ planId = 'empresa'; profile = 'user'; myApps = ['financo','gesto','routergo']; }
-  if(profile === 'user' && planId!=='empresa'){ planId = 'pessoal'; myApps = ['financo','agenda','vendas']; }
+  if(profile === 'user'){ planId = 'associado'; myApps = ['financo','agenda','vendas']; }
   const email = document.getElementById('email').value.trim() || 'associado@email.com';
   document.getElementById('userAv').textContent = email.slice(0,2).toUpperCase();
   document.getElementById('login').style.display = 'none';
@@ -689,7 +678,7 @@ document.getElementById('userAv').onclick = logout;
 
 function setProfile(p){
   profile = p;
-  if(p === 'hibrity' && planId !== 'pessoal') planId = 'pessoal';
+  if(p === 'hibrity' && planId !== 'associado') planId = 'associado';
   applyProfile();
 }
 function applyProfile(){
@@ -721,8 +710,7 @@ function catalogForMe(){
 }
 function renderMeus(){
   const p = plan();
-  document.getElementById('limiteTxt').textContent = p.apps + ' apps';
-  document.getElementById('stAtivos').textContent = myApps.length + '/' + p.apps;
+  document.getElementById('stAtivos').textContent = myApps.length;
   document.getElementById('stDisp').textContent = catalogForMe().length - myApps.length;
   document.getElementById('stPlano').textContent = p.nome;
   document.getElementById('stPlanoLbl').textContent = brl(p.preco) + '/mês · ' + p.nivel.toLowerCase();
@@ -798,7 +786,7 @@ function openLimiteModal(){
 /* ================= PLANOS ================= */
 function renderPlanos(){
   const p = plan();
-  const order = ['pessoal','pessoal_plus','empresa','empresa_plus'];
+  const order = ['associado'];
   document.getElementById('planGrid').innerHTML = order.map(id=>{
     const pl = PLANS[id];
     const isCur = id === planId;
@@ -814,7 +802,7 @@ function renderPlanos(){
         : `<button class="btn ${pl.preco>p.preco?'gold':'ghost'} full" onclick="changePlan('${id}')">${pl.preco>p.preco?'Mudar para este plano':'Voltar para este plano'}</button>`}
     </div>`;
   }).join('');
-  document.getElementById('adaptPrice').textContent = brl(p.preco * (1+ADAPT_RATE)) + '/mês';
+  document.getElementById('adaptPrice').textContent = 'sob orçamento';
 }
 function changePlan(id){
   planId = id;
@@ -830,7 +818,7 @@ function openAdaptacao(appId){
   const opts = APPS.filter(a=>plan().pub.includes(a.pub)).map(a=>`<option value="${a.id}" ${a.id===appId?'selected':''}>${a.nome}</option>`).join('');
   document.getElementById('modal').innerHTML = `
     <div class="modal-head"><h2>🧩 Adaptação sob medida</h2><button class="x" onclick="closeModal()">✕</button></div>
-    <p style="color:var(--mut);font-size:14px;line-height:1.6">Nossa equipe adapta um app ou sistema exatamente para a sua necessidade. Você paga apenas <b>30% adicional sobre o plano</b> — total de <b>${brl(p.preco*(1+ADAPT_RATE))}/mês</b> (hoje: ${brl(p.preco)}).</p>
+    <p style="color:var(--mut);font-size:14px;line-height:1.6">Nossa equipe adapta um app ou sistema exatamente para a sua necessidade. Você recebe um <b>orçamento fechado antes</b> de aprovar — sem mensalidade surpresa e sem fidelidade.</p>
     <div style="margin-top:14px">
       <label>App ou sistema a adaptar</label>
       <select id="adApp">${opts}</select>
