@@ -44,6 +44,10 @@ summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:fl
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";margin-left:auto;font-weight:800;color:#94a3b8;font-size:18px;transition:transform .2s}
 details[open] summary::after{content:"−"}
+details.como-box{padding:0}
+details.como-box>summary{justify-content:center;font-size:17px}
+details.como-box>summary::after{content:'▸';margin-left:8px;font-size:14px}
+details.como-box[open]>summary::after{content:'▾'}
 details p{color:rgba(255,255,255,.6);font-size:13.5px;line-height:1.6;margin-top:10px}
 </style>
 </head>
@@ -54,7 +58,7 @@ details p{color:rgba(255,255,255,.6);font-size:13.5px;line-height:1.6;margin-top
     <div class="font-sora font-extrabold text-[20px]"><span class="gradient-text">HIBRITY</span></div>
     <nav class="hidden md:flex gap-1 overflow-x-auto">
       <a href="#apps">Apps e Sistemas</a>
-      <a href="#como">Como funciona</a>
+      <a href="#como" onclick="var b=document.getElementById('comoBox');if(b)b.open=true;">Como funciona</a>
       <a href="#planos">Planos</a>
       <a href="#clube">Clube</a>
     </nav>
@@ -78,14 +82,19 @@ details p{color:rgba(255,255,255,.6);font-size:13.5px;line-height:1.6;margin-top
 
 <!-- COMO FUNCIONA -->
 <section id="como" class="max-w-[1100px] mx-auto px-4 py-12 sm:py-20 relative z-10">
-  <div class="text-center"><span class="tag">Como funciona</span></div>
-  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Pronto para usar em 3 passos</h2>
-  <p class="text-white/60 text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-10">Nada de instalar, configurar ou contratar TI. Você escolhe, ativa e já está trabalhando.</p>
-  <div class="max-w-[760px] mx-auto">
+  <details id="comoBox" class="card-tech como-box rounded-2xl">
+    <summary class="px-6 py-5 w-full font-sora font-extrabold text-[17px]">Como funciona <span class="text-white/40 text-[13px] font-semibold">— clique para ver</span></summary>
+    <div class="px-5 sm:px-8 pb-8">
+      <div class="text-center"><span class="tag">Como funciona</span></div>
+      <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Pronto para usar em 3 passos</h2>
+      <p class="text-white/60 text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-8">Nada de instalar, configurar ou contratar TI. Veja o caminho até estar usando.</p>
+      <div class="max-w-[760px] mx-auto">
     <details><summary><span class="sora font-extrabold text-yellow-400 mr-2">1.</span>Veja a demo</summary><p>Escolha um app ou sistema do catálogo e veja ele funcionando na prática.</p></details>
     <details open><summary><span class="sora font-extrabold text-yellow-400 mr-2">2.</span>Teste no seu negócio</summary><p>Você pede o teste, nossa equipe configura a demo com a sua realidade e libera o acesso — sem compromisso.</p></details>
     <details><summary><span class="sora font-extrabold text-yellow-400 mr-2">3.</span>Pague pelo que gera</summary><p>Gostou? Contrata: R$ 9,99/mês de associação + 1% do que o sistema movimentar. Movimentou pouco? Paga pouco.</p></details>
   </div>
+    </div>
+  </details>
 </section>
 
 <!-- APPS -->
