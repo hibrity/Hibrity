@@ -33,6 +33,7 @@ header nav a:hover{color:#0f172a;background:rgba(15,23,42,.05)}
 #modal{background:#fff;border:1px solid rgba(15,23,42,.08);border-radius:20px;max-width:440px;width:100%;padding:30px;box-shadow:0 30px 80px rgba(15,23,42,.25)}
 #modal h3{font-family:Sora;font-size:19px;margin-bottom:6px}
 #modal .desc{color:#475569;font-size:13.5px;line-height:1.6;margin-bottom:18px}
+.proto-msg{border:1px solid rgba(217,119,6,.35);background:rgba(217,119,6,.08);color:#b45309;border-radius:12px;padding:12px 14px;font-size:13px;font-weight:600;line-height:1.55;margin-bottom:14px;text-align:center}
 #modal input{width:100%;padding:13px 15px;border:1px solid rgba(15,23,42,.14);border-radius:10px;font-size:14px;margin-bottom:12px;background:#fff;color:#0f172a;outline:none}
 #modal input:focus{border-color:#2563eb}
 #modal .fine{color:#94a3b8;font-size:11px;margin-top:12px;text-align:center}
@@ -70,10 +71,10 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
 <!-- HERO -->
 <section class="max-w-[1100px] mx-auto px-4 pt-14 sm:pt-24 pb-8 text-center relative z-10">
   <h1 class="font-sora font-extrabold text-[30px] sm:text-5xl lg:text-[52px] leading-[1.12] tracking-tight max-w-[820px] mx-auto">Todos os apps do seu negócio, <span class="gradient-text">em um só lugar</span></h1>
-  <p class="text-slate-600 text-[15px] sm:text-lg max-w-[640px] mx-auto mt-4">Veja a demo, teste no seu negócio e pague só <b class="text-slate-900">1% do que o sistema movimenta</b> — associação de <b class="text-slate-900">R$ 9,99/mês</b>.</p>
+  <p class="text-slate-600 text-[15px] sm:text-lg max-w-[640px] mx-auto mt-4">Escolha um sistema, teste no seu negócio e pague só <b class="text-slate-900">1% do que o sistema movimenta</b> — associação de <b class="text-slate-900">R$ 9,99/mês</b>.</p>
   <div class="flex flex-col sm:flex-row gap-3 justify-center mt-7">
-    <button class="btn gold" onclick="openTrial()">Testar 7 dias grátis</button>
-    <a class="btn ghost" href="#apps">Ver apps e sistemas</a>
+    <a class="btn gold" href="#apps">Escolher meu sistema</a>
+    <a class="btn ghost" href="#planos">Como pagar</a>
   </div>
   <div class="text-slate-400 text-[12.5px] mt-3">Sem cartão de crédito · Cancele quando quiser</div>
   <div class="flex flex-wrap gap-2 justify-center mt-9 text-[13px] text-slate-400">
@@ -90,8 +91,8 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
       <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Pronto para usar em 3 passos</h2>
       <p class="text-slate-600 text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-8">Nada de instalar, configurar ou contratar TI. Veja o caminho até estar usando.</p>
       <div class="max-w-[760px] mx-auto">
-    <details><summary><span class="sora font-extrabold text-amber-600 mr-2">1.</span>Veja a demo</summary><p>Escolha um app ou sistema do catálogo e veja ele funcionando na prática.</p></details>
-    <details open><summary><span class="sora font-extrabold text-amber-600 mr-2">2.</span>Teste no seu negócio</summary><p>Você pede o teste, nossa equipe configura a demo com a sua realidade e libera o acesso — sem compromisso.</p></details>
+    <details><summary><span class="sora font-extrabold text-amber-600 mr-2">1.</span>Escolha um sistema</summary><p>Clique em qualquer app ou sistema do catálogo para conhecê-lo.</p></details>
+    <details open><summary><span class="sora font-extrabold text-amber-600 mr-2">2.</span>Teste no seu negócio</summary><p>Você pede o teste, nossa equipe configura o sistema com a sua realidade e libera o acesso — sem compromisso.</p></details>
     <details><summary><span class="sora font-extrabold text-amber-600 mr-2">3.</span>Pague pelo que gera</summary><p>Gostou? Contrata: R$ 9,99/mês de associação + 1% do que o sistema movimentar. Movimentou pouco? Paga pouco.</p></details>
   </div>
     </div>
@@ -101,8 +102,8 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
 <!-- APPS -->
 <section id="apps" class="max-w-[1100px] mx-auto px-4 py-12 sm:py-20 relative z-10">
   <div class="text-center"><span class="tag">Catálogo</span></div>
-  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Veja a demo e peça um teste para o seu negócio</h2>
-  <p class="text-slate-600 text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-10">Tudo faz parte da mesma plataforma, organizado por setor: Essenciais (para todo negócio) + 8 setores especializados. Clique em qualquer app para ver a demo e pedir um teste para o seu negócio.</p>
+  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Clique em um sistema para conhecê-lo</h2>
+  <p class="text-slate-600 text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-10">Tudo faz parte da mesma plataforma, organizado por setor: Essenciais (para todo negócio) + 8 setores especializados. Clique em qualquer sistema para conhecê-lo e pedir o seu.</p>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="sectorGrid"></div>
   <div id="sectorOpen" class="mt-2"></div>
 </section>
@@ -121,7 +122,7 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
         <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Faz parte do Clube Uniger</li>
         <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Cashback e bônus de indicação</li>
         <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>1% da receita anual repartido entre associados</li>
-        <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Peça demo e teste de qualquer sistema</li>
+        <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Peça acesso e teste de qualquer sistema</li>
       </ul>
       <button class="btn ghost full" onclick="openTrial()">Quero ser associado</button>
     </div>
@@ -130,12 +131,12 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
       <div class="font-sora font-extrabold text-[34px] mt-3">1%<small class="text-slate-400 text-[14px] font-semibold"> do que movimenta</small></div>
       <div class="text-slate-500 text-[13px] mt-1">proporcional ao uso</div>
       <ul class="mt-4 mb-6 flex-1">
-        <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Demo antes e teste no seu negócio</li>
+        <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Teste no seu negócio antes de contratar</li>
         <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Paga 1% do que o sistema movimentar</li>
         <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Movimentou pouco? Paga pouco</li>
         <li class="text-slate-600 text-[13.5px] py-1.5 flex gap-2"><span class="text-emerald-600">✓</span>Sem fidelidade — cancele quando quiser</li>
       </ul>
-      <a class="btn gold full" href="#apps">Ver demo de um sistema</a>
+      <a class="btn gold full" href="#apps">Escolher um sistema</a>
     </div>
   </div>
   <div id="clube" class="card-tech rounded-2xl p-6 sm:p-7 max-w-[860px] mx-auto mt-6 text-center !border-amber-400/60 !bg-amber-50">
@@ -151,7 +152,7 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
   <div class="text-center"><span class="tag">Dúvidas</span></div>
   <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3 mb-10">Perguntas frequentes</h2>
   <div class="max-w-[760px] mx-auto">
-    <details><summary>Preciso de cartão para testar?</summary><p>Não. Você pede o teste, nossa equipe configura a demo para o seu negócio e libera o acesso. Se gostar, você contrata; se não gostar, não custou nada.</p></details>
+    <details><summary>Preciso de cartão para testar?</summary><p>Não. Você pede o teste, nossa equipe configura o acesso para o seu negócio. Se gostar, você contrata; se não gostar, não custou nada.</p></details>
     <details><summary>Preciso instalar alguma coisa?</summary><p>Não. Tudo funciona direto no navegador do computador ou do celular. Seus dados ficam salvos e seguros na sua conta.</p></details>
     <details><summary>Posso trocar de sistema depois?</summary><p>Sim. Você escolhe os sistemas que quer usar e pode parar qualquer um quando quiser — paga 1% apenas sobre o que cada sistema movimenta, sem multa e sem burocracia.</p></details>
     <details><summary>O que é a adaptação sob medida?</summary><p>Você pede para um sistema funcionar exatamente do seu jeito, e nossa equipe adapta. Você recebe um orçamento fechado antes — sem mensalidade surpresa e sem fidelidade.</p></details>
@@ -163,13 +164,13 @@ details p{color:#475569;font-size:13.5px;line-height:1.6;margin-top:10px}
 <section class="max-w-[1100px] mx-auto px-4 py-16 sm:py-24 text-center relative z-10">
   <h2 class="font-sora font-extrabold text-2xl sm:text-4xl tracking-tight">Seu negócio organizado <span class="gradient-text">hoje à noite</span></h2>
   <p class="text-slate-600 text-[15px] mt-3 mb-8">Escolha um app, teste 7 dias grátis e veja a diferença. Sem cartão, sem compromisso.</p>
-  <button class="btn gold" onclick="openTrial()">Escolher meu app de teste</button>
+  <a class="btn gold" href="#apps">Escolher meu sistema</a>
 </section>
 
 <footer class="border-t border-slate-200 py-10 px-4 text-center text-slate-400 text-[12.5px] relative z-10">
   <b class="font-sora text-slate-900 text-[15px]">UNIGER</b><br><br>
   <a class="hover:text-slate-900" href="/plataforma/">Área do associado</a> · <a class="hover:text-slate-900" href="#planos">Planos</a> · <a class="hover:text-slate-900" href="#clube">Clube Uniger</a><br><br>
-  © 2026 Uniger · Protótipo público — dados de demonstração
+  © 2026 Uniger · Protótipo público — dados de exemplo
 </footer>
 
 <!-- MODAL TRIAL -->
@@ -268,7 +269,7 @@ function card(a){
       <div class="w-11 h-11 rounded-xl bg-blue-600/10 flex items-center justify-center text-[21px] mb-3">${a.icon}</div>
       <h3 class="font-sora font-bold text-[15px]">${a.nome}${a.novo?' <span class=\"text-[10px] font-extrabold text-[#111] bg-yellow-400 rounded-full px-2 py-0.5 align-middle\">NOVO</span>':''}</h3>
       <p class="text-slate-600 text-[12.5px] leading-relaxed mt-1.5">${a.desc}</p>
-      <div class="flex justify-between items-center mt-4 text-[12px]"><b class="text-amber-600">Ver demo · testar grátis</b><span class="text-slate-400">${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
+      <div class="flex justify-between items-center mt-4 text-[12px]"><b class="text-amber-600">Conhecer este sistema</b><span class="text-slate-400">${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
     </div>`;
 }
 
@@ -319,10 +320,11 @@ function openTrial(id){
   const a = id ? APPS.find(x=>x.id===id) : null;
   document.getElementById('modal').innerHTML = `
     <button class="x" onclick="closeModal()">✕</button>
-    ${a ? `<h3>${a.icon} Conhecer ${a.nome}</h3>
-      <div class="desc">Veja a demo e teste no seu negócio, sem compromisso. Diga onde falamos com você:</div>`
-       : `<h3>🎁 Demo e teste para o seu negócio</h3>
-      <div class="desc">Escolha o sistema depois — primeiro diga onde falamos com você:</div>`}
+    ${a ? `<h3>${a.icon} ${a.nome}</h3>
+      <div class="proto-msg">🧪 Eu sou um protótipo de um produto real, pronto para ser adaptado à sua necessidade.</div>
+      <div class="desc">Gostou? Deixe seu contato que adaptamos e liberamos um teste para o seu negócio:</div>`
+       : `<h3>🎁 Quero ser associado</h3>
+      <div class="desc">Deixe seu contato e nossa equipe entra em contato para ativar sua associação:</div>`}
     <input id="tEmail" type="email" placeholder="Seu e-mail" value="">
     <input id="tWhats" type="text" placeholder="Seu WhatsApp">
     <input id="tBiz" type="text" placeholder="Nome do seu negócio">
@@ -337,7 +339,7 @@ function startTrial(){
   const biz = document.getElementById('tBiz').value.trim() || 'seu negócio';
   document.getElementById('modal').innerHTML = `
     <h3>🎉 Pedido recebido!</h3>
-    <div class="desc">${nome}, recebemos seu pedido de demo${trialApp?' de <b>' + APPS.find(x=>x.id===trialApp).nome + '</b>':''} para <b>${biz}</b>. Nossa equipe entra em contato pelo WhatsApp/e-mail para mostrar a demo e liberar o teste.</div>
+    <div class="desc">${nome}, recebemos seu interesse${trialApp?' em <b>' + APPS.find(x=>x.id===trialApp).nome + '</b>':''} para <b>${biz}</b>. Nossa equipe entra em contato pelo WhatsApp/e-mail para adaptar e liberar o teste do sistema.</div>
     <button class="btn gold full" onclick="location.href='/plataforma/'">Conhecer a plataforma</button>
     <div class="fine">Protótipo — nenhum e-mail real é enviado</div>`;
   toast('Pedido enviado! Entraremos em contato 📩');
