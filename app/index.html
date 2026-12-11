@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uniger — Protótipo funcional</title>
+<meta name="robots" content="noindex, nofollow">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{background:#0a0a0d !important;color:#fff;margin:0;padding:0}
+body{font-family:Inter,sans-serif;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+:root{--accent:#2563eb;--line:rgba(255,255,255,.08);--card:#121214;--mut:rgba(255,255,255,.6);--mut2:rgba(255,255,255,.35)}
+.font-sora{font-family:Sora,sans-serif}
+#topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:10px 16px;background:rgba(5,5,7,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.badge-proto{font-size:10.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;background:rgba(251,191,36,.15);color:#fbbf24;border:1px solid rgba(251,191,36,.4);padding:4px 10px;border-radius:999px;white-space:nowrap}
+#layout{display:flex;min-height:calc(100vh - 58px)}
+#sidebar{width:215px;background:#0d0d10;border-right:1px solid var(--line);padding:14px 10px;flex-shrink:0}
+.nav-item{display:flex;gap:10px;align-items:center;color:var(--mut);padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:500;cursor:pointer;margin-bottom:2px;white-space:nowrap}
+.nav-item:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-item.active{background:var(--accent);color:#fff}
+#main{flex:1;padding:24px 26px;min-width:0;max-width:1100px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi .num{font-family:Sora;font-size:22px;font-weight:800}
+.kpi .lbl{color:var(--mut2);font-size:11px;margin-top:2px;text-transform:uppercase;letter-spacing:.4px}
+.cardx{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;color:var(--mut2);font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5px;color:rgba(255,255,255,.85)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:10px 18px;font-weight:700;font-size:13.5px;background:var(--accent);color:#fff;text-decoration:none;transition:filter .15s}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff}
+.btn.sm{padding:6px 13px;font-size:12px}
+.btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#111}
+input,select,textarea{background:#0a0a0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#fff;outline:none;font-family:Inter,sans-serif}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700}
+.p-ok{background:rgba(16,185,129,.15);color:#34d399}.p-warn{background:rgba(245,158,11,.15);color:#fbbf24}.p-off{background:rgba(255,255,255,.07);color:var(--mut)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:120px;padding-top:6px}
+.bars .b{flex:1;background:linear-gradient(180deg,var(--accent),transparent);border-radius:6px 6px 0 0;min-height:6px;position:relative}
+.bars .b span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut2)}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.day{flex-shrink:0;text-align:center;padding:9px 13px;border-radius:12px;border:1px solid var(--line);cursor:pointer;min-width:56px}
+.day.sel{border-color:var(--accent);background:rgba(37,99,235,.15)}
+.day .dn{font-size:10px;color:var(--mut2);text-transform:uppercase}
+.day .dd{font-family:Sora;font-weight:800;font-size:15px}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px}
+.col h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut2);margin:2px 4px 10px}
+.tcard{background:#1a1a1e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
+.cartline{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+.qbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-weight:800}
+.prod{background:#1a1a1e;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:border-color .15s}
+.prod:hover{border-color:var(--accent)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#10b981;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.msg{max-width:75%;padding:9px 13px;border-radius:14px;font-size:13px;line-height:1.5;margin-bottom:8px}
+.msg.me{background:var(--accent);margin-left:auto}
+.msg.ia{background:#1a1a1e;border:1px solid var(--line)}
+.tgl{width:42px;height:24px;border-radius:999px;background:rgba(255,255,255,.12);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tgl.on{background:#10b981}
+.tgl::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
+.tgl.on::after{left:21px}
+@media(max-width:820px){
+  #layout{flex-direction:column}
+  #sidebar{width:100%;display:flex;overflow-x:auto;padding:10px 12px;border-right:none;border-bottom:1px solid var(--line);scrollbar-width:none}
+  #sidebar::-webkit-scrollbar{display:none}
+  #main{padding:16px 14px}
+  #topbar{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<div id="picker" class="hidden" style="max-width:640px;margin:60px auto;padding:0 16px">
+  <div class="cardx">
+    <h1 class="font-sora font-extrabold text-xl mb-2">Protótipo Uniger</h1>
+    <p style="color:var(--mut);font-size:13.5px;line-height:1.6;margin-bottom:14px">Abra um protótipo pelo site: clique em qualquer sistema no catálogo e escolha <b>Abrir protótipo funcional</b>.</p>
+    <a class="btn" href="/">← Ir para o site</a>
+  </div>
+</div>
+
+<div id="shell" class="hidden">
+  <div id="topbar">
+    <a href="/" class="btn ghost sm">← Site</a>
+    <div id="tbName" style="display:flex;align-items:center;gap:10px;font-family:Sora;font-weight:800;font-size:16px"></div>
+    <span class="badge-proto">Protótipo funcional · pronto para adaptação</span>
+    <div style="margin-left:auto;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#2563eb,#fbbf24);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#111">UN</div>
+  </div>
+  <div id="layout">
+    <div id="sidebar"></div>
+    <div id="main"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="/catalogo-base.js"></script>
+<script src="/catalogo-1000.js"></script>
+<script src="/catalogo-2000.js"></script>
+<script>
+const ALL = (window.BASE_APPS||[]).concat(window.APPS_EXTRA||[]);
+const id = new URLSearchParams(location.search).get('id');
+const app = ALL.find(a=>a.id===id);
+
+const BASE_ARCH = {financo:'financeiro',agenda:'agenda',vendas:'crm',gesto:'estoque',anote:'caixa',routergo:'entregas',equipe:'pessoas',imobia:'crm',manutencao:'os',kidscare:'documentos',pagcheck:'financeiro',portalsite:'site','nfs-e':'financeiro',cobranca:'financeiro',pdv:'caixa',orcamentos:'crm',meumei:'financeiro',socios:'financeiro',agbeauty:'agenda',agpet:'agenda',consultorio:'agenda',lembretes:'agenda',filavirtual:'fila',nps:'crescimento',catalogo:'crescimento',fidelidade:'crescimento',campanhas:'crescimento',cupons:'crescimento',reputacao:'crescimento',indicacoes:'crescimento',tarefas:'kanban',os:'os',frota:'entregas',checklists:'documentos',contratosv:'documentos',eventos:'agenda',academia:'pessoas',cursos:'pessoas',treinamentos:'pessoas',assina:'documentos',documentos:'documentos',atas:'documentos',igreja:'pessoas',condominio:'pessoas',associacao:'pessoas',atendenteia:'chat',conteudo:'crescimento',dados:'dados',agentagenda:'agenda',agentcobranca:'financeiro'};
+const PREFIX_ARCH = {estoque:'estoque',caixa:'caixa',nf:'financeiro',fila:'fila',entregas:'entregas',frota:'entregas',rotas:'entregas',crm:'crm',social:'crescimento',avalia:'crescimento',indica:'crescimento',mensal:'financeiro',reserva:'agenda',pontos:'crescimento',metas:'dados',relatorios:'dados',permissoes:'pessoas',assinantes:'financeiro',cupons:'crescimento',nps:'crescimento',agenda:'agenda',orcamento:'crm',cobranca:'financeiro',catalogo:'crescimento',fidelidade:'crescimento',lembretes:'agenda',checklist:'documentos',contratos:'documentos','agente-ia':'chat','dados-ia':'dados',prontuario:'documentos',receituario:'documentos',convenios:'financeiro',insumos:'estoque',cardapio:'caixa',comanda:'caixa',clientes:'pessoas',comissoes:'financeiro',compras:'estoque',avisos:'documentos',delivery:'entregas',evolucao:'documentos',ficha:'documentos',financeiro:'financeiro',garantias:'os',historico:'documentos',honorarios:'financeiro',inventario:'estoque',matriculas:'pessoas',ordem:'os',pacotes:'crescimento',pecas:'estoque',prazos:'documentos',presenca:'pessoas',produtos:'estoque',propostas:'crm',turmas:'pessoas'};
+const ARCH_LABEL = {agenda:'Agenda',estoque:'Estoque',caixa:'Caixa',financeiro:'Financeiro',crm:'Vendas',entregas:'Entregas',os:'Ordens de Serviço',pessoas:'Pessoas',crescimento:'Marketing',documentos:'Documentos',dados:'Análises',kanban:'Tarefas',chat:'Atendimento IA',site:'Editor do Site',fila:'Fila',generic:'Operação'};
+const SECTOR_COLOR = {'Essenciais':'#2563eb','Saúde & Bem-estar':'#10b981','Beleza & Estética':'#ec4899','Alimentação':'#f59e0b','Varejo':'#8b5cf6','Serviços Técnicos':'#0ea5e9','Automotivo':'#ef4444','Educação & Esporte':'#22c55e','Profissionais':'#64748b'};
+const NOMES = ['Ana Souza','Carlos Lima','Mariana Costa','João Pereira','Fernanda Alves','Pedro Santos','Juliana Rocha','Rafael Oliveira','Camila Ferreira','Lucas Martins','Patrícia Ribeiro','Bruno Carvalho'];
+const VOCAB = {
+ 'Saúde & Bem-estar':['Consulta inicial','Retorno','Avaliação','Sessão','Exame'],
+ 'Beleza & Estética':['Corte','Escova','Coloração','Hidratação','Manicure'],
+ 'Alimentação':['Prato executivo','Bebida','Sobremesa','Combo família','Porção'],
+ 'Varejo':['Camiseta','Tênis','Acessório','Kit promocional','Presente'],
+ 'Serviços Técnicos':['Visita técnica','Instalação','Manutenção preventiva','Troca de peça','Orçamento'],
+ 'Automotivo':['Troca de óleo','Revisão','Alinhamento','Pneu','Lavagem'],
+ 'Educação & Esporte':['Mensalidade','Aula experimental','Material','Matrícula','Avaliação física'],
+ 'Profissionais':['Consultoria','Projeto','Documento','Reunião','Laudo'],
+ 'Essenciais':['Serviço','Produto','Assinatura','Pacote','Avulso'],
+};
+
+function hash(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){let t=seed;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
+function brl(v){return 'R$ ' + v.toFixed(2).replace('.',',')}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
+function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function archOf(a){
+  if(BASE_ARCH[a.id]) return BASE_ARCH[a.id];
+  const p = a.id.split('-')[0];
+  return PREFIX_ARCH[p] || 'generic';
+}
+function vocab(){ return VOCAB[app.cat] || VOCAB['Essenciais']; }
+
+if(!app){
+  document.getElementById('picker').classList.remove('hidden');
+}else{
+  document.title = app.nome + ' — Protótipo Uniger';
+  const arch = archOf(app);
+  const accent = SECTOR_COLOR[app.cat] || '#2563eb';
+  document.documentElement.style.setProperty('--accent', accent);
+  const R = rng(hash(app.id));
+  const itens = vocab();
+  const clientes = NOMES.slice();
+  const hoje = new Date();
+  const D = i => { const d = new Date(hoje.getTime() + i*864e5); return d; };
+  const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  let ST = {view:'inicio', diaSel: 3};
+
+  /* ---------- dados semeados por arquétipo ---------- */
+  if(arch==='agenda') ST.agenda = Array.from({length:6},(_,i)=>({cli:clientes[i], hora:String(8+Math.floor(R()*9)).padStart(2,'0')+':'+(R()>.5?'00':'30'), item:itens[Math.floor(R()*itens.length)], dia:Math.floor(R()*7), ok:R()>.4}));
+  if(arch==='fila'){ ST.senha = 12 + Math.floor(R()*30); ST.fila = clientes.slice(0,5).map((n,i)=>({n, s:ST.senha+1+i})); }
+  if(arch==='caixa'){ ST.cart = []; ST.vendas = Math.floor(R()*40)+12; ST.caixaItens = itens.map((n,i)=>({n, p:[9.9,14.9,24.9,39.9,59.9][i%5]})); }
+  if(arch==='estoque') ST.est = itens.map((n,i)=>({n, q:Math.floor(R()*30), min:5+i}));
+  if(arch==='financeiro') ST.fin = {entradas:Array.from({length:4},()=>({d:'Recebimento — '+clientes[Math.floor(R()*12)], v:80+Math.floor(R()*420)})), saidas:Array.from({length:3},()=>({d:'Fornecedor / custo', v:40+Math.floor(R()*180)}))};
+  if(arch==='crm') ST.pipe = [0,1,2].map(c=>Array.from({length:2+Math.floor(R()*2)},(_,i)=>({n:clientes[(c*3+i)%12], v:200+Math.floor(R()*1800), i:c*3+i})));
+  if(arch==='entregas') ST.ent = clientes.slice(0,6).map((n,i)=>({n, bairro:['Centro','Jardins','Bela Vista'][i%3], st:Math.floor(R()*3)}));
+  if(arch==='os') ST.os = clientes.slice(0,5).map((n,i)=>({n, item:itens[i%5], st:Math.floor(R()*3)}));
+  if(arch==='documentos') ST.docs = itens.slice(0,4).map((n,i)=>({n, cli:clientes[i], st:i%2}));
+  if(arch==='pessoas') ST.pess = clientes.slice(0,6).map((n,i)=>({n, desde:D(-30-i*20).toLocaleDateString('pt-BR'), ativo:R()>.25}));
+  if(arch==='crescimento') ST.camp = itens.slice(0,3).map((n,i)=>({n, alc:120+Math.floor(R()*900), resp:Math.floor(R()*60)+10}));
+  if(arch==='dados') ST.pergs = [];
+  if(arch==='kanban') ST.kb = [0,1,2].map(c=>Array.from({length:1+Math.floor(R()*2)},(_,i)=>({n:itens[(c+i)%5]+' — '+clientes[(c+i)%12]})));
+  if(arch==='chat') ST.chat = [{who:'ia', t:'Oi! Sou o assistente do ' + app.nome + '. Como posso ajudar hoje?'}];
+  if(arch==='site') ST.blocks = ['Capa com nome do negócio','Serviços com fotos','Depoimentos de clientes','Botão de WhatsApp'];
+  if(arch==='fila') ST.filaView = true;
+
+  const dias7 = Array.from({length:7},()=> Math.floor(60+R()*340));
+
+  /* ---------- views ---------- */
+  function kpiCard(l,v,c){ return `<div class="kpi"><div class="num" style="${c?'color:'+c:''}">${v}</div><div class="lbl">${l}</div></div>`; }
+  function chart(){ const mx = Math.max(...dias7); return `<div class="bars">${dias7.map((v,i)=>`<div class="b" style="height:${Math.round(v/mx*100)}%" title="${v}"><span>${DIAS[D(i-6).getDay()]}</span></div>`).join('')}</div><div style="height:20px"></div>`; }
+  function pill(ok, tOk, tNo){ return `<span class="pill ${ok?'p-ok':'p-warn'}">${ok?tOk:tNo}</span>`; }
+
+  const builders = {
+    inicio(){
+      const k = builders.kpis();
+      return `<div class="kpis">${k.join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3><p style="color:var(--mut2);font-size:12px;margin-bottom:10px">Movimentação registrada no ${app.nome}</p>${chart()}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Atividade recente</h3>
+          ${[0,1,2].map(i=>`<div class="cartline"><span>${clientes[i]} — ${itens[i%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${DIAS[D(-i).getDay()]}</span></div>`).join('')}
+        </div>`;
+    },
+    kpis(){
+      if(arch==='financeiro'){ const e = ST.fin.entradas.reduce((s,x)=>s+x.v,0), sa = ST.fin.saidas.reduce((s,x)=>s+x.v,0); return [kpiCard('Entradas (mês)', brl(e), '#34d399'), kpiCard('Saídas (mês)', brl(sa), '#f87171'), kpiCard('Saldo', brl(e-sa), e-sa>=0?'#34d399':'#f87171'), kpiCard('Lançamentos', ST.fin.entradas.length+ST.fin.saidas.length)]; }
+      if(arch==='estoque'){ const low = ST.est.filter(x=>x.q<x.min).length; return [kpiCard('Itens', ST.est.length), kpiCard('Unidades', ST.est.reduce((s,x)=>s+x.q,0)), kpiCard('Abaixo do mínimo', low, low?'#fbbf24':'#34d399'), kpiCard('Reposição sugerida', ST.est.filter(x=>x.q<x.min).reduce((s,x)=>s+(x.min-x.q),0)+' un')]; }
+      if(arch==='caixa') return [kpiCard('Vendas hoje', ST.vendas, '#34d399'), kpiCard('Itens no carrinho', ST.cart.length), kpiCard('Ticket médio', brl(27.4)), kpiCard('Aberto desde', '08:00')];
+      if(arch==='agenda'){ const c = ST.agenda.filter(x=>x.ok).length; return [kpiCard('Hoje', ST.agenda.filter(x=>x.dia===ST.diaSel).length), kpiCard('Confirmados', c, '#34d399'), kpiCard('Pendentes', ST.agenda.length-c, '#fbbf24'), kpiCard('Semana', ST.agenda.length)]; }
+      if(arch==='crm'){ const tot = ST.pipe.flat().reduce((s,x)=>s+x.v,0); return [kpiCard('Pipeline', brl(tot), '#34d399'), kpiCard('Leads', ST.pipe.flat().length), kpiCard('Em negociação', ST.pipe[1].length, '#fbbf24'), kpiCard('Fechados (mês)', 3+Math.floor(R()*9))]; }
+      if(arch==='entregas'||arch==='os'){ const list = ST.ent||ST.os; return [kpiCard('Ativos', list.filter(x=>x.st<2).length, '#fbbf24'), kpiCard('Concluídos', list.filter(x=>x.st===2).length, '#34d399'), kpiCard('Total', list.length), kpiCard('No prazo', '97%')]; }
+      if(arch==='fila') return [kpiCard('Senha atual', ST.senha, '#fbbf24'), kpiCard('Na fila', ST.fila.length), kpiCard('Espera média', '9 min'), kpiCard('Atendidos hoje', ST.senha-12)];
+      return [kpiCard('Registros', (ST.pess||ST.docs||ST.camp||[]).length || 8), kpiCard('Esta semana', dias7[6]), kpiCard('Semana passada', dias7[5]), kpiCard('Crescimento', '+12%', '#34d399')];
+    },
+    modulo(){
+      const b = builders[arch]; return b ? b() : builders.generic();
+    },
+    agenda(){
+      return `<div class="days">${Array.from({length:7},(_,i)=>`<div class="day ${ST.diaSel===i?'sel':''}" onclick="ST.diaSel=${i};render()"><div class="dn">${DIAS[D(i).getDay()]}</div><div class="dd">${D(i).getDate()}</div></div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Compromissos</h3>
+          ${ST.agenda.filter(a=>a.dia===ST.diaSel).map((a,i)=>`<div class="cartline"><span><b>${a.hora}</b> · ${a.cli} — ${a.item}</span>${a.ok?pill(true,'Confirmado',''):`<button class="btn sm gold" onclick="confirma(${i})">Confirmar</button>`}</div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Nenhum compromisso neste dia.</p>'}
+        </div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo compromisso</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="agCli">${clientes.map(n=>`<option>${n}</option>`).join('')}</select>
+          <input id="agHora" type="time" value="09:00"><select id="agItem">${itens.map(n=>`<option>${n}</option>`).join('')}</select>
+          <button class="btn" onclick="novoAg()">Agendar</button></div>
+        </div>`;
+    },
+    fila(){
+      return `<div class="kpis"><div class="kpi" style="text-align:center"><div class="num" style="font-size:40px;color:#fbbf24">${String(ST.senha).padStart(3,'0')}</div><div class="lbl">senha atual</div></div></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Fila de espera</h3>
+          ${ST.fila.map(f=>`<div class="cartline"><span><b>${String(f.s).padStart(3,'0')}</b> · ${f.n}</span><span class="pill p-off">aguardando</span></div>`).join('')}</div>
+        <button class="btn gold" onclick="chama()">Chamar próximo</button>`;
+    },
+    caixa(){
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Produtos e serviços</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${ST.caixaItens.map((p,i)=>`<div class="prod" onclick="addCart(${i})"><div style="font-size:20px">${app.icon}</div><div style="font-weight:700;font-size:13px;margin-top:4px">${p.n}</div><div style="color:#34d399;font-size:12.5px">${brl(p.p)}</div></div>`).join('')}</div></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Carrinho</h3>
+          ${ST.cart.map((c,i)=>`<div class="cartline"><span>${c.n}</span><span>${brl(c.p)} <button class="qbtn" onclick="rmCart(${i})">×</button></span></div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Clique nos produtos para adicionar.</p>'}
+          <div class="cartline" style="font-weight:800"><span>Total</span><span style="color:#34d399">${brl(ST.cart.reduce((s,c)=>s+c.p,0))}</span></div>
+          <button class="btn gold" style="margin-top:12px" onclick="fecha()">Finalizar venda</button></div>`;
+    },
+    estoque(){
+      return `<div class="cardx"><table><thead><tr><th>Item</th><th>Qtd</th><th>Mínimo</th><th>Status</th></tr></thead><tbody>
+          ${ST.est.map((e,i)=>`<tr><td>${e.n}</td><td><button class="qbtn" onclick="qtd(${i},-1)">−</button> <b>${e.q}</b> <button class="qbtn" onclick="qtd(${i},1)">+</button></td><td>${e.min}</td><td>${e.q<e.min?'<span class="pill p-warn">repor</span>':'<span class="pill p-ok">ok</span>'}</td></tr>`).join('')}
+        </tbody></table></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo item</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="estN" placeholder="Nome do item"><input id="estQ" type="number" value="10" style="max-width:90px"><input id="estM" type="number" value="5" style="max-width:90px"><button class="btn" onclick="novoEst()">Adicionar</button></div></div>`;
+    },
+    financeiro(){
+      const e = ST.fin.entradas.reduce((s,x)=>s+x.v,0), sa = ST.fin.saidas.reduce((s,x)=>s+x.v,0);
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Entradas</h3>
+          ${ST.fin.entradas.map(x=>`<div class="cartline"><span>${x.d}</span><span style="color:#34d399">+ ${brl(x.v)}</span></div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Saídas</h3>
+          ${ST.fin.saidas.map(x=>`<div class="cartline"><span>${x.d}</span><span style="color:#f87171">− ${brl(x.v)}</span></div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo lançamento</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="finD" placeholder="Descrição"><input id="finV" type="number" placeholder="Valor" style="max-width:110px"><select id="finT"><option value="e">Entrada</option><option value="s">Saída</option></select><button class="btn" onclick="novoFin()">Lançar</button></div>
+          <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Saldo do mês: <b style="color:${e-sa>=0?'#34d399':'#f87171'}">${brl(e-sa)}</b></p></div>`;
+    },
+    crm(){
+      const cols = ['Novo lead','Em negociação','Fechado'];
+      return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="pipe">${ST.pipe.map((col,c)=>`<div class="col"><h4>${cols[c]}</h4>${col.map((x,i)=>`<div class="tcard"><b>${x.n}</b><div style="color:#34d399;font-size:12.5px;margin:3px 0">${brl(x.v)}</div>${c<2?`<button class="btn sm" onclick="avancaPipe(${c},${i})">Avançar →</button>`:'<span class="pill p-ok">ganho</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
+        <div class="cardx" style="margin-top:14px"><h3 class="font-sora font-bold text-[15px] mb-2">Novo lead</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="crmN" placeholder="Nome do cliente"><input id="crmV" type="number" placeholder="Valor" style="max-width:110px"><button class="btn" onclick="novoCrm()">Adicionar</button></div></div>
+        <style>@media(max-width:820px){.pipe{grid-template-columns:1fr!important}}</style>`;
+    },
+    entregas(){
+      const sts = ['Preparando','Em rota','Entregue'];
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Entregas de hoje</h3>
+          ${ST.ent.map((x,i)=>`<div class="cartline"><span><b>${x.n}</b> — ${x.bairro}</span><span class="pill ${x.st===2?'p-ok':x.st===1?'p-warn':'p-off'}">${sts[x.st]}</span> ${x.st<2?`<button class="btn sm" onclick="avancaEnt(${i})">Avançar</button>`:''}</div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Rota sugerida</h3><p style="color:var(--mut);font-size:13px;line-height:1.8">${ST.ent.filter(x=>x.st<2).map((x,i)=>`${i+1}. ${x.bairro} — ${x.n}`).join('<br>')||'Todas entregas concluídas ✅'}</p></div>`;
+    },
+    os(){
+      const sts = ['Aberta','Em execução','Concluída'];
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Ordens de serviço</h3>
+          ${ST.os.map((x,i)=>`<div class="cartline"><span><b>OS ${String(i+101).padStart(4,'0')}</b> · ${x.n} — ${x.item}</span><span class="pill ${x.st===2?'p-ok':x.st===1?'p-warn':'p-off'}">${sts[x.st]}</span> ${x.st<2?`<button class="btn sm" onclick="avancaOS(${i})">Avançar</button>`:''}</div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Abrir OS</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="osCli">${clientes.map(n=>`<option>${n}</option>`).join('')}</select><select id="osItem">${itens.map(n=>`<option>${n}</option>`).join('')}</select><button class="btn" onclick="novaOS()">Abrir</button></div></div>`;
+    },
+    pessoas(){
+      return `<div class="cardx"><table><thead><tr><th>Nome</th><th>Desde</th><th>Situação</th><th></th></tr></thead><tbody>
+          ${ST.pess.map((p,i)=>`<tr><td>${p.n}</td><td>${p.desde}</td><td>${p.ativo?'<span class="pill p-ok">ativo</span>':'<span class="pill p-off">inativo</span>'}</td><td><button class="btn sm ghost" onclick="tglPess(${i})">${p.ativo?'Desativar':'Ativar'}</button></td></tr>`).join('')}
+        </tbody></table></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo cadastro</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pessN" placeholder="Nome completo"><button class="btn" onclick="novoPess()">Cadastrar</button></div></div>`;
+    },
+    crescimento(){
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Campanhas ativas</h3>
+          ${ST.camp.map(c=>`<div class="cartline"><span><b>${c.n}</b></span><span style="color:var(--mut2);font-size:12.5px">${c.alc} pessoas · ${c.resp}% interação</span></div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Gerar com IA</h3>
+          <p style="color:var(--mut);font-size:13px;margin-bottom:10px">A IA cria a publicação com base no seu negócio (${app.cat.toLowerCase()}).</p>
+          <button class="btn gold" onclick="geraCamp()">✨ Gerar publicação</button>
+          <div id="iaOut" style="margin-top:12px"></div></div>`;
+    },
+    documentos(){
+      return `<div class="cardx"><table><thead><tr><th>Documento</th><th>Cliente</th><th>Status</th></tr></thead><tbody>
+          ${ST.docs.map(d=>`<tr><td>${d.n}</td><td>${d.cli}</td><td>${d.st?'<span class="pill p-ok">assinado</span>':'<span class="pill p-warn">aguardando</span>'}</td></tr>`).join('')}
+        </tbody></table></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Emitir novo</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="docI">${itens.map(n=>`<option>${n}</option>`).join('')}</select><select id="docC">${clientes.map(n=>`<option>${n}</option>`).join('')}</select><button class="btn" onclick="novoDoc()">Emitir</button></div></div>`;
+    },
+    dados(){
+      return `<div class="kpis">${builders.kpis().join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Pergunte aos seus dados</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="dq" placeholder="Ex.: qual meu melhor dia da semana?" style="flex:1;min-width:200px"><button class="btn" onclick="pergunta()">Perguntar</button></div>
+          <div id="dOut" style="margin-top:12px"></div></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div>`;
+    },
+    kanban(){
+      const cols = ['A fazer','Fazendo','Feito'];
+      return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="pipe">${ST.kb.map((col,c)=>`<div class="col"><h4>${cols[c]}</h4>${col.map((x,i)=>`<div class="tcard">${esc(x.n)} ${c<2?`<div style="margin-top:8px"><button class="btn sm" onclick="avancaKb(${c},${i})">→</button></div>`:'<span class="pill p-ok" style="margin-top:8px">ok</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
+        <div class="cardx" style="margin-top:14px"><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="kbN" placeholder="Nova tarefa" style="flex:1;min-width:180px"><button class="btn" onclick="novoKb()">Adicionar</button></div></div>
+        <style>@media(max-width:820px){.pipe{grid-template-columns:1fr!important}}</style>`;
+    },
+    chat(){
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Conversa no WhatsApp</h3>
+          <div id="msgs" style="max-height:340px;overflow-y:auto;padding:6px 2px">${ST.chat.map(m=>`<div class="msg ${m.who}">${esc(m.t)}</div>`).join('')}</div>
+          <div style="display:flex;gap:8px;margin-top:10px"><input id="chatIn" placeholder="Digite como se fosse o cliente…" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')envia()"><button class="btn" onclick="envia()">Enviar</button></div></div>`;
+    },
+    site(){
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Blocos do site</h3>
+          ${ST.blocks.map((b,i)=>`<div class="cartline"><span>🧱 ${b}</span><button class="qbtn" onclick="rmBlock(${i})">×</button></div>`).join('')}
+          <button class="btn sm" style="margin-top:10px" onclick="addBlock()">+ Adicionar bloco</button></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Publicação</h3>
+          <p style="color:var(--mut);font-size:13px;margin-bottom:10px">Seu site fica no ar em <b>seunegocio.uniger.app</b> (simulado).</p>
+          <button class="btn gold" onclick="toast('Site publicado! 🎉 (simulado)')">Publicar site</button></div>`;
+    },
+    generic(){
+      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Registros</h3>
+          ${clientes.slice(0,5).map((n,i)=>`<div class="cartline"><span>${n} — ${itens[i%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${D(-i).toLocaleDateString('pt-BR')}</span></div>`).join('')}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo registro</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input placeholder="Descrição" style="flex:1;min-width:160px"><button class="btn" onclick="toast('Registro salvo ✅ (simulado)')">Salvar</button></div></div>`;
+    },
+  };
+  builders.reserva = builders.agenda;
+
+  /* ---------- ações ---------- */
+  window.ST = ST;
+  window.confirma = i => { ST.agenda[i].ok = true; render(); toast('Presença confirmada ✅'); };
+  window.novoAg = () => { ST.agenda.push({cli:val('agCli'), hora:val('agHora'), item:val('agItem'), dia:ST.diaSel, ok:false}); render(); toast('Agendado 📅'); };
+  window.chama = () => { ST.senha++; const f = ST.fila.shift(); render(); toast(f ? 'Chamando ' + String(f.s).padStart(3,'0') + ' — ' + f.n : 'Fila vazia'); };
+  window.addCart = i => { ST.cart.push({...ST.caixaItens[i]}); render(); };
+  window.rmCart = i => { ST.cart.splice(i,1); render(); };
+  window.fecha = () => { const t = ST.cart.reduce((s,c)=>s+c.p,0); ST.cart = []; ST.vendas++; render(); toast(t ? 'Venda finalizada: ' + brl(t) + ' ✅' : 'Carrinho vazio'); };
+  window.qtd = (i,d) => { ST.est[i].q = Math.max(0, ST.est[i].q + d); render(); };
+  window.novoEst = () => { ST.est.push({n:val('estN')||'Novo item', q:+val('estQ')||0, min:+val('estM')||0}); render(); toast('Item adicionado 📦'); };
+  window.novoFin = () => { const v = +val('finV')||0; if(!v){toast('Informe o valor');return;} ST.fin[val('finT')==='s'?'saidas':'entradas'].push({d:val('finD')||'Lançamento', v}); render(); toast('Lançado 💰'); };
+  window.avancaPipe = (c,i) => { ST.pipe[c+1].push(ST.pipe[c].splice(i,1)[0]); render(); };
+  window.novoCrm = () => { ST.pipe[0].push({n:val('crmN')||'Novo lead', v:+val('crmV')||0}); render(); toast('Lead criado 🛒'); };
+  window.avancaEnt = i => { ST.ent[i].st++; render(); toast(ST.ent[i].st===2 ? 'Entrega concluída ✅' : 'Status atualizado'); };
+  window.avancaOS = i => { ST.os[i].st++; render(); toast(ST.os[i].st===2 ? 'OS concluída ✅' : 'OS atualizada'); };
+  window.novaOS = () => { ST.os.unshift({n:val('osCli'), item:val('osItem'), st:0}); render(); toast('OS aberta 🛠️'); };
+  window.tglPess = i => { ST.pess[i].ativo = !ST.pess[i].ativo; render(); };
+  window.novoPess = () => { ST.pess.push({n:val('pessN')||'Novo cadastro', desde:new Date().toLocaleDateString('pt-BR'), ativo:true}); render(); toast('Cadastrado ✅'); };
+  window.geraCamp = () => { const post = `✨ ${itens[0]} com condição especial esta semana! Reserve pelo WhatsApp — ${app.nome}.`; document.getElementById('iaOut').innerHTML = '<div class="tcard" style="border-color:rgba(251,191,36,.4)">' + esc(post) + '</div>'; ST.camp.push({n:'Publicação IA', alc:200+Math.floor(Math.random()*800), resp:20}); toast('Publicação gerada ✨'); };
+  window.novoDoc = () => { ST.docs.push({n:val('docI'), cli:val('docC'), st:0}); render(); toast('Documento emitido 📄'); };
+  window.pergunta = () => { const q = val('dq'); const outs = ['Seu melhor dia foi <b>sexta</b>, com ' + dias7[4] + ' registros — 18% acima da média.','Clientes retornam em média a cada <b>23 dias</b>. Uma campanha no dia 20 ajuda a antecipar.','O item <b>' + itens[0] + '</b> lidera: 34% do volume do mês.','Receita da semana subiu <b>12%</b> vs. semana passada.'];
+    document.getElementById('dOut').innerHTML = '<div class="tcard" style="border-color:rgba(37,99,235,.5)">📊 ' + outs[Math.floor(Math.random()*outs.length)] + '</div>'; };
+  window.avancaKb = (c,i) => { ST.kb[c+1].push(ST.kb[c].splice(i,1)[0]); render(); };
+  window.novoKb = () => { ST.kb[0].push({n:val('kbN')||'Nova tarefa'}); render(); };
+  window.envia = () => { const v = val('chatIn'); if(!v) return; ST.chat.push({who:'me', t:v}); render(); setTimeout(()=>{ ST.chat.push({who:'ia', t:'Anotado! Vou verificar e já te confirmo por aqui. Posso agendar ou registrar seu pedido — o que prefere?'}); render(); }, 700); };
+  window.addBlock = () => { ST.blocks.push('Novo bloco — galeria de fotos'); render(); };
+  window.rmBlock = i => { ST.blocks.splice(i,1); render(); };
+  function val(idv){ const el = document.getElementById(idv); return el ? el.value.trim() : ''; }
+
+  /* ---------- casca ---------- */
+  const MOD = ARCH_LABEL[arch] || 'Operação';
+  const NAV = [['inicio','🏠 Início'],['modulo','🧩 ' + MOD],['cad','👥 Cadastros'],['rel','📊 Relatórios'],['ajust','⚙️ Ajustes']];
+  window.nav = v => { ST.view = v; render(); };
+  function render(){
+    document.getElementById('tbName').innerHTML = `<span style="font-size:22px">${app.icon}</span> ${app.nome} <span style="color:var(--mut2);font-weight:600;font-size:12px">· ${app.cat}</span>`;
+    document.getElementById('sidebar').innerHTML = NAV.map(n=>`<div class="nav-item ${ST.view===n[0]?'active':''}" onclick="nav('${n[0]}')">${n[1]}</div>`).join('');
+    let body;
+    if(ST.view==='modulo') body = builders.modulo();
+    else if(ST.view==='inicio') body = builders.inicio();
+    else if(ST.view==='cad') body = builders.pessoas ? builders.pessoas() : builders.generic();
+    else if(ST.view==='rel') body = `<div class="kpis">${builders.kpis().join('')}</div><div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div><div class="cardx"><button class="btn ghost" onclick="toast('Relatório exportado 📄 (simulado)')">Exportar relatório</button></div>`;
+    else body = ajustes();
+    document.getElementById('main').innerHTML = body;
+  }
+  function ajustes(){
+    const tgs = [['Notificações por WhatsApp', true],['Confirmação automática', arch==='agenda'||arch==='fila'],['Integração com financeiro', true],['Modo escuro do sistema', false]];
+    return `<div class="cardx">${tgs.map((t,i)=>`<div class="cartline"><span>${t[0]}</span><div class="tgl ${t[1]?'on':''}" onclick="this.classList.toggle('on');toast('Preferência salva ✅')"></div></div>`).join('')}</div>
+      <div class="cardx" style="border-color:rgba(251,191,36,.35)"><h3 class="font-sora font-bold text-[15px] mb-1">🧩 Adaptação sob medida</h3>
+        <p style="color:var(--mut);font-size:13px;line-height:1.6;margin-bottom:12px">Este é um protótipo funcional do produto real. Nossa equipe adapta telas, campos e regras exatamente para o seu negócio — orçamento fechado antes.</p>
+        <a class="btn gold" href="/plataforma/">Solicitar adaptação</a></div>`;
+  }
+  render();
+}
+</script>
+</body>
+</html>
