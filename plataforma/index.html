@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Hibrity Platform — Protótipo</title>
+<title>Uniger Platform — Protótipo</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -167,7 +167,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 <!-- ============ LOGIN ============ -->
 <div id="login">
   <div class="login-box">
-    <div class="logo">HIBRITY</div>
+    <div class="logo">UNIGER</div>
     <h1>Plataforma de Associados</h1>
     <p class="sub">Um login. Todos os apps e sistemas prontos para usar.</p>
     <label>E-mail</label>
@@ -177,7 +177,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
     <label>Perfil de demonstração</label>
     <select id="loginProfile">
       <option value="user">Associado (R$ 9,99/mês + 1% do uso)</option>
-      <option value="hibrity">Operação Hibrity (interno)</option>
+      <option value="hibrity">Operação Uniger (interno)</option>
     </select>
     <button class="btn full" onclick="doLogin()">Entrar na plataforma</button>
     <p style="text-align:center;color:var(--mut2);font-size:11px;margin-top:18px">Protótipo — autenticação simulada, pronta para plugar no Supabase Auth</p>
@@ -187,7 +187,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 <!-- ============ SHELL ============ -->
 <div id="shell">
   <div id="topbar">
-    <div class="brand">HIBRITY <span>PLATFORM</span></div>
+    <div class="brand">UNIGER <span>PLATFORM</span></div>
     <div class="spacer"></div>
     <div class="seg" id="segProfile">
       <div data-p="user" onclick="setProfile('user')">👤 Associado</div>
@@ -211,8 +211,8 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <div class="divider"></div>
         <div style="padding:0 12px"><button class="btn ghost sm full" onclick="logout()">Sair</button></div>
       </div>
-      <div id="navHibrity" class="hidden">
-        <div class="section">Operação Hibrity</div>
+      <div id="navUniger" class="hidden">
+        <div class="section">Operação Uniger</div>
         <div class="nav-item" data-view="hub" onclick="go('hub')">🗂️ Hub de Aplicações</div>
         <div class="nav-item" data-view="nova" onclick="go('nova')">✨ Nova Aplicação</div>
         <div class="nav-item" data-view="admin" onclick="go('admin')">🛡️ Administração</div>
@@ -261,7 +261,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 
       <!-- ===== VIEW: CARTEIRA (associado) ===== -->
       <div id="view-carteira" class="hidden">
-        <h1 class="page-title">Carteira Clube Hibrity</h1>
+        <h1 class="page-title">Carteira Clube Uniger</h1>
         <p class="page-sub">Seus créditos da plataforma. Use agora ou guarde e veja o valor crescer.</p>
         <div class="stat-grid">
           <div class="card stat"><div class="num" style="color:var(--green)" id="wSaldo"></div><div class="lbl">crédito disponível (usa na associação, sistemas ou adaptação)</div></div>
@@ -281,7 +281,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 
         <div class="card" style="margin-bottom:16px">
           <h3 class="sora" style="margin-bottom:10px">📅 Participação nos Resultados</h3>
-          <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Todo ano, no Aniversário Hibrity, <b>1% da receita anual</b> é repartido em créditos entre associados ativos com 6+ meses de casa — ponderado por tempo de casa e indicações. Relatório aberto, sem letra miúda.</p>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.6">Todo ano, no Aniversário Uniger, <b>1% da receita anual</b> é repartido em créditos entre associados ativos com 6+ meses de casa — ponderado por tempo de casa e indicações. Relatório aberto, sem letra miúda.</p>
           <table style="margin-top:10px">
             <thead><tr><th>Relatório do ano (exemplo)</th><th style="text-align:right">Valor</th></tr></thead>
             <tbody>
@@ -296,7 +296,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <div class="card" style="margin-bottom:16px">
           <h3 class="sora" style="margin-bottom:10px">📜 Regras do Clube</h3>
           <div style="color:var(--mut);font-size:13px;line-height:2">
-            1. Crédito é emitido pela Hibrity — nunca vendido por dinheiro.<br>
+            1. Crédito é emitido pela Uniger — nunca vendido por dinheiro.<br>
             2. Crédito disponível vale 100% para plano, Plus e adaptação.<br>
             3. Guardado: vira <b>1,5x em 12 meses</b> ou <b>2x em 24 meses</b>, resgatável em dinheiro.<br>
             4. Cashback ganho só libera após o indicado pagar a 2ª mensalidade.<br>
@@ -346,7 +346,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
             <label>Público</label>
             <select id="cfgPub"><option>Disponível para Pessoas e Empresas</option><option>Somente Empresas</option><option>Somente Pessoas</option></select>
             <label style="margin-top:6px">Cor de identidade</label>
-            <select id="cfgColor"><option>Azul Hibrity</option><option>Verde</option><option>Roxo</option><option>Laranja</option></select>
+            <select id="cfgColor"><option>Azul Uniger</option><option>Verde</option><option>Roxo</option><option>Laranja</option></select>
           </div>
           <div style="margin-top:20px;display:flex;justify-content:space-between">
             <button class="btn ghost" onclick="toStep(1)">← Voltar</button>
@@ -378,7 +378,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <div class="card stat"><div class="num" style="color:var(--green)">R$ 4.120</div><div class="lbl">reserva de resgates (guardados)</div></div>
         </div>
         <div class="card" style="margin-bottom:16px;border-color:rgba(37,99,235,.35);background:rgba(37,99,235,.05)">
-          <div style="font-size:12px;font-weight:700;color:#7ea6ff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Hibrity</div>
+          <div style="font-size:12px;font-weight:700;color:#7ea6ff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Uniger</div>
           <div style="font-size:13.5px;color:var(--mut)">Programa de fidelidade: cashback por indicação/fidelidade + Participação nos Resultados (1% da receita anual, em créditos). Provisionamento da reserva feito mensalmente.</div>
         </div>
         <div class="card">
@@ -460,81 +460,81 @@ const APPS = [
    features:['Editor visual','Temas prontos','Domínio próprio','Formulário de contato','SEO básico','Blog'],
    avancado:'SEO avançado e blog.'},
   {id:'nfs-e',nome:'Emissor NF',icon:'💸',cat:'Financeiro',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Emissão de NFS-e e NF-e com cálculo de impostos da Reforma Tributária.',features:['Emissão de NFS-e e NF-e com cálculo de impostos da Reforma Tributária.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Apuração automática de IBS/CBS e envio para a contabilidade.'},
+   desc:'Emissão de NFS-e e NF-e com cálculo de impostos da Reforma Tributária.',features:['Emissão de NFS-e e NF-e com cálculo de impostos da Reforma Tributária.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Apuração automática de IBS/CBS e envio para a contabilidade.'},
   {id:'cobranca',nome:'Cobranças',icon:'🔔',cat:'Financeiro',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Pix e boleto recorrentes com lembretes automáticos de pagamento.',features:['Pix e boleto recorrentes com lembretes automáticos de pagamento.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Negociação automática de parcelamento com o cliente.'},
+   desc:'Pix e boleto recorrentes com lembretes automáticos de pagamento.',features:['Pix e boleto recorrentes com lembretes automáticos de pagamento.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Negociação automática de parcelamento com o cliente.'},
   {id:'pdv',nome:'Frente de Caixa',icon:'🧾',cat:'Gestão',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'PDV rápido para venda de balcão, integrado ao Estoque.',features:['PDV rápido para venda de balcão, integrado ao Estoque.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Modo offline e impressão térmica.'},
+   desc:'PDV rápido para venda de balcão, integrado ao Estoque.',features:['PDV rápido para venda de balcão, integrado ao Estoque.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Modo offline e impressão térmica.'},
   {id:'orcamentos',nome:'Orçamentos',icon:'📄',cat:'Vendas',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Propostas e orçamentos em PDF profissional, aceitos por link.',features:['Propostas e orçamentos em PDF profissional, aceitos por link.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Aceite com assinatura digital e conversão em venda.'},
+   desc:'Propostas e orçamentos em PDF profissional, aceitos por link.',features:['Propostas e orçamentos em PDF profissional, aceitos por link.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Aceite com assinatura digital e conversão em venda.'},
   {id:'meumei',nome:'Meu MEI',icon:'🧭',cat:'Financeiro',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Calendário do DAS, alertas de obrigações e declaração anual do MEI.',features:['Calendário do DAS, alertas de obrigações e declaração anual do MEI.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Planejamento tributário simplificado com IA.'},
+   desc:'Calendário do DAS, alertas de obrigações e declaração anual do MEI.',features:['Calendário do DAS, alertas de obrigações e declaração anual do MEI.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Planejamento tributário simplificado com IA.'},
   {id:'socios',nome:'Sócios & Retiradas',icon:'🤝',cat:'Financeiro',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Rateio de lucros, pró-labore e retiradas entre sócios.',features:['Rateio de lucros, pró-labore e retiradas entre sócios.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Simulação de cenários de distribuição.'},
+   desc:'Rateio de lucros, pró-labore e retiradas entre sócios.',features:['Rateio de lucros, pró-labore e retiradas entre sócios.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Simulação de cenários de distribuição.'},
   {id:'agbeauty',nome:'Agenda Beleza',icon:'💇',cat:'Atendimento',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Agenda para salões e barbearias: pacotes, comissões e controle de faltas.',features:['Agenda para salões e barbearias','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Comissões por profissional e pacotes recorrentes.'},
+   desc:'Agenda para salões e barbearias: pacotes, comissões e controle de faltas.',features:['Agenda para salões e barbearias','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Comissões por profissional e pacotes recorrentes.'},
   {id:'agpet',nome:'Agenda Pet',icon:'🐶',cat:'Atendimento',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Banho e tosa e clínica veterinária: agenda, prontuário e vacinas.',features:['Banho e tosa e clínica veterinária','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Prontuário veterinário completo e carteirinha de vacinas.'},
+   desc:'Banho e tosa e clínica veterinária: agenda, prontuário e vacinas.',features:['Banho e tosa e clínica veterinária','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Prontuário veterinário completo e carteirinha de vacinas.'},
   {id:'consultorio',nome:'Consultório',icon:'🩺',cat:'Atendimento',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Agenda e prontuário simples para dentistas, psicólogos e fisioterapeutas.',features:['Agenda e prontuário simples para dentistas, psicólogos e fisioterapeutas.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Receituário com assinatura digital.'},
+   desc:'Agenda e prontuário simples para dentistas, psicólogos e fisioterapeutas.',features:['Agenda e prontuário simples para dentistas, psicólogos e fisioterapeutas.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Receituário com assinatura digital.'},
   {id:'lembretes',nome:'Lembretes WhatsApp',icon:'💬',cat:'Atendimento',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Confirmação automática de compromissos pelo WhatsApp.',features:['Confirmação automática de compromissos pelo WhatsApp.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Reagendamento automático por resposta do cliente.'},
+   desc:'Confirmação automática de compromissos pelo WhatsApp.',features:['Confirmação automática de compromissos pelo WhatsApp.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Reagendamento automático por resposta do cliente.'},
   {id:'filavirtual',nome:'Fila Virtual',icon:'🎫',cat:'Atendimento',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Senha online e tempo de espera para lanchonetes, farmácias e clínicas.',features:['Senha online e tempo de espera para lanchonetes, farmácias e clínicas.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Previsão de espera com IA.'},
+   desc:'Senha online e tempo de espera para lanchonetes, farmácias e clínicas.',features:['Senha online e tempo de espera para lanchonetes, farmácias e clínicas.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Previsão de espera com IA.'},
   {id:'nps',nome:'Satisfação',icon:'⭐',cat:'Atendimento',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Pesquisa de satisfação automática após cada atendimento.',features:['Pesquisa de satisfação automática após cada atendimento.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Alerta de risco de churn para quem nota baixo.'},
+   desc:'Pesquisa de satisfação automática após cada atendimento.',features:['Pesquisa de satisfação automática após cada atendimento.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Alerta de risco de churn para quem nota baixo.'},
   {id:'catalogo',nome:'Catálogo WhatsApp',icon:'📲',cat:'Vendas',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Vitrine de produtos com pedido direto pelo WhatsApp.',features:['Vitrine de produtos com pedido direto pelo WhatsApp.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Pedido pago dentro do catálogo.'},
+   desc:'Vitrine de produtos com pedido direto pelo WhatsApp.',features:['Vitrine de produtos com pedido direto pelo WhatsApp.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Pedido pago dentro do catálogo.'},
   {id:'fidelidade',nome:'Fidelidade',icon:'🎟️',cat:'Vendas',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Carimbo digital: o 10º atendimento sai grátis e o cliente volta.',features:['Carimbo digital','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Níveis de fidelidade com prêmios.'},
+   desc:'Carimbo digital: o 10º atendimento sai grátis e o cliente volta.',features:['Carimbo digital','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Níveis de fidelidade com prêmios.'},
   {id:'campanhas',nome:'Campanhas',icon:'📣',cat:'Vendas',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Disparo de mensagens e ofertas para listas de clientes.',features:['Disparo de mensagens e ofertas para listas de clientes.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Segmentação por histórico de compras.'},
+   desc:'Disparo de mensagens e ofertas para listas de clientes.',features:['Disparo de mensagens e ofertas para listas de clientes.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Segmentação por histórico de compras.'},
   {id:'cupons',nome:'Cupons',icon:'🏷️',cat:'Vendas',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Cupons de desconto, combos e promoções programadas.',features:['Cupons de desconto, combos e promoções programadas.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Cupom relâmpago para horários vazios.'},
+   desc:'Cupons de desconto, combos e promoções programadas.',features:['Cupons de desconto, combos e promoções programadas.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Cupom relâmpago para horários vazios.'},
   {id:'reputacao',nome:'Reputação',icon:'🌟',cat:'Vendas',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Pede avaliação no Google no melhor momento do atendimento.',features:['Pede avaliação no Google no melhor momento do atendimento.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Respostas sugeridas por IA para avaliações.'},
+   desc:'Pede avaliação no Google no melhor momento do atendimento.',features:['Pede avaliação no Google no melhor momento do atendimento.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Respostas sugeridas por IA para avaliações.'},
   {id:'indicacoes',nome:'Indicações',icon:'🔗',cat:'Vendas',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Programa de indicação: cliente traz cliente e ganha benefício.',features:['Programa de indicação','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Recompensa em dinheiro via Clube Hibrity.'},
+   desc:'Programa de indicação: cliente traz cliente e ganha benefício.',features:['Programa de indicação','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Recompensa em dinheiro via Clube Uniger.'},
   {id:'tarefas',nome:'Tarefas',icon:'✅',cat:'Gestão',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Kanban simples de tarefas para pequenas equipes.',features:['Kanban simples de tarefas para pequenas equipes.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Automações entre quadros e apps.'},
+   desc:'Kanban simples de tarefas para pequenas equipes.',features:['Kanban simples de tarefas para pequenas equipes.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Automações entre quadros e apps.'},
   {id:'os',nome:'Ordens de Serviço',icon:'🛠️',cat:'Operações',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Assistência técnica: OS com checklist, fotos e garantia.',features:['Assistência técnica','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Agendamento automático da visita técnica.'},
+   desc:'Assistência técnica: OS com checklist, fotos e garantia.',features:['Assistência técnica','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Agendamento automático da visita técnica.'},
   {id:'frota',nome:'Frota',icon:'🚗',cat:'Operações',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Abastecimento, manutenção, multas e documentos dos veículos.',features:['Abastecimento, manutenção, multas e documentos dos veículos.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Relatório de custo por km e por obra.'},
+   desc:'Abastecimento, manutenção, multas e documentos dos veículos.',features:['Abastecimento, manutenção, multas e documentos dos veículos.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Relatório de custo por km e por obra.'},
   {id:'checklists',nome:'Checklists',icon:'☑️',cat:'Operações',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Inspeções de rotina: abertura de loja, segurança e qualidade.',features:['Inspeções de rotina','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Foto obrigatória e trilha de correção.'},
+   desc:'Inspeções de rotina: abertura de loja, segurança e qualidade.',features:['Inspeções de rotina','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Foto obrigatória e trilha de correção.'},
   {id:'contratosv',nome:'Contratos & Vencimentos',icon:'📆',cat:'Gestão',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Alertas de renovação de contratos, aluguéis e licenças.',features:['Alertas de renovação de contratos, aluguéis e licenças.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Renovação automática com reajuste.'},
+   desc:'Alertas de renovação de contratos, aluguéis e licenças.',features:['Alertas de renovação de contratos, aluguéis e licenças.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Renovação automática com reajuste.'},
   {id:'eventos',nome:'Eventos',icon:'🎪',cat:'Portal',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Venda de ingressos, listas e check-in por QR code.',features:['Venda de ingressos, listas e check-in por QR code.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Check-in com face e controle de capacidade.'},
+   desc:'Venda de ingressos, listas e check-in por QR code.',features:['Venda de ingressos, listas e check-in por QR code.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Check-in com face e controle de capacidade.'},
   {id:'academia',nome:'Academia',icon:'🏋️',cat:'Gestão',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Matrículas, planos mensais e check-in de alunos.',features:['Matrículas, planos mensais e check-in de alunos.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Treinos e evolução do aluno no app.'},
+   desc:'Matrículas, planos mensais e check-in de alunos.',features:['Matrículas, planos mensais e check-in de alunos.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Treinos e evolução do aluno no app.'},
   {id:'cursos',nome:'Escola & Cursos',icon:'🎓',cat:'Portal',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Aulas particulares: frequência, conteúdo e mensalidades.',features:['Aulas particulares','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Emissão de certificados automáticos.'},
+   desc:'Aulas particulares: frequência, conteúdo e mensalidades.',features:['Aulas particulares','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Emissão de certificados automáticos.'},
   {id:'treinamentos',nome:'Treinamentos',icon:'📚',cat:'Gestão',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Cursos internos com trilhas e quiz para a equipe.',features:['Cursos internos com trilhas e quiz para a equipe.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Trilhas por cargo com IA.'},
+   desc:'Cursos internos com trilhas e quiz para a equipe.',features:['Cursos internos com trilhas e quiz para a equipe.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Trilhas por cargo com IA.'},
   {id:'assina',nome:'Assinatura de Contratos',icon:'✍️',cat:'Gestão',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Modelos de contrato prontos com assinatura eletrônica simples.',features:['Modelos de contrato prontos com assinatura eletrônica simples.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Assinatura em lote e cofre de modelos.'},
+   desc:'Modelos de contrato prontos com assinatura eletrônica simples.',features:['Modelos de contrato prontos com assinatura eletrônica simples.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Assinatura em lote e cofre de modelos.'},
   {id:'documentos',nome:'Documentos & Licenças',icon:'🗄️',cat:'Gestão',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Alvará, licença sanitária e AVCB com alerta de validade.',features:['Alvará, licença sanitária e AVCB com alerta de validade.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Cofre de documentos com busca por IA.'},
+   desc:'Alvará, licença sanitária e AVCB com alerta de validade.',features:['Alvará, licença sanitária e AVCB com alerta de validade.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Cofre de documentos com busca por IA.'},
   {id:'atas',nome:'Atas & Votações',icon:'🗳️',cat:'Gestão',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Pauta, ata e votação online para reuniões e assembleias.',features:['Pauta, ata e votação online para reuniões e assembleias.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Transcrição automática da reunião.'},
+   desc:'Pauta, ata e votação online para reuniões e assembleias.',features:['Pauta, ata e votação online para reuniões e assembleias.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Transcrição automática da reunião.'},
   {id:'igreja',nome:'Igreja & Grupos',icon:'⛪',cat:'Portal',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Membros, células, contribuições e eventos da comunidade.',features:['Membros, células, contribuições e eventos da comunidade.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Contribuições recorrentes com relatórios.'},
+   desc:'Membros, células, contribuições e eventos da comunidade.',features:['Membros, células, contribuições e eventos da comunidade.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Contribuições recorrentes com relatórios.'},
   {id:'condominio',nome:'Condomínio',icon:'🏘️',cat:'Gestão',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Comunicados, reservas de espaços e ocorrências.',features:['Comunicados, reservas de espaços e ocorrências.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Integração com o IdControl da portaria.'},
+   desc:'Comunicados, reservas de espaços e ocorrências.',features:['Comunicados, reservas de espaços e ocorrências.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Integração com o IdControl da portaria.'},
   {id:'associacao',nome:'Associações',icon:'🤲',cat:'Gestão',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Mensalidades, comunicados e assembleias de associações.',features:['Mensalidades, comunicados e assembleias de associações.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Boletos em lote e assembleia online.'},
+   desc:'Mensalidades, comunicados e assembleias de associações.',features:['Mensalidades, comunicados e assembleias de associações.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Boletos em lote e assembleia online.'},
   {id:'atendenteia',nome:'Atendente IA',icon:'🤖',cat:'IA',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Agente de IA que responde seus clientes 24h no WhatsApp.',features:['Agente de IA que responde seus clientes 24h no WhatsApp.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Treinamento com os documentos da empresa.'},
+   desc:'Agente de IA que responde seus clientes 24h no WhatsApp.',features:['Agente de IA que responde seus clientes 24h no WhatsApp.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Treinamento com os documentos da empresa.'},
   {id:'conteudo',nome:'Gerador de Conteúdo',icon:'✨',cat:'IA',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Legendas, posts e artes para redes sociais criados com IA.',features:['Legendas, posts e artes para redes sociais criados com IA.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Post automático nas datas do negócio.'},
+   desc:'Legendas, posts e artes para redes sociais criados com IA.',features:['Legendas, posts e artes para redes sociais criados com IA.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Post automático nas datas do negócio.'},
   {id:'dados',nome:'Pergunte aos Dados',icon:'📊',cat:'IA',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'IA que responde sobre o seu negócio: qual foi meu melhor mês?',features:['IA que responde sobre o seu negócio','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Relatórios mensais automáticos no WhatsApp.'},
+   desc:'IA que responde sobre o seu negócio: qual foi meu melhor mês?',features:['IA que responde sobre o seu negócio','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Relatórios mensais automáticos no WhatsApp.'},
   {id:'agentagenda',nome:'Agente de Agendamento',icon:'🧠',cat:'IA',pub:'ambos',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Agente que marca, remarca e confirma atendimentos sozinho no WhatsApp.',features:['Agente que marca, remarca e confirma atendimentos sozinho no WhatsApp.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Agenda dupla: preenche horários vazios sozinho.'},
+   desc:'Agente que marca, remarca e confirma atendimentos sozinho no WhatsApp.',features:['Agente que marca, remarca e confirma atendimentos sozinho no WhatsApp.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Agenda dupla: preenche horários vazios sozinho.'},
   {id:'agentcobranca',nome:'Agente de Cobrança',icon:'💵',cat:'IA',pub:'empresa',status:'proto',stack:'Template · Supabase',basic:true,novo:true,
-   desc:'Agente que cobra atrasados com educação e registra promessas de pagamento.',features:['Agente que cobra atrasados com educação e registra promessas de pagamento.','Login único da plataforma','Dados na sua conta Hibrity'],avancado:'Acordo negociado pelo agente com limite definido por você.'}
+   desc:'Agente que cobra atrasados com educação e registra promessas de pagamento.',features:['Agente que cobra atrasados com educação e registra promessas de pagamento.','Login único da plataforma','Dados na sua conta Uniger'],avancado:'Acordo negociado pelo agente com limite definido por você.'}
 ];
 if (window.APPS_EXTRA) APPS.push(...window.APPS_EXTRA);
 
@@ -576,7 +576,7 @@ const TEMPLATES = [
 const PLANS = {
   associado:{id:'associado',nome:'Associado',preco:9.99,apps:99,pub:['ambos','empresa'],
     nivel:'Associação R$ 9,99/mês + 1% do que cada sistema movimenta',
-    perks:['Associação única: R$ 9,99/mês','Escolha livremente os sistemas que quiser','Por cada sistema: 1% do que ele movimentar','Demo antes e teste no seu negócio, sem compromisso','Sem fidelidade — pare quando quiser','Clube Hibrity: cashback, indicações e 1% anual'],
+    perks:['Associação única: R$ 9,99/mês','Escolha livremente os sistemas que quiser','Por cada sistema: 1% do que ele movimentar','Demo antes e teste no seu negócio, sem compromisso','Sem fidelidade — pare quando quiser','Clube Uniger: cashback, indicações e 1% anual'],
     no:[]},
 };
 
@@ -588,7 +588,7 @@ let curFilter = 'todos';
 let selTpl = null;
 let step = 1;
 
-/* ================= CARTEIRA (Clube Hibrity) ================= */
+/* ================= CARTEIRA (Clube Uniger) ================= */
 const WALLET = {
   saldo: 15.00,
   guardado: [{v: 10.00, mult: 1.5, meses: 12, ganhoEm: '10/10/2026', liberaEm: '10/10/2027'}],
@@ -685,7 +685,7 @@ function applyProfile(){
   document.querySelectorAll('#segProfile div').forEach(d=>d.classList.toggle('active', d.dataset.p===profile));
   document.getElementById('segProfile').style.display = 'flex';
   document.getElementById('navUser').classList.toggle('hidden', profile!=='user');
-  document.getElementById('navHibrity').classList.toggle('hidden', profile!=='hibrity');
+  document.getElementById('navUniger').classList.toggle('hidden', profile!=='hibrity');
   const pill = document.getElementById('planPill');
   pill.style.display = profile==='user' ? 'inline-flex' : 'none';
   if(profile==='user') pill.textContent = plan().nome + ' · ' + brl(plan().preco) + '/mês';
