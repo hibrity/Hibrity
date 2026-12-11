@@ -33,10 +33,11 @@ td{padding:9px 10px;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5
 .btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff}
 .btn.sm{padding:6px 13px;font-size:12px}
 .btn.gold{background:linear-gradient(135deg,#d97706,#fbbf24);color:#111}
+.btn.danger{background:rgba(239,68,68,.15);color:#f87171;border:1px solid rgba(239,68,68,.35)}
 input,select,textarea{background:#0a0a0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13.5px;color:#fff;outline:none;font-family:Inter,sans-serif}
 input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 11px;font-size:11px;font-weight:700}
-.p-ok{background:rgba(16,185,129,.15);color:#34d399}.p-warn{background:rgba(245,158,11,.15);color:#fbbf24}.p-off{background:rgba(255,255,255,.07);color:var(--mut)}
+.p-ok{background:rgba(16,185,129,.15);color:#34d399}.p-warn{background:rgba(245,158,11,.15);color:#fbbf24}.p-off{background:rgba(255,255,255,.07);color:var(--mut)}.p-err{background:rgba(239,68,68,.15);color:#f87171}
 .bars{display:flex;gap:8px;align-items:flex-end;height:120px;padding-top:6px}
 .bars .b{flex:1;background:linear-gradient(180deg,var(--accent),transparent);border-radius:6px 6px 0 0;min-height:6px;position:relative}
 .bars .b span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10px;color:var(--mut2)}
@@ -48,7 +49,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .col{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:120px}
 .col h4{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mut2);margin:2px 4px 10px}
 .tcard{background:#1a1a1e;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:8px}
-.cartline{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
+.cartline{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px;flex-wrap:wrap}
 .qbtn{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;font-weight:800}
 .prod{background:#1a1a1e;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;transition:border-color .15s}
 .prod:hover{border-color:var(--accent)}
@@ -61,12 +62,25 @@ input:focus,select:focus,textarea:focus{border-color:var(--accent)}
 .tgl.on{background:#10b981}
 .tgl::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .2s}
 .tgl.on::after{left:21px}
+.tabbar{display:flex;gap:6px;overflow-x:auto;margin-bottom:16px;padding-bottom:2px;scrollbar-width:none}
+.tabbar::-webkit-scrollbar{display:none}
+.tab{flex-shrink:0;padding:8px 15px;border-radius:999px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid var(--line);color:var(--mut);background:transparent}
+.tab.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.feat{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13.5px;line-height:1.5}
+.feat:last-child{border-bottom:none}
+.feat .ck{color:#34d399;font-weight:800;flex-shrink:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;align-items:end}
+.frm label{display:block;font-size:11px;color:var(--mut2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:4px}
+.frm input,.frm select{width:100%;box-sizing:border-box}
+.big-num{font-family:Sora;font-weight:800;font-size:34px}
 @media(max-width:820px){
   #layout{flex-direction:column}
   #sidebar{width:100%;display:flex;overflow-x:auto;padding:10px 12px;border-right:none;border-bottom:1px solid var(--line);scrollbar-width:none}
   #sidebar::-webkit-scrollbar{display:none}
   #main{padding:16px 14px}
   #topbar{padding:10px 12px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
 }
 </style>
 </head>
@@ -108,6 +122,7 @@ const PREFIX_ARCH = {estoque:'estoque',caixa:'caixa',nf:'financeiro',fila:'fila'
 const ARCH_LABEL = {agenda:'Agenda',estoque:'Estoque',caixa:'Caixa',financeiro:'Financeiro',crm:'Vendas',entregas:'Entregas',os:'Ordens de Serviço',pessoas:'Pessoas',crescimento:'Marketing',documentos:'Documentos',dados:'Análises',kanban:'Tarefas',chat:'Atendimento IA',site:'Editor do Site',fila:'Fila',generic:'Operação'};
 const SECTOR_COLOR = {'Essenciais':'#2563eb','Saúde & Bem-estar':'#10b981','Beleza & Estética':'#ec4899','Alimentação':'#f59e0b','Varejo':'#8b5cf6','Serviços Técnicos':'#0ea5e9','Automotivo':'#ef4444','Educação & Esporte':'#22c55e','Profissionais':'#64748b'};
 const NOMES = ['Ana Souza','Carlos Lima','Mariana Costa','João Pereira','Fernanda Alves','Pedro Santos','Juliana Rocha','Rafael Oliveira','Camila Ferreira','Lucas Martins','Patrícia Ribeiro','Bruno Carvalho'];
+const BAIRROS = ['Centro','Jardins','Bela Vista','Vila Nova','Santa Rita','Alto da Serra'];
 const VOCAB = {
  'Saúde & Bem-estar':['Consulta inicial','Retorno','Avaliação','Sessão','Exame'],
  'Beleza & Estética':['Corte','Escova','Coloração','Hidratação','Manicure'],
@@ -120,9 +135,29 @@ const VOCAB = {
  'Essenciais':['Serviço','Produto','Assinatura','Pacote','Avulso'],
 };
 
+/* Lista de recursos reais por arquétipo — baseada em sistemas líderes do mercado (Trinks, AppBarber, Frizzar, Bling, Tiny, vhsys, Conta Azul, Granatum, Pipedrive, Vuupt, DMS, Ordita, Auvo, Filazero, Karimbo, Emissor Nacional NFS-e). */
+const FEATURES = {
+ agenda:['Agendamento online 24h por link próprio do negócio','Lembrete automático no WhatsApp antes do horário','Agenda por profissional, com encaixes e folgas','Comissão calculada automaticamente a cada atendimento','Pacotes e clube de assinatura com saldo por cliente','Programa de fidelidade e aniversariantes','Confirmação e cancelamento pelo cliente, com regras','Prontuário/anotações do cliente (preferências, restrições)','Baixa automática de produtos usados no estoque','Relatórios por serviço, profissional, período e faturamento'],
+ estoque:['Cadastro de produtos com SKU, código de barras, custo e preço','Entradas por pedido de compra com fornecedor e nota','Saídas por venda, produção ou transferência','Histórico completo de movimentações por item','Alerta de estoque mínimo e sugestão de reposição','Inventário com contagem e ajuste justificado','Custo médio e margem por produto','Transferência entre unidades/filiais','Relatórios de curva ABC, compras e inventário'],
+ caixa:['Venda por código de barras ou busca rápida','Pagamento combinado: dinheiro, Pix, débito, crédito na mesma venda','Troco calculado na hora','Desconto com autorização de supervisor','Abertura de caixa com troco inicial','Sangria e suprimento registrados com valor e horário','Fechamento de caixa com conferência por forma de pagamento','Senha para cancelamento de item/venda','Baixa automática de estoque a cada venda','Cupom fiscal (NFC-e) emitido a cada venda'],
+ financeiro:['Contas a receber com vencimento e baixa','Contas a pagar com categorias e fornecedor','Fluxo de caixa realizado e projetado (7/15/30/60/90 dias)','DRE gerencial simplificado','Conciliação bancária','Cobrança por boleto e Pix','Categorias de receita e despesa personalizadas','Metas e comparativo por período','Exportação de relatórios para o contador'],
+ crm:['Funil de vendas com etapas personalizáveis','Pipeline visual com valor de cada oportunidade','Atividades e follow-up com prazo e responsável','Motivos de perda registrados em cada negócio','Lead score e origem do contato','Proposta/orçamento vinculado à oportunidade','Histórico completo de interações por cliente','Previsão de receita do funil','Relatório de conversão por etapa'],
+ entregas:['Roteirização automática na melhor sequência','Atribuição de motorista e veículo por rota','App do motorista com funcionamento offline','Comprovante digital de entrega (assinatura/foto)','Registro de ocorrências em cada parada','Notificação automática de status ao cliente','Rastreamento em tempo real da rota','KPIs: atrasos, paradas por hora, entregas no prazo','Histórico e comprovante por pedido'],
+ os:['Abertura de OS com cliente, equipamento e defeito relatado','Checklist de entrada (avarias, acessórios, fotos)','Fluxo de status: recebido → diagnóstico → aprovação → serviço → pronto → entregue','Orçamento enviado ao cliente com aprovação pelo link','Peças reservadas à OS e baixadas do estoque','Laudo com fotos e serviço executado','Termo de garantia com prazo por serviço','Acompanhamento pelo celular do cliente','Impressão/PDF da OS com a marca do negócio'],
+ pessoas:['Cadastro completo: nome, telefone, e-mail, documento, endereço','Busca rápida por nome, telefone ou documento','Grupos, turmas ou categorias','Histórico de atendimentos e presenças','Campos personalizados por negócio','Comunicação por WhatsApp/e-mail em lote','Aniversariantes do período','Permissões por perfil de acesso'],
+ crescimento:['Programa de fidelidade digital (carimbo, pontos ou cashback)','Regras configuráveis: compre X, ganhe Y','Cupons de desconto com validade e limite','Cadastro do cliente por QR Code, sem aplicativo','Notificações automáticas para clientes inativos','Campanhas por WhatsApp com público segmentado','Painel de recorrência: quem voltou, quem sumiu','Prêmios resgatados e clientes mais ativos','Campanha de aniversário automática'],
+ documentos:['Modelos de documento com campos preenchíveis','Geração a partir do cadastro do cliente','Assinatura eletrônica e controle de status','Envio por e-mail e WhatsApp','Prazos, validade e alertas de renovação','Histórico e versionamento','Assinatura em lote e por ordem de assinantes','Download em PDF com a marca do negócio'],
+ dados:['Perguntas em linguagem natural sobre os dados','Indicadores por período com comparativo','Metas versus realizado','Filtros por serviço, profissional, categoria','Gráficos e exportação','Alertas automáticos de variação','Relatórios agendados por e-mail'],
+ kanban:['Tarefas com prioridade e prazo','Responsável por tarefa','Colunas personalizáveis','Checklist dentro da tarefa','Prazos com alerta de atraso','Filtro por pessoa, prazo e prioridade'],
+ chat:['Atendimento automático 24h no WhatsApp','Respostas com base nos produtos/serviços do negócio','Agendamento e pedidos dentro da conversa','Tranferência para humano quando necessário','Respostas rápidas e menus para o cliente','Histórico completo de cada conversa','Anotações internas na conversa'],
+ site:['Editor por blocos, sem código','Capa, serviços com preço, depoimentos e galeria','Botão de WhatsApp e agendamento','Domínio próprio e publicação em minutos','Otimizado para celular e Google'],
+ fila:['Senha retirada por totem, QR Code ou celular','Fila por serviço, com prioridade','Chamada por guichê, na TV e no WhatsApp','Posição e previsão de espera em tempo real','Vários guichês e atendentes','Tempo médio de espera por serviço','Painel público de chamadas'],
+ generic:['Cadastros com campos personalizados','Operação do dia a dia em uma tela','Histórico e busca rápida','Relatórios por período','Notificações e lembretes','Acesso por celular e computador'],
+};
+
 function hash(s){let h=1779033703;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
 function rng(seed){let t=seed;return()=>{t+=0x6D2B79F5;let r=Math.imul(t^t>>>15,1|t);r^=r+Math.imul(r^r>>>7,61|r);return((r^r>>>14)>>>0)/4294967296}}
-function brl(v){return 'R$ ' + v.toFixed(2).replace('.',',')}
+function brl(v){return 'R$ ' + (Number(v)||0).toFixed(2).replace('.',',')}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function esc(x){return String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function archOf(a){
@@ -144,211 +179,488 @@ if(!app){
   const clientes = NOMES.slice();
   const hoje = new Date();
   const D = i => { const d = new Date(hoje.getTime() + i*864e5); return d; };
+  const fdate = i => D(i).toLocaleDateString('pt-BR');
   const DIAS = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
-  let ST = {view:'inicio', diaSel: 3};
+  let ST = {view:'inicio', tab:null, diaSel: 3};
 
   /* ---------- dados semeados por arquétipo ---------- */
-  if(arch==='agenda') ST.agenda = Array.from({length:6},(_,i)=>({cli:clientes[i], hora:String(8+Math.floor(R()*9)).padStart(2,'0')+':'+(R()>.5?'00':'30'), item:itens[Math.floor(R()*itens.length)], dia:Math.floor(R()*7), ok:R()>.4}));
-  if(arch==='fila'){ ST.senha = 12 + Math.floor(R()*30); ST.fila = clientes.slice(0,5).map((n,i)=>({n, s:ST.senha+1+i})); }
-  if(arch==='caixa'){ ST.cart = []; ST.vendas = Math.floor(R()*40)+12; ST.caixaItens = itens.map((n,i)=>({n, p:[9.9,14.9,24.9,39.9,59.9][i%5]})); }
-  if(arch==='estoque') ST.est = itens.map((n,i)=>({n, q:Math.floor(R()*30), min:5+i}));
-  if(arch==='financeiro') ST.fin = {entradas:Array.from({length:4},()=>({d:'Recebimento — '+clientes[Math.floor(R()*12)], v:80+Math.floor(R()*420)})), saidas:Array.from({length:3},()=>({d:'Fornecedor / custo', v:40+Math.floor(R()*180)}))};
-  if(arch==='crm') ST.pipe = [0,1,2].map(c=>Array.from({length:2+Math.floor(R()*2)},(_,i)=>({n:clientes[(c*3+i)%12], v:200+Math.floor(R()*1800), i:c*3+i})));
-  if(arch==='entregas') ST.ent = clientes.slice(0,6).map((n,i)=>({n, bairro:['Centro','Jardins','Bela Vista'][i%3], st:Math.floor(R()*3)}));
-  if(arch==='os') ST.os = clientes.slice(0,5).map((n,i)=>({n, item:itens[i%5], st:Math.floor(R()*3)}));
-  if(arch==='documentos') ST.docs = itens.slice(0,4).map((n,i)=>({n, cli:clientes[i], st:i%2}));
-  if(arch==='pessoas') ST.pess = clientes.slice(0,6).map((n,i)=>({n, desde:D(-30-i*20).toLocaleDateString('pt-BR'), ativo:R()>.25}));
-  if(arch==='crescimento') ST.camp = itens.slice(0,3).map((n,i)=>({n, alc:120+Math.floor(R()*900), resp:Math.floor(R()*60)+10}));
-  if(arch==='dados') ST.pergs = [];
-  if(arch==='kanban') ST.kb = [0,1,2].map(c=>Array.from({length:1+Math.floor(R()*2)},(_,i)=>({n:itens[(c+i)%5]+' — '+clientes[(c+i)%12]})));
-  if(arch==='chat') ST.chat = [{who:'ia', t:'Oi! Sou o assistente do ' + app.nome + '. Como posso ajudar hoje?'}];
-  if(arch==='site') ST.blocks = ['Capa com nome do negócio','Serviços com fotos','Depoimentos de clientes','Botão de WhatsApp'];
-  if(arch==='fila') ST.filaView = true;
+  const PROFS = ['Dr. Rafael','Equipe Silva','Prof. Camila','Técnico Bruno'];
+  if(arch==='agenda'){
+    ST.agenda = Array.from({length:9},(_,i)=>({cli:clientes[i%12], hora:String(8+Math.floor(R()*9)).padStart(2,'0')+':'+(R()>.5?'00':'30'), item:itens[Math.floor(R()*itens.length)], dur:[30,60,90][Math.floor(R()*3)], prof:PROFS[Math.floor(R()*PROFS.length)], dia:Math.floor(R()*7), ok:R()>.35, val:40+Math.floor(R()*160)}));
+    ST.servicos = itens.map((n,i)=>({n, p:35+i*22, dur:[30,45,60][i%3], com:[40,50,60][i%3]}));
+    ST.profs = PROFS.map((n,i)=>({n, com:50, att:4+i*3, fatur:340+i*110}));
+    ST.bloq = [];
+  }
+  if(arch==='fila'){ ST.senha = 12 + Math.floor(R()*30); ST.fila = clientes.slice(0,5).map((n,i)=>({n, s:ST.senha+1+i, srv:itens[i%itens.length], t:'—'})); ST.guiches = [{n:'Guichê 1', srv:itens[0], atual:null},{n:'Guichê 2', srv:itens[1], atual:null}]; }
+  if(arch==='caixa'){
+    ST.cart = []; ST.vendas = Math.floor(R()*40)+12; ST.caixaItens = itens.map((n,i)=>({n, p:[9.9,14.9,24.9,39.9,59.9][i%5]}));
+    ST.caixaAberto = true; ST.trocoIni = 80; ST.pagos = {dinheiro:0, pix:0, cartao:0}; ST.movCaixa = [{t:'Abertura', v:ST.trocoIni, h:'08:00'}];
+  }
+  if(arch==='estoque'){
+    ST.est = itens.map((n,i)=>({n, sku:'SKU-'+String(1001+i), q:Math.floor(R()*30), min:5+i, custo:[8.5,14.2,23.9,41,67.5][i%5], preco:0}));
+    ST.est.forEach(e=>e.preco = Math.round(e.custo*1.8*100)/100);
+    ST.movs = []; ST.fornecedores = ['Distribuidora Central','Atacadão Prime','Fornecedor Local'];
+  }
+  if(arch==='financeiro'){
+    ST.receber = clientes.slice(0,5).map((n,i)=>({n, v:90+Math.floor(R()*410), venc:D(i-1), cat:'Serviço', pg:i<2}));
+    ST.pagar = ['Aluguel','Fornecedor','Internet','Energia','Salário'].map((n,i)=>({n, v:60+Math.floor(R()*500), venc:D(i+2), cat:arch==='financeiro'&&n==='Salário'?'Pessoal':'Operacional', pg:false}));
+    ST.cats = ['Serviço','Produto','Aluguel','Operacional','Pessoal'];
+  }
+  if(arch==='crm'){
+    const ETAPAS = ['Prospecção','Qualificação','Proposta','Negociação','Ganho'];
+    ST.etapas = ETAPAS; ST.perdas = ['Preço','Prazo','Concorrente','Sem resposta'];
+    ST.pipe = ETAPAS.slice(0,4).map((e,c)=>Array.from({length:1+Math.floor(R()*2)},(_,i)=>({n:clientes[(c*3+i)%12], v:200+Math.floor(R()*1800), tel:'(11) 9 8'+String(100+i*37+c)+'-'+String(1000+(c+i)*7%9000), orig:['WhatsApp','Site','Indicação'][i%3], score:Math.floor(R()*100)})));
+    ST.pipe.push([]);
+    ST.ativs = [{n:clientes[0], t:'Ligar para confirmar', d:fdate(1), ok:false},{n:clientes[2], t:'Enviar proposta revisada', d:fdate(0), ok:false},{n:clientes[5], t:'Follow-up do orçamento', d:fdate(-1), ok:true}];
+  }
+  if(arch==='entregas'){
+    ST.motoristas = ['Marcos — Moto','Débora — Van','Rodrigo — Carro'];
+    ST.pedidos = clientes.slice(0,7).map((n,i)=>({n, b:BAIRROS[i%6], st:0, mot:null, peso:(1+Math.floor(R()*20))+' kg', oc:''}));
+    ST.rota = [];
+  }
+  if(arch==='os'){
+    ST.os = clientes.slice(0,5).map((n,i)=>({n, item:itens[i%5], st:Math.floor(R()*4), orca:80+Math.floor(R()*420), ap:false, pecas:[], avarias:[], garantia:90}));
+    ST.sts = ['Recebido','Diagnóstico','Aprovação','Em serviço','Pronto','Entregue'];
+    ST.checkItens = ['Liga/desliga','Sem avarias no corpo','Cabo e acessórios presentes','Senha informada'];
+  }
+  if(arch==='documentos'){
+    ST.modelos = itens.slice(0,4).map(n=>({n, campos:['Cliente','Data','Valor','Assinatura']}));
+    ST.docs = clientes.slice(0,4).map((n,i)=>({n, mdl:ST.modelos[i%4].n, st:i%3, prazo:fdate(7+i*5)}));
+  }
+  if(arch==='pessoas'){
+    ST.pess = clientes.slice(0,7).map((n,i)=>({n, tel:'(11) 9 8'+String(100+i)+'-4'+String(200+i*13), email:n.toLowerCase().split(' ')[0]+'@email.com', doc:'CPF', grupo:i<4?'Ativos':'Novos', ativo:R()>.2, desde:fdate(-30-i*20)}));
+    ST.grupos = ['Ativos','Novos','Inativos'];
+  }
+  if(arch==='crescimento'){
+    ST.clientes = clientes.slice(0,8).map((n,i)=>({n, selos:Math.floor(R()*8), meta:8, cashback:(5+Math.floor(R()*40)), ultimo:D(-1-Math.floor(R()*60))}));
+    ST.regras = {tipo:'carimbo', x:8, y:1, cash:5};
+    ST.cupons = [{c:'BOASVINDAS', d:10, val:fdate(30), uso:14},{c:'VOLTEI', d:15, val:fdate(15), uso:6}];
+    ST.camp = itens.slice(0,3).map((n,i)=>({n, alc:120+Math.floor(R()*900), resp:Math.floor(R()*60)+10}));
+  }
+  if(arch==='dados'){ ST.pergs = []; }
+  if(arch==='kanban'){
+    ST.kb = [0,1,2].map(c=>Array.from({length:1+Math.floor(R()*2)},(_,i)=>({n:itens[(c+i)%5]+' — '+clientes[(c+i)%12], p:['Alta','Média','Baixa'][(c+i)%3], d:fdate(2-i), resp:PROFS[i%4]})));
+  }
+  if(arch==='chat'){ ST.chat = [{who:'ia', t:'Oi! Sou o assistente do ' + app.nome + '. Posso agendar, informar preços e horários. O que você precisa?'}]; ST.qr = ['Quero agendar','Qual o preço?','Qual o horário de funcionamento?','Falar com atendente']; }
+  if(arch==='site'){ ST.blocks = [{n:'Capa com nome do negócio'},{n:'Serviços com fotos e preço'},{n:'Depoimentos de clientes'},{n:'Botão de WhatsApp'}]; }
 
   const dias7 = Array.from({length:7},()=> Math.floor(60+R()*340));
+  const dias7ant = Array.from({length:7},()=> Math.floor(60+R()*300));
 
-  /* ---------- views ---------- */
+  /* ---------- helpers ---------- */
   function kpiCard(l,v,c){ return `<div class="kpi"><div class="num" style="${c?'color:'+c:''}">${v}</div><div class="lbl">${l}</div></div>`; }
   function chart(){ const mx = Math.max(...dias7); return `<div class="bars">${dias7.map((v,i)=>`<div class="b" style="height:${Math.round(v/mx*100)}%" title="${v}"><span>${DIAS[D(i-6).getDay()]}</span></div>`).join('')}</div><div style="height:20px"></div>`; }
   function pill(ok, tOk, tNo){ return `<span class="pill ${ok?'p-ok':'p-warn'}">${ok?tOk:tNo}</span>`; }
+  function statPill(i, sts, cl){ const c = cl[i]; return `<span class="pill ${c}">${sts[i]}</span>`; }
+  function tabs(defs){
+    if(!ST.tab || !defs.some(d=>d[0]===ST.tab)) ST.tab = defs[0][0];
+    return `<div class="tabbar">${defs.map(d=>`<div class="tab ${ST.tab===d[0]?'sel':''}" onclick="setTab('${d[0]}')">${d[1]}</div>`).join('')}</div>` + (defs.find(d=>d[0]===ST.tab)[2]());
+  }
+  function featCard(){
+    const f = FEATURES[arch]||FEATURES.generic;
+    return `<div class="cardx" style="border-color:rgba(251,191,36,.3)"><details><summary style="cursor:pointer;font-family:Sora;font-weight:800;font-size:15px;list-style:none">✨ Recursos do sistema completo <span style="color:var(--mut2);font-size:12px;font-weight:600">(toque para ver tudo)</span></summary>
+      <div style="margin-top:10px">${f.map(x=>`<div class="feat"><span class="ck">✓</span><span>${x}</span></div>`).join('')}</div>
+      <p style="color:var(--mut2);font-size:12px;margin-top:10px">Este protótipo demonstra o fluxo principal. Na versão adaptada ao seu negócio, todos os recursos acima são configurados com a sua operação.</p></details></div>`;
+  }
+  function frm(fields, btnLabel, action){
+    return `<div class="frm">${fields.join('')}<button class="btn" onclick="${action}">${btnLabel}</button></div>`;
+  }
+  function fld(lb, id, type, extra){ return `<div><label>${lb}</label><input id="${id}" type="${type||'text'}" ${extra||''}></div>`; }
+  function sel(lb, id, opts){ return `<div><label>${lb}</label><select id="${id}">${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`; }
 
   const builders = {
     inicio(){
       const k = builders.kpis();
       return `<div class="kpis">${k.join('')}</div>
+        ${featCard()}
         <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3><p style="color:var(--mut2);font-size:12px;margin-bottom:10px">Movimentação registrada no ${app.nome}</p>${chart()}</div>
         <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Atividade recente</h3>
           ${[0,1,2].map(i=>`<div class="cartline"><span>${clientes[i]} — ${itens[i%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${DIAS[D(-i).getDay()]}</span></div>`).join('')}
         </div>`;
     },
     kpis(){
-      if(arch==='financeiro'){ const e = ST.fin.entradas.reduce((s,x)=>s+x.v,0), sa = ST.fin.saidas.reduce((s,x)=>s+x.v,0); return [kpiCard('Entradas (mês)', brl(e), '#34d399'), kpiCard('Saídas (mês)', brl(sa), '#f87171'), kpiCard('Saldo', brl(e-sa), e-sa>=0?'#34d399':'#f87171'), kpiCard('Lançamentos', ST.fin.entradas.length+ST.fin.saidas.length)]; }
-      if(arch==='estoque'){ const low = ST.est.filter(x=>x.q<x.min).length; return [kpiCard('Itens', ST.est.length), kpiCard('Unidades', ST.est.reduce((s,x)=>s+x.q,0)), kpiCard('Abaixo do mínimo', low, low?'#fbbf24':'#34d399'), kpiCard('Reposição sugerida', ST.est.filter(x=>x.q<x.min).reduce((s,x)=>s+(x.min-x.q),0)+' un')]; }
-      if(arch==='caixa') return [kpiCard('Vendas hoje', ST.vendas, '#34d399'), kpiCard('Itens no carrinho', ST.cart.length), kpiCard('Ticket médio', brl(27.4)), kpiCard('Aberto desde', '08:00')];
-      if(arch==='agenda'){ const c = ST.agenda.filter(x=>x.ok).length; return [kpiCard('Hoje', ST.agenda.filter(x=>x.dia===ST.diaSel).length), kpiCard('Confirmados', c, '#34d399'), kpiCard('Pendentes', ST.agenda.length-c, '#fbbf24'), kpiCard('Semana', ST.agenda.length)]; }
-      if(arch==='crm'){ const tot = ST.pipe.flat().reduce((s,x)=>s+x.v,0); return [kpiCard('Pipeline', brl(tot), '#34d399'), kpiCard('Leads', ST.pipe.flat().length), kpiCard('Em negociação', ST.pipe[1].length, '#fbbf24'), kpiCard('Fechados (mês)', 3+Math.floor(R()*9))]; }
-      if(arch==='entregas'||arch==='os'){ const list = ST.ent||ST.os; return [kpiCard('Ativos', list.filter(x=>x.st<2).length, '#fbbf24'), kpiCard('Concluídos', list.filter(x=>x.st===2).length, '#34d399'), kpiCard('Total', list.length), kpiCard('No prazo', '97%')]; }
+      if(arch==='financeiro'){ const e = ST.receber.filter(x=>x.pg).reduce((s,x)=>s+x.v,0), sa = ST.pagar.filter(x=>x.pg).reduce((s,x)=>s+x.v,0); return [kpiCard('Recebido (mês)', brl(e), '#34d399'), kpiCard('Pago (mês)', brl(sa), '#f87171'), kpiCard('Saldo', brl(e-sa), e-sa>=0?'#34d399':'#f87171'), kpiCard('A receber em aberto', brl(ST.receber.filter(x=>!x.pg).reduce((s,x)=>s+x.v,0)))]; }
+      if(arch==='estoque'){ const low = ST.est.filter(x=>x.q<x.min).length; return [kpiCard('Itens', ST.est.length), kpiCard('Unidades', ST.est.reduce((s,x)=>s+x.q,0)), kpiCard('Abaixo do mínimo', low, low?'#fbbf24':'#34d399'), kpiCard('Valor em estoque', brl(ST.est.reduce((s,x)=>s+x.q*x.custo,0)))]; }
+      if(arch==='caixa'){ const t = ST.cart.reduce((s,c)=>s+c.p,0); return [kpiCard('Vendas hoje', ST.vendas, '#34d399'), kpiCard('Itens no carrinho', ST.cart.length), kpiCard('Carrinho', brl(t)), kpiCard('Em caixa (dinheiro)', brl(ST.trocoIni + ST.pagos.dinheiro))]; }
+      if(arch==='agenda'){ const c = ST.agenda.filter(x=>x.ok).length; const fatur = ST.agenda.reduce((s,x)=>s+x.val,0); return [kpiCard('Agendamentos (7d)', ST.agenda.length), kpiCard('Confirmados', c, '#34d399'), kpiCard('Faturamento previsto', brl(fatur)), kpiCard('Comissões', brl(fatur*0.5), '#fbbf24')]; }
+      if(arch==='crm'){ const tot = ST.pipe.slice(0,4).flat().reduce((s,x)=>s+x.v,0); return [kpiCard('Pipeline aberto', brl(tot), '#34d399'), kpiCard('Oportunidades', ST.pipe.slice(0,4).flat().length), kpiCard('Ganhos (mês)', ST.pipe[4].length, '#34d399'), kpiCard('Perdidos', ST.perdas.length?1:0, '#f87171')]; }
+      if(arch==='entregas'){ return [kpiCard('Pedidos hoje', ST.pedidos.length), kpiCard('Em rota', ST.pedidos.filter(x=>x.st===1).length, '#fbbf24'), kpiCard('Entregues', ST.pedidos.filter(x=>x.st===2).length, '#34d399'), kpiCard('No prazo', '97%')]; }
+      if(arch==='os'){ return [kpiCard('OS abertas', ST.os.filter(x=>x.st<5).length, '#fbbf24'), kpiCard('Aguardando aprovação', ST.os.filter(x=>x.st===2).length), kpiCard('Entregues', ST.os.filter(x=>x.st===5).length, '#34d399'), kpiCard('Ticket médio', brl(ST.os.reduce((s,x)=>s+x.orca,0)/Math.max(1,ST.os.length)))]; }
       if(arch==='fila') return [kpiCard('Senha atual', ST.senha, '#fbbf24'), kpiCard('Na fila', ST.fila.length), kpiCard('Espera média', '9 min'), kpiCard('Atendidos hoje', ST.senha-12)];
-      return [kpiCard('Registros', (ST.pess||ST.docs||ST.camp||[]).length || 8), kpiCard('Esta semana', dias7[6]), kpiCard('Semana passada', dias7[5]), kpiCard('Crescimento', '+12%', '#34d399')];
+      if(arch==='pessoas') return [kpiCard('Cadastros', ST.pess.length), kpiCard('Ativos', ST.pess.filter(x=>x.ativo).length, '#34d399'), kpiCard('Grupos', ST.grupos.length), kpiCard('Aniversariantes', 3)];
+      if(arch==='crescimento'){ const ativos = ST.clientes.filter(c=>c.selos>0).length; return [kpiCard('Clientes no programa', ST.clientes.length), kpiCard('Próximos do prêmio', ST.clientes.filter(c=>c.selos>=c.meta-2).length, '#fbbf24'), kpiCard('Cashback acumulado', brl(ST.clientes.reduce((s,c)=>s+c.cashback,0))), kpiCard('Cupons usados', ST.cupons.reduce((s,c)=>s+c.uso,0))]; }
+      if(arch==='documentos') return [kpiCard('Modelos', ST.modelos.length), kpiCard('Documentos', ST.docs.length), kpiCard('Assinados', ST.docs.filter(x=>x.st===2).length, '#34d399'), kpiCard('Aguardando', ST.docs.filter(x=>x.st<2).length, '#fbbf24')];
+      return [kpiCard('Registros', (ST.pess||ST.docs||ST.camp||[]).length || 8), kpiCard('Esta semana', dias7[6]), kpiCard('Semana passada', dias7ant[6]), kpiCard('Crescimento', '+'+(100*(dias7[6]-dias7ant[6])/Math.max(1,dias7ant[6])).toFixed(0)+'%', '#34d399')];
     },
     modulo(){
       const b = builders[arch]; return b ? b() : builders.generic();
     },
     agenda(){
-      return `<div class="days">${Array.from({length:7},(_,i)=>`<div class="day ${ST.diaSel===i?'sel':''}" onclick="ST.diaSel=${i};render()"><div class="dn">${DIAS[D(i).getDay()]}</div><div class="dd">${D(i).getDate()}</div></div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Compromissos</h3>
-          ${ST.agenda.filter(a=>a.dia===ST.diaSel).map((a,i)=>`<div class="cartline"><span><b>${a.hora}</b> · ${a.cli} — ${a.item}</span>${a.ok?pill(true,'Confirmado',''):`<button class="btn sm gold" onclick="confirma(${i})">Confirmar</button>`}</div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Nenhum compromisso neste dia.</p>'}
-        </div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo compromisso</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="agCli">${clientes.map(n=>`<option>${n}</option>`).join('')}</select>
-          <input id="agHora" type="time" value="09:00"><select id="agItem">${itens.map(n=>`<option>${n}</option>`).join('')}</select>
-          <button class="btn" onclick="novoAg()">Agendar</button></div>
-        </div>`;
+      return tabs([
+        ['dia','Agenda', ()=>`<div class="days">${Array.from({length:7},(_,i)=>`<div class="day ${ST.diaSel===i?'sel':''}" onclick="ST.diaSel=${i};render()"><div class="dn">${DIAS[D(i).getDay()]}</div><div class="dd">${D(i).getDate()}</div></div>`).join('')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Compromissos do dia</h3>
+            ${ST.agenda.filter(a=>a.dia===ST.diaSel).map((a,i)=>`<div class="cartline"><span><b>${a.hora}</b> · ${a.cli}<br><span style="color:var(--mut2);font-size:12px">${a.item} (${a.dur}min) · ${a.prof} · ${brl(a.val)}</span></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap">${a.ok?pill(true,'Confirmado',''):`<button class="btn sm" onclick="confirma('${a.cli}','${a.hora}')">Confirmar</button><button class="btn sm danger" onclick="falta('${a.cli}')">Não veio</button>`}
+              <button class="btn sm ghost" onclick="lembrete('${a.cli}')">💬 Lembrete</button></span></div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Nenhum compromisso neste dia.</p>'}
+          </div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo agendamento</h3>
+            ${frm([sel('Cliente','agCli',clientes), sel('Serviço','agItem',ST.servicos.map(s=>s.n+' — '+brl(s.p)+' · '+s.dur+'min')), sel('Profissional','agProf',ST.profs.map(p=>p.n)), fld('Horário','agHora','time','value="09:00"')],'Agendar','novoAg')}
+            <p style="margin-top:8px;color:var(--mut2);font-size:12px">O sistema verifica conflito de horário e calcula a comissão automaticamente.</p></div>`],
+        ['serv','Serviços e preços', ()=>`<div class="cardx"><table><thead><tr><th>Serviço</th><th>Preço</th><th>Duração</th><th>Comissão</th></tr></thead><tbody>
+            ${ST.servicos.map(s=>`<tr><td>${s.n}</td><td>${brl(s.p)}</td><td>${s.dur} min</td><td>${s.com}%</td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px">${frm([fld('Novo serviço','svN'), fld('Preço','svP','number','value="50"'), fld('Duração (min)','svD','number','value="60"')],'Adicionar','novoServ')}</div></div>`],
+        ['prof','Profissionais', ()=>`<div class="cardx"><table><thead><tr><th>Profissional</th><th>Atendimentos</th><th>Faturamento</th><th>Comissão</th></tr></thead><tbody>
+            ${ST.profs.map(p=>`<tr><td>${p.n}</td><td>${p.att}</td><td>${brl(p.fatur)}</td><td style="color:#34d399">${brl(p.fatur*p.com/100)}</td></tr>`).join('')}</tbody></table>
+            <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Comissão calculada automaticamente a cada atendimento, com estorno em caso de cancelamento.</p></div>`],
+        ['bloq','Folgas e bloqueios', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Bloquear horário (folga, ausência)</h3>
+            ${frm([sel('Profissional','blProf',ST.profs.map(p=>p.n)), fld('Dia','blDia','date'),''],'Bloquear','novoBloq')}
+            ${ST.bloq.length?`<div style="margin-top:12px">${ST.bloq.map(b=>`<div class="cartline"><span>🚫 ${b.prof} — ${b.dia}</span><button class="btn sm ghost" onclick="rmBloq(${ST.bloq.indexOf(b)})">Remover</button></div>`).join('')}</div>`:'<p style="color:var(--mut2);font-size:12.5px;margin-top:10px">Nenhum bloqueio ativo.</p>'}</div>`]
+      ]);
     },
     fila(){
-      return `<div class="kpis"><div class="kpi" style="text-align:center"><div class="num" style="font-size:40px;color:#fbbf24">${String(ST.senha).padStart(3,'0')}</div><div class="lbl">senha atual</div></div></div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Fila de espera</h3>
-          ${ST.fila.map(f=>`<div class="cartline"><span><b>${String(f.s).padStart(3,'0')}</b> · ${f.n}</span><span class="pill p-off">aguardando</span></div>`).join('')}</div>
-        <button class="btn gold" onclick="chama()">Chamar próximo</button>`;
+      return tabs([
+        ['painel','Painel', ()=>`<div class="kpis"><div class="kpi" style="text-align:center"><div class="big-num" style="color:#fbbf24">${String(ST.senha).padStart(3,'0')}</div><div class="lbl">senha atual</div></div>
+          <div class="kpi" style="text-align:center"><div class="big-num">${ST.fila.length}</div><div class="lbl">na fila</div></div>
+          <div class="kpi" style="text-align:center"><div class="big-num" style="color:#34d399">9 min</div><div class="lbl">espera estimada</div></div></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Fila de espera</h3>
+            ${ST.fila.map(f=>`<div class="cartline"><span><b>${String(f.s).padStart(3,'0')}</b> · ${f.n} <span style="color:var(--mut2);font-size:12px">· ${f.srv}</span></span>${statPill(0,['aguardando'],['p-off'])}</div>`).join('')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Nova senha (totem / QR Code)</h3>
+            ${frm([sel('Serviço','flSrv',itens), sel('Cliente','flCli',clientes.concat(['Consumidor']))],'Emitir senha','novaSenha')}</div>`],
+        ['guiche','Guichês', ()=>`<div class="grid2">${ST.guiches.map((g,i)=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">${g.n}</h3><p style="color:var(--mut2);font-size:12.5px;margin-bottom:8px">${g.srv}</p>
+            <div style="text-align:center;padding:14px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px">${g.atual?`<div class="big-num" style="color:var(--accent)">${String(g.atual.s).padStart(3,'0')}</div><div style="font-size:12.5px;color:var(--mut)">${g.atual.n} — chamando…</div>`:'<span style="color:var(--mut2);font-size:13px">Livre</span>'}</div>
+            <button class="btn" style="width:100%" onclick="chama(${i})">Chamar próximo</button></div>`).join('')}</div>
+          <p style="color:var(--mut2);font-size:12.5px">Ao chamar, a senha aparece na TV do salão e o cliente recebe aviso no WhatsApp.</p>`]
+      ]);
     },
     caixa(){
-      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Produtos e serviços</h3>
-          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${ST.caixaItens.map((p,i)=>`<div class="prod" onclick="addCart(${i})"><div style="font-size:20px">${app.icon}</div><div style="font-weight:700;font-size:13px;margin-top:4px">${p.n}</div><div style="color:#34d399;font-size:12.5px">${brl(p.p)}</div></div>`).join('')}</div></div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Carrinho</h3>
-          ${ST.cart.map((c,i)=>`<div class="cartline"><span>${c.n}</span><span>${brl(c.p)} <button class="qbtn" onclick="rmCart(${i})">×</button></span></div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Clique nos produtos para adicionar.</p>'}
-          <div class="cartline" style="font-weight:800"><span>Total</span><span style="color:#34d399">${brl(ST.cart.reduce((s,c)=>s+c.p,0))}</span></div>
-          <button class="btn gold" style="margin-top:12px" onclick="fecha()">Finalizar venda</button></div>`;
+      return tabs([
+        ['vender','Vender', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Produtos e serviços</h3>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${ST.caixaItens.map((p,i)=>`<div class="prod" onclick="addCart(${i})"><div style="font-size:20px">${app.icon}</div><div style="font-weight:700;font-size:13px;margin-top:4px">${p.n}</div><div style="color:#34d399;font-size:12.5px">${brl(p.p)}</div></div>`).join('')}</div></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Carrinho</h3>
+            ${ST.cart.map((c,i)=>`<div class="cartline"><span>${c.n}</span><span>${brl(c.p)} <button class="qbtn" onclick="rmCart(${i})">×</button></span></div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Clique nos produtos para adicionar.</p>'}
+            ${ST.cart.length?`<div class="cartline"><span>Desconto</span><span>${brl(ST.desc||0)} <button class="btn sm ghost" onclick="aplicaDesc()">Aplicar</button></span></div>`:''}
+            <div class="cartline" style="font-weight:800"><span>Total</span><span style="color:#34d399">${brl(Math.max(0, ST.cart.reduce((s,c)=>s+c.p,0) - (ST.desc||0)))}</span></div>
+            <button class="btn gold" style="margin-top:12px" onclick="pgto()">Finalizar venda</button></div>`],
+        ['caixa','Meu caixa', ()=>`<div class="kpis">${['dinheiro','pix','cartao'].map(m=>kpiCard(m[0].toUpperCase()+m.slice(1)+' (hoje)', brl(ST.pagos[m]), '#34d399')).join('')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Movimentações do caixa</h3>
+            ${ST.movCaixa.map(m=>`<div class="cartline"><span>${m.t}</span><span>${brl(m.v)} · ${m.h}</span></div>`).join('')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Sangria (retirada) e suprimento</h3>
+            ${frm([fld('Valor','sxV','number','value="50"'), sel('Tipo','sxT',['Sangria','Suprimento'])],'Registrar','sangria')}</div>`],
+        ['fech','Fechamento', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Conferência do dia</h3>
+            ${['dinheiro','pix','cartao'].map(m=>`<div class="cartline"><span style="text-transform:capitalize">${m}</span><span><b>${brl(ST.pagos[m])}</b></span></div>`).join('')}
+            <div class="cartline" style="font-weight:800"><span>Total do dia</span><span style="color:#34d399">${brl(ST.pagos.dinheiro+ST.pagos.pix+ST.pagos.cartao)}</span></div></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Fechar caixa</h3>
+            <p style="color:var(--mut2);font-size:12.5px;margin-bottom:10px">Informe quanto há na gaveta em dinheiro. O sistema aponta a diferença.</p>
+            ${frm([fld('Dinheiro contado na gaveta','fcV','number','value="'+(ST.trocoIni+ST.pagos.dinheiro)+'"')],'Fechar caixa','fechaCaixa')}
+            <div id="fcOut" style="margin-top:10px"></div></div>`]
+      ]);
     },
     estoque(){
-      return `<div class="cardx"><table><thead><tr><th>Item</th><th>Qtd</th><th>Mínimo</th><th>Status</th></tr></thead><tbody>
-          ${ST.est.map((e,i)=>`<tr><td>${e.n}</td><td><button class="qbtn" onclick="qtd(${i},-1)">−</button> <b>${e.q}</b> <button class="qbtn" onclick="qtd(${i},1)">+</button></td><td>${e.min}</td><td>${e.q<e.min?'<span class="pill p-warn">repor</span>':'<span class="pill p-ok">ok</span>'}</td></tr>`).join('')}
-        </tbody></table></div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo item</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="estN" placeholder="Nome do item"><input id="estQ" type="number" value="10" style="max-width:90px"><input id="estM" type="number" value="5" style="max-width:90px"><button class="btn" onclick="novoEst()">Adicionar</button></div></div>`;
+      return tabs([
+        ['itens','Itens', ()=>`<div class="cardx"><table><thead><tr><th>Item</th><th>SKU</th><th>Saldo</th><th>Mínimo</th><th>Custo</th><th>Status</th></tr></thead><tbody>
+            ${ST.est.map((e,i)=>`<tr><td>${e.n}</td><td style="color:var(--mut2)">${e.sku}</td><td><button class="qbtn" onclick="mov(${i},-1)">−</button> <b>${e.q}</b> <button class="qbtn" onclick="mov(${i},1)">+</button></td><td>${e.min}</td><td>${brl(e.custo)}</td><td>${e.q<e.min?'<span class="pill p-warn">repor</span>':'<span class="pill p-ok">ok</span>'}</td></tr>`).join('')}</tbody></table></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo item</h3>
+            ${frm([fld('Nome','estN'), fld('SKU','estS','text','value="SKU-'+(2000+Math.floor(R()*999))+'"'), fld('Qtd inicial','estQ','number','value="10"'), fld('Estoque mínimo','estM','number','value="5"')],'Adicionar','novoEst')}</div>`],
+        ['movs','Movimentações', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Histórico de entradas e saídas</h3>
+            ${ST.movs.length? ST.movs.map((m,i)=>`<div class="cartline"><span><b>${m.tipo==='in'?'⬆ Entrada':'⬇ Saída'}</b> · ${m.n}</span><span style="color:var(--mut2);font-size:12.5px">${m.q} un · ${m.motivo}</span></div>`).join('') : '<p style="color:var(--mut2);font-size:13px">Use os botões −/+ na aba Itens ou registre uma compra.</p>'}</div>`],
+        ['compra','Compras', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Registrar pedido de compra (entrada)</h3>
+            ${frm([sel('Fornecedor','cpForn',ST.fornecedores), sel('Item','cpItem',ST.est.map(e=>e.n)), fld('Quantidade','cpQ','number','value="10"'), fld('Custo unitário','cpC','number','value="'+ST.est[0].custo+'"')],'Registrar compra','novaCompra')}
+            <p style="margin-top:8px;color:var(--mut2);font-size:12px">A entrada atualiza o saldo e o custo médio automaticamente.</p></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Fornecedores</h3>${ST.fornecedores.map(f=>`<div class="cartline"><span>${f}</span>${statPill(0,['ativo'],['p-ok'])}</div>`).join('')}</div>`],
+        ['inv','Inventário', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Contagem de inventário</h3>
+            <p style="color:var(--mut2);font-size:12.5px;margin-bottom:10px">Informe a quantidade física contada. O sistema ajusta o saldo e registra a divergência.</p>
+            ${ST.est.map((e,i)=>`<div class="cartline"><span>${e.n} <span style="color:var(--mut2);font-size:12px">(sistema: ${e.q})</span></span><span><input id="inv${i}" type="number" value="${e.q}" style="width:80px;padding:6px 8px"> <button class="btn sm" onclick="ajustaInv(${i})">Ajustar</button></span></div>`).join('')}</div>`]
+      ]);
     },
     financeiro(){
-      const e = ST.fin.entradas.reduce((s,x)=>s+x.v,0), sa = ST.fin.saidas.reduce((s,x)=>s+x.v,0);
-      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Entradas</h3>
-          ${ST.fin.entradas.map(x=>`<div class="cartline"><span>${x.d}</span><span style="color:#34d399">+ ${brl(x.v)}</span></div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Saídas</h3>
-          ${ST.fin.saidas.map(x=>`<div class="cartline"><span>${x.d}</span><span style="color:#f87171">− ${brl(x.v)}</span></div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo lançamento</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="finD" placeholder="Descrição"><input id="finV" type="number" placeholder="Valor" style="max-width:110px"><select id="finT"><option value="e">Entrada</option><option value="s">Saída</option></select><button class="btn" onclick="novoFin()">Lançar</button></div>
-          <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Saldo do mês: <b style="color:${e-sa>=0?'#34d399':'#f87171'}">${brl(e-sa)}</b></p></div>`;
+      return tabs([
+        ['rec','A receber', ()=>`<div class="cardx"><table><thead><tr><th>Cliente</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>
+            ${ST.receber.map((r,i)=>`<tr><td>${r.n}</td><td>${r.cat}</td><td>${brl(r.v)}</td><td>${r.venc.toLocaleDateString('pt-BR')}</td><td>${r.pg?'<span class="pill p-ok">recebido</span>':(r.venc<hoje?'<span class="pill p-err">atrasado</span>':'<span class="pill p-warn">em aberto</span>')} ${!r.pg?`<button class="btn sm" onclick="baixa('r',${i})">Receber</button>`:''}</td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px">${frm([sel('Cliente','rCli',clientes), fld('Valor','rV','number','value="150"'), fld('Vencimento','rVenc','date'), sel('Categoria','rCat',ST.cats)],'Lançar','novoRec')}</div>
+            <button class="btn ghost sm" style="margin-top:10px" onclick="cobranca()">Enviar cobrança por Pix/boleto</button></div>`],
+        ['pag','A pagar', ()=>`<div class="cardx"><table><thead><tr><th>Conta</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>
+            ${ST.pagar.map((r,i)=>`<tr><td>${r.n}</td><td>${r.cat}</td><td>${brl(r.v)}</td><td>${r.venc.toLocaleDateString('pt-BR')}</td><td>${r.pg?'<span class="pill p-ok">pago</span>':'<span class="pill p-warn">em aberto</span>'} ${!r.pg?`<button class="btn sm ghost" onclick="baixa('p',${i})">Pagar</button>`:''}</td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px">${frm([fld('Descrição','pDesc'), fld('Valor','pV','number','value="200"'), fld('Vencimento','pVenc','date'), sel('Categoria','pCat',ST.cats)],'Lançar','novoPag')}</div></div>`],
+        ['fluxo','Fluxo de caixa', ()=>{ const rec = ST.receber.filter(x=>!x.pg).reduce((s,x)=>s+x.v,0), pag = ST.pagar.filter(x=>!x.pg).reduce((s,x)=>s+x.v,0);
+          return `<div class="kpis">${kpiCard('Saldo atual', brl(ST.receber.filter(x=>x.pg).reduce((s,x)=>s+x.v,0) - ST.pagar.filter(x=>x.pg).reduce((s,x)=>s+x.v,0) + 320)),kpiCard('Projetado 30 dias', brl(320+rec-pag), '#fbbf24'),kpiCard('A receber em aberto', brl(rec)),kpiCard('A pagar em aberto', brl(pag), '#f87171')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Projeção</h3><p style="color:var(--mut2);font-size:12.5px;margin-bottom:10px">Com base nas contas em aberto: em 30 dias o caixa projeta <b style="color:#fbbf24">${brl(320+rec-pag)}</b>.</p>${chart()}</div>`; }],
+        ['dre','DRE simplificado', ()=>{ const rec = ST.receber.reduce((s,x)=>s+x.v,0), pag = ST.pagar.reduce((s,x)=>s+x.v,0);
+          return `<div class="cardx"><table><thead><tr><th>Linha</th><th>Mês atual</th></tr></thead><tbody>
+            <tr><td>Receita bruta</td><td>${brl(rec)}</td></tr>
+            <tr><td>(−) Custos e despesas</td><td style="color:#f87171">${brl(pag)}</td></tr>
+            <tr><td style="font-weight:800">= Resultado</td><td style="font-weight:800;color:${rec-pag>=0?'#34d399':'#f87171'}">${brl(rec-pag)}</td></tr>
+            <tr><td>Margem</td><td>${(100*(rec-pag)/Math.max(1,rec)).toFixed(1)}%</td></tr></tbody></table>
+            <button class="btn ghost sm" style="margin-top:12px" onclick="toast('DRE exportada em PDF para o contador 📄 (simulado)')">Exportar para o contador</button></div>`; }]
+      ]);
     },
     crm(){
-      const cols = ['Novo lead','Em negociação','Fechado'];
-      return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="pipe">${ST.pipe.map((col,c)=>`<div class="col"><h4>${cols[c]}</h4>${col.map((x,i)=>`<div class="tcard"><b>${x.n}</b><div style="color:#34d399;font-size:12.5px;margin:3px 0">${brl(x.v)}</div>${c<2?`<button class="btn sm" onclick="avancaPipe(${c},${i})">Avançar →</button>`:'<span class="pill p-ok">ganho</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
-        <div class="cardx" style="margin-top:14px"><h3 class="font-sora font-bold text-[15px] mb-2">Novo lead</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="crmN" placeholder="Nome do cliente"><input id="crmV" type="number" placeholder="Valor" style="max-width:110px"><button class="btn" onclick="novoCrm()">Adicionar</button></div></div>
-        <style>@media(max-width:820px){.pipe{grid-template-columns:1fr!important}}</style>`;
+      return tabs([
+        ['pipe','Pipeline', ()=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px" class="pipe">${ST.etapas.map((e,c)=>`<div class="col"><h4>${e}</h4>${ST.pipe[c].map((x,i)=>`<div class="tcard"><b>${esc(x.n)}</b><div style="color:#34d399;font-size:12.5px;margin:3px 0">${brl(x.v)}</div><div style="color:var(--mut2);font-size:11.5px">${x.orig} · score ${x.score}</div>
+            ${c<3?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="avancaPipe(${c},${i})">→</button><button class="btn sm danger" onclick="perde(${c},${i})">Perdeu</button></div>`:c===3?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="avancaPipe(${c},${i})">Ganhou 🎉</button><button class="btn sm danger" onclick="perde(${c},${i})">Perdeu</button></div>`:'<span class="pill p-ok" style="margin-top:8px">ganho</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
+          <div class="cardx" style="margin-top:14px"><h3 class="font-sora font-bold text-[15px] mb-2">Nova oportunidade</h3>
+            ${frm([sel('Cliente','crmN',clientes), fld('Valor','crmV','number','value="500"'), sel('Origem','crmO',['WhatsApp','Site','Indicação','Instagram'])],'Adicionar','novoCrm')}</div>`],
+        ['ativ','Follow-ups', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Atividades</h3>
+            ${ST.ativs.map((a,i)=>`<div class="cartline"><span>${a.ok?'✅':'⏰'} ${a.t} — <b>${a.n}</b><br><span style="color:var(--mut2);font-size:12px">prazo: ${a.d}</span></span>${a.ok?'':`<button class="btn sm" onclick="okAtiv(${i})">Concluir</button>`}</div>`).join('')}
+            <div style="margin-top:12px">${frm([sel('Cliente','atCli',clientes), fld('Atividade','atT','text','placeholder="Ligar / enviar proposta"'), fld('Prazo','atD','date')],'Criar','novaAtiv')}</div></div>`],
+        ['perda','Motivos de perda', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Por que perdemos negócios?</h3>
+            ${ST.perdas.map((p,i)=>`<div class="cartline"><span>${p}</span><span class="pill p-off">${Math.floor(R()*9)+1} negócios</span></div>`).join('')}
+            <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Registrar o motivo em cada perda revela o que ajustar no preço, prazo ou follow-up.</p></div>`]
+      ]);
     },
     entregas(){
-      const sts = ['Preparando','Em rota','Entregue'];
-      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Entregas de hoje</h3>
-          ${ST.ent.map((x,i)=>`<div class="cartline"><span><b>${x.n}</b> — ${x.bairro}</span><span class="pill ${x.st===2?'p-ok':x.st===1?'p-warn':'p-off'}">${sts[x.st]}</span> ${x.st<2?`<button class="btn sm" onclick="avancaEnt(${i})">Avançar</button>`:''}</div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Rota sugerida</h3><p style="color:var(--mut);font-size:13px;line-height:1.8">${ST.ent.filter(x=>x.st<2).map((x,i)=>`${i+1}. ${x.bairro} — ${x.n}`).join('<br>')||'Todas entregas concluídas ✅'}</p></div>`;
+      return tabs([
+        ['ped','Pedidos', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Pedidos de hoje</h3>
+            ${ST.pedidos.map((x,i)=>`<div class="cartline"><span><b>${x.n}</b> — ${x.b} · ${x.peso}<br><span style="color:var(--mut2);font-size:12px">${x.mot?'Motorista: '+x.mot:'sem motorista'}${x.oc?' · ⚠ '+x.oc:''}</span></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap">${statPill(x.st,['Aguardando','Em rota','Entregue'],['p-off','p-warn','p-ok'])}${x.st===0?`<button class="btn sm ghost" onclick="atribui(${i})">Atribuir motorista</button>`:''}${x.st<2?`<button class="btn sm" onclick="avancaEnt(${i})">${x.st===0?'Iniciar rota':'Entregar'}</button>`:''}${x.st===1?`<button class="btn sm danger" onclick="ocorrencia(${i})">Ocorrência</button>`:''}</span></div>`).join('')}
+            <div style="margin-top:12px">${frm([sel('Cliente','entCli',clientes), sel('Bairro','entB',BAIRROS), fld('Peso','entP','text','value="2 kg"')],'Novo pedido','novoPed')}</div></div>`],
+        ['rota','Roteirização', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Sequência otimizada da rota</h3>
+            ${(()=>{ const abertos = ST.pedidos.filter(x=>x.st<2); return abertos.length? abertos.map((x,i)=>`<div class="cartline"><span style="display:flex;gap:10px;align-items:center"><span class="big-num" style="font-size:20px;color:var(--accent)">${i+1}</span> <b>${x.n}</b> — ${x.b}</span><span class="pill p-off">${x.peso}</span></div>`).join('') : '<p style="color:var(--mut2);font-size:13px">Todas entregas concluídas ✅</p>'; })()}
+            <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">A roteirização calcula a melhor sequência por distância e janela de horário; o motorista recebe no app dele, mesmo sem internet.</p></div>`],
+        ['mot','Motoristas', ()=>`<div class="cardx"><table><thead><tr><th>Motorista</th><th>Entregas hoje</th><th>Status</th></tr></thead><tbody>
+            ${ST.motoristas.map(m=>`<tr><td>${m}</td><td>${ST.pedidos.filter(x=>x.mot===m && x.st===2).length}</td><td>${statPill(0,['ativo'],['p-ok'])}</td></tr>`).join('')}</tbody></table></div>`]
+      ]);
     },
     os(){
-      const sts = ['Aberta','Em execução','Concluída'];
-      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Ordens de serviço</h3>
-          ${ST.os.map((x,i)=>`<div class="cartline"><span><b>OS ${String(i+101).padStart(4,'0')}</b> · ${x.n} — ${x.item}</span><span class="pill ${x.st===2?'p-ok':x.st===1?'p-warn':'p-off'}">${sts[x.st]}</span> ${x.st<2?`<button class="btn sm" onclick="avancaOS(${i})">Avançar</button>`:''}</div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Abrir OS</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="osCli">${clientes.map(n=>`<option>${n}</option>`).join('')}</select><select id="osItem">${itens.map(n=>`<option>${n}</option>`).join('')}</select><button class="btn" onclick="novaOS()">Abrir</button></div></div>`;
+      return tabs([
+        ['lista','Ordens', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Ordens de serviço</h3>
+            ${ST.os.map((x,i)=>`<div class="cartline"><span><b>OS ${String(i+101).padStart(4,'0')}</b> · ${x.n} — ${x.item}<br><span style="color:var(--mut2);font-size:12px">Orçamento ${brl(x.orca)} · garantia ${x.garantia}d</span></span>
+              <span style="display:flex;gap:6px;flex-wrap:wrap">${statPill(x.st,ST.sts,['p-off','p-off','p-warn','p-warn','p-ok','p-ok'])}${x.st<5?`<button class="btn sm" onclick="avancaOS(${i})">Avançar</button>`:''}</span></div>`).join('')}
+            <div style="margin-top:12px"><h3 class="font-sora font-bold text-[15px] mb-2">Abrir OS</h3>
+            ${frm([sel('Cliente','osCli',clientes), sel('Equipamento/serviço','osItem',itens), fld('Defeito relatado','osDef','text','placeholder="Ex.: não liga"')],'Abrir OS','novaOS')}</div></div>`],
+        ['det','OS em detalhe', ()=>{ const o = ST.os[0];
+          return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">OS ${String(101).padStart(4,'0')} — ${o.n}</h3>
+            <p style="color:var(--mut);font-size:13px;margin-bottom:10px">${o.item} · ${ST.sts[o.st]} · orçamento ${brl(o.orca)}</p>
+            <h4 style="font-size:12px;text-transform:uppercase;color:var(--mut2);margin-bottom:8px">Checklist de entrada</h4>
+            ${ST.checkItens.map((c,j)=>`<div class="cartline"><span>${(o.avarias[j]===undefined?'⬜':(o.avarias[j]?'✅':'⚠'))} ${c}</span><div style="display:flex;gap:6px"><button class="btn sm ghost" onclick="ckIn(0,${j},1)">OK</button><button class="btn sm danger" onclick="ckIn(0,${j},0)">Avaria</button></div></div>`).join('')}
+            <h4 style="font-size:12px;text-transform:uppercase;color:var(--mut2);margin:14px 0 8px">Orçamento</h4>
+            <div class="cartline"><span>Valor: <b>${brl(o.orca)}</b></span>${o.ap?'<span class="pill p-ok">aprovado pelo cliente</span>':`<button class="btn sm" onclick="aprovOS(0)">Cliente aprovou</button>`} <button class="btn sm ghost" onclick="toast('Orçamento enviado ao WhatsApp do cliente (simulado)')">Enviar por WhatsApp</button></div>
+            <h4 style="font-size:12px;text-transform:uppercase;color:var(--mut2);margin:14px 0 8px">Peças usadas (baixa no estoque)</h4>
+            ${o.pecas.length? o.pecas.map(p=>`<div class="cartline"><span>${p.n}</span><span>${brl(p.p)}</span></div>`).join(''):'<p style="color:var(--mut2);font-size:12.5px">Nenhuma peça ainda.</p>'}
+            <div style="margin-top:8px">${frm([sel('Peça','pcN',['Tela','Bateria','Cabo','Fonte','Conector']), fld('Valor','pcV','number','value="60"')],'Baixar peça','addPeca')}</div>
+            <h4 style="font-size:12px;text-transform:uppercase;color:var(--mut2);margin:14px 0 8px">Garantia</h4>
+            <p style="color:var(--mut);font-size:13px">Termo de garantia de <b>${o.garantia} dias</b> sai no PDF da OS com a marca do negócio. O cliente acompanha cada status pelo celular.</p></div>`; }]
+      ]);
     },
     pessoas(){
-      return `<div class="cardx"><table><thead><tr><th>Nome</th><th>Desde</th><th>Situação</th><th></th></tr></thead><tbody>
-          ${ST.pess.map((p,i)=>`<tr><td>${p.n}</td><td>${p.desde}</td><td>${p.ativo?'<span class="pill p-ok">ativo</span>':'<span class="pill p-off">inativo</span>'}</td><td><button class="btn sm ghost" onclick="tglPess(${i})">${p.ativo?'Desativar':'Ativar'}</button></td></tr>`).join('')}
-        </tbody></table></div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo cadastro</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="pessN" placeholder="Nome completo"><button class="btn" onclick="novoPess()">Cadastrar</button></div></div>`;
+      return tabs([
+        ['lista','Cadastro', ()=>{ const q = (ST.q||'').toLowerCase();
+          return `<div class="cardx"><input id="pq" placeholder="🔍 Buscar por nome, telefone ou e-mail" style="width:100%;margin-bottom:12px" value="${esc(ST.q||'')}" oninput="ST.q=this.value;render()">
+            <table><thead><tr><th>Nome</th><th>Telefone</th><th>Grupo</th><th>Situação</th><th></th></tr></thead><tbody>
+            ${ST.pess.filter(p=>!q || (p.n+p.tel+p.email).toLowerCase().includes(q)).map((p,i)=>`<tr><td>${p.n}<br><span style="color:var(--mut2);font-size:12px">${p.email}</span></td><td>${p.tel}</td><td>${p.grupo}</td><td>${p.ativo?'<span class="pill p-ok">ativo</span>':'<span class="pill p-off">inativo</span>'}</td><td><button class="btn sm ghost" onclick="tglPess(${ST.pess.indexOf(p)})">${p.ativo?'Desativar':'Ativar'}</button></td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px"><h3 class="font-sora font-bold text-[15px] mb-2">Novo cadastro</h3>
+            ${frm([fld('Nome completo','pessN'), fld('Telefone','pessT','text','placeholder="(11) 9 9999-9999"'), fld('E-mail','pessE'), sel('Grupo','pessG',ST.grupos)],'Cadastrar','novoPess')}</div></div>`; }],
+        ['grupos','Grupos', ()=>`<div class="cardx"><table><thead><tr><th>Grupo</th><th>Pessoas</th></tr></thead><tbody>
+            ${ST.grupos.map(g=>`<tr><td>${g}</td><td>${ST.pess.filter(p=>p.grupo===g).length}</td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px">${frm([fld('Novo grupo','grN')],'Criar grupo','novoGrupo')}</div>
+            <button class="btn ghost sm" style="margin-top:12px" onclick="toast('Mensagem enviada para o grupo por WhatsApp (simulado)')">💬 Enviar mensagem para um grupo</button></div>`]
+      ]);
     },
     crescimento(){
-      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Campanhas ativas</h3>
-          ${ST.camp.map(c=>`<div class="cartline"><span><b>${c.n}</b></span><span style="color:var(--mut2);font-size:12.5px">${c.alc} pessoas · ${c.resp}% interação</span></div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Gerar com IA</h3>
-          <p style="color:var(--mut);font-size:13px;margin-bottom:10px">A IA cria a publicação com base no seu negócio (${app.cat.toLowerCase()}).</p>
-          <button class="btn gold" onclick="geraCamp()">✨ Gerar publicação</button>
-          <div id="iaOut" style="margin-top:12px"></div></div>`;
+      return tabs([
+        ['fid','Fidelidade', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Regras do programa</h3>
+            <div class="frm"><div><label>Modelo</label><select onchange="ST.regras.tipo=this.value;render()">${['carimbo','pontos','cashback'].map(t=>`<option ${ST.regras.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+            <div><label>Compre (visitas)</label><input type="number" value="${ST.regras.x}" onchange="ST.regras.x=+this.value;render()"></div>
+            <div><label>Ganhe (grátis/crédito)</label><input type="number" value="${ST.regras.y}" onchange="ST.regras.y=+this.value;render()"></div></div>
+            <p style="margin-top:8px;color:var(--mut2);font-size:12.5px">Modelo ativo: <b>${ST.regras.tipo}</b> — compre ${ST.regras.x}, ganhe ${ST.regras.y}. O cliente acompanha no celular dele, sem aplicativo, pelo QR Code do negócio.</p></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Clientes</h3>
+            ${ST.clientes.map((c,i)=>`<div class="cartline"><span><b>${c.n}</b><br><span style="color:var(--mut2);font-size:12px">última visita: ${c.ultimo.toLocaleDateString('pt-BR')} · cashback ${brl(c.cashback)}</span></span>
+              <span style="display:flex;gap:8px;align-items:center"><span style="color:var(--mut2);font-size:12px">${c.selos}/${c.meta} selos</span><button class="btn sm" onclick="selo(${i})">+1 visita</button></span></div>`).join('')}</div>`],
+        ['cup','Cupons', ()=>`<div class="cardx"><table><thead><tr><th>Código</th><th>Desconto</th><th>Validade</th><th>Usos</th></tr></thead><tbody>
+            ${ST.cupons.map(c=>`<tr><td><b>${c.c}</b></td><td>${c.d}%</td><td>${c.val}</td><td>${c.uso}</td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px">${frm([fld('Código','cpC','text','placeholder="PRIMAVERA"'), fld('Desconto %','cpD','number','value="10"'), fld('Validade (dias)','cpV','number','value="30"')],'Criar cupom','novoCupom')}</div></div>`],
+        ['camp','Campanhas', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Campanhas ativas</h3>
+            ${ST.camp.map(c=>`<div class="cartline"><span><b>${c.n}</b></span><span style="color:var(--mut2);font-size:12.5px">${c.alc} pessoas · ${c.resp}% interação</span></div>`).join('')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Gerar com IA</h3>
+            <p style="color:var(--mut);font-size:13px;margin-bottom:10px">A IA cria a publicação com base no seu negócio (${app.cat.toLowerCase()}) e segmenta o público (ativos, inativos, aniversariantes).</p>
+            <button class="btn gold" onclick="geraCamp()">✨ Gerar publicação</button>
+            <div id="iaOut" style="margin-top:12px"></div></div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Clientes inativos (30+ dias)</h3>
+            ${ST.clientes.filter(c=>(hoje-c.ultimo)/864e5>30).map(c=>`<div class="cartline"><span>${c.n}</span><button class="btn sm ghost" onclick="toast('Cupom de reativação enviado no WhatsApp de ${esc(c.n)} (simulado)')">Reativar</button></div>`).join('')||'<p style="color:var(--mut2);font-size:13px">Nenhum inativo 🎉</p>'}</div>`]
+      ]);
     },
     documentos(){
-      return `<div class="cardx"><table><thead><tr><th>Documento</th><th>Cliente</th><th>Status</th></tr></thead><tbody>
-          ${ST.docs.map(d=>`<tr><td>${d.n}</td><td>${d.cli}</td><td>${d.st?'<span class="pill p-ok">assinado</span>':'<span class="pill p-warn">aguardando</span>'}</td></tr>`).join('')}
-        </tbody></table></div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Emitir novo</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><select id="docI">${itens.map(n=>`<option>${n}</option>`).join('')}</select><select id="docC">${clientes.map(n=>`<option>${n}</option>`).join('')}</select><button class="btn" onclick="novoDoc()">Emitir</button></div></div>`;
+      return tabs([
+        ['docs','Documentos', ()=>`<div class="cardx"><table><thead><tr><th>Documento</th><th>Modelo</th><th>Cliente</th><th>Prazo</th><th>Status</th></tr></thead><tbody>
+            ${ST.docs.map((d,i)=>`<tr><td>${d.mdl}</td><td>${d.mdl}</td><td>${d.n}</td><td>${d.prazo}</td><td>${d.st===2?'<span class="pill p-ok">assinado</span>':d.st===1?'<span class="pill p-warn">aguardando assinatura</span>':'<span class="pill p-off">rascunho</span>'} ${d.st<2?`<button class="btn sm" onclick="assina(${i})">${d.st===0?'Enviar p/ assinatura':'Assinar'}</button>`:''}</td></tr>`).join('')}</tbody></table>
+            <div style="margin-top:12px">${frm([sel('Modelo','docI',ST.modelos.map(m=>m.n)), sel('Cliente','docC',clientes), fld('Prazo (dias)','docP','number','value="7"')],'Emitir','novoDoc')}</div></div>`],
+        ['mod','Modelos', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Modelos do negócio</h3>
+            ${ST.modelos.map(m=>`<div class="cartline"><span>📄 <b>${m.n}</b></span><span style="color:var(--mut2);font-size:12px">campos: ${m.campos.join(', ')}</span></div>`).join('')}
+            <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Cada modelo puxa dados do cadastro (cliente, data, valores) e sai em PDF com a marca do negócio. Assinatura eletrônica com registro de quem, quando e de onde.</p></div>`]
+      ]);
     },
     dados(){
       return `<div class="kpis">${builders.kpis().join('')}</div>
         <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Pergunte aos seus dados</h3>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="dq" placeholder="Ex.: qual meu melhor dia da semana?" style="flex:1;min-width:200px"><button class="btn" onclick="pergunta()">Perguntar</button></div>
-          <div id="dOut" style="margin-top:12px"></div></div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div>`;
+          <div id="dOut" style="margin-top:12px"></div>
+          ${ST.pergs.length?`<div style="margin-top:10px">${ST.pergs.map(p=>`<div class="cartline"><span style="color:var(--mut2);font-size:12.5px">“${esc(p.q)}”</span></div>`).join('')}</div>`:''}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Metas versus realizado</h3>
+          ${[['Faturamento',78],['Novos clientes',62],['Recorrência',91]].map(m=>`<div class="cartline"><span>${m[0]}</span><span style="display:flex;gap:8px;align-items:center;min-width:180px"><span style="flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden"><span style="display:block;height:100%;width:${m[1]}%;background:var(--accent)"></span></span><b style="font-size:12.5px">${m[1]}%</b></span></div>`).join('')}</div>`;
     },
     kanban(){
       const cols = ['A fazer','Fazendo','Feito'];
-      return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="pipe">${ST.kb.map((col,c)=>`<div class="col"><h4>${cols[c]}</h4>${col.map((x,i)=>`<div class="tcard">${esc(x.n)} ${c<2?`<div style="margin-top:8px"><button class="btn sm" onclick="avancaKb(${c},${i})">→</button></div>`:'<span class="pill p-ok" style="margin-top:8px">ok</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
-        <div class="cardx" style="margin-top:14px"><div style="display:flex;gap:8px;flex-wrap:wrap"><input id="kbN" placeholder="Nova tarefa" style="flex:1;min-width:180px"><button class="btn" onclick="novoKb()">Adicionar</button></div></div>
+      return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px" class="pipe">${ST.kb.map((col,c)=>`<div class="col"><h4>${cols[c]}</h4>${col.map((x,i)=>`<div class="tcard"><b>${esc(x.n)}</b><div style="color:var(--mut2);font-size:11.5px;margin:4px 0">${x.p} · prazo ${x.d} · ${x.resp}</div>${c<2?`<div style="margin-top:8px"><button class="btn sm" onclick="avancaKb(${c},${i})">→</button></div>`:'<span class="pill p-ok" style="margin-top:8px">ok</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
+        <div class="cardx" style="margin-top:14px"><h3 class="font-sora font-bold text-[15px] mb-2">Nova tarefa</h3>
+          ${frm([fld('Tarefa','kbN'), sel('Prioridade','kbP',['Alta','Média','Baixa']), sel('Responsável','kbR',PROFS)],'Adicionar','novoKb')}</div>
         <style>@media(max-width:820px){.pipe{grid-template-columns:1fr!important}}</style>`;
     },
     chat(){
       return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Conversa no WhatsApp</h3>
           <div id="msgs" style="max-height:340px;overflow-y:auto;padding:6px 2px">${ST.chat.map(m=>`<div class="msg ${m.who}">${esc(m.t)}</div>`).join('')}</div>
-          <div style="display:flex;gap:8px;margin-top:10px"><input id="chatIn" placeholder="Digite como se fosse o cliente…" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')envia()"><button class="btn" onclick="envia()">Enviar</button></div></div>`;
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${ST.qr.map((q,i)=>`<button class="btn sm ghost" onclick="qr(${i})">${q}</button>`).join('')}</div>
+          <div style="display:flex;gap:8px;margin-top:10px"><input id="chatIn" placeholder="Digite como se fosse o cliente…" style="flex:1;min-width:160px" onkeydown="if(event.key==='Enter')envia()"><button class="btn" onclick="envia()">Enviar</button></div>
+          <p style="margin-top:10px;color:var(--mut2);font-size:12px">A IA responde com base nos seus serviços e preços, agenda dentro da conversa e transfere para um humano quando necessário.</p></div>`;
     },
     site(){
       return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Blocos do site</h3>
-          ${ST.blocks.map((b,i)=>`<div class="cartline"><span>🧱 ${b}</span><button class="qbtn" onclick="rmBlock(${i})">×</button></div>`).join('')}
+          ${ST.blocks.map((b,i)=>`<div class="cartline"><span>🧱 ${b.n}</span><span style="display:flex;gap:6px"><button class="btn sm ghost" onclick="mvBlock(${i},-1)">↑</button><button class="btn sm ghost" onclick="mvBlock(${i},1)">↓</button><button class="qbtn" onclick="rmBlock(${i})">×</button></span></div>`).join('')}
           <button class="btn sm" style="margin-top:10px" onclick="addBlock()">+ Adicionar bloco</button></div>
         <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Publicação</h3>
-          <p style="color:var(--mut);font-size:13px;margin-bottom:10px">Seu site fica no ar em <b>seunegocio.uniger.app</b> (simulado).</p>
+          <p style="color:var(--mut);font-size:13px;margin-bottom:10px">Seu site fica no ar em <b>seunegocio.uniger.app</b> (simulado), otimizado para celular e Google.</p>
           <button class="btn gold" onclick="toast('Site publicado! 🎉 (simulado)')">Publicar site</button></div>`;
     },
     cad(){
       return `<div class="cardx"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Cliente desde</th></tr></thead><tbody>
-          ${clientes.map((n,i)=>`<tr><td>${n}</td><td>(11) 9${String(8000+Math.floor(R()*1999))}-${String(1000+Math.floor(R()*8999))}</td><td>${D(-15-i*9).toLocaleDateString('pt-BR')}</td></tr>`).join('')}
+          ${clientes.map((n,i)=>`<tr><td>${n}</td><td>(11) 9${String(8000+Math.floor(R()*1999))}-${String(1000+Math.floor(R()*8999))}</td><td>${fdate(-15-i*9)}</td></tr>`).join('')}
         </tbody></table></div>
         <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo cadastro</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cadN" placeholder="Nome completo" style="flex:1;min-width:160px"><button class="btn" onclick="novoCad()">Cadastrar</button></div></div>`;
+          ${frm([fld('Nome completo','cadN')],'Cadastrar','novoCad')}</div>`;
     },
     generic(){
-      return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Registros</h3>
-          ${clientes.slice(0,5).map((n,i)=>`<div class="cartline"><span>${n} — ${itens[i%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${D(-i).toLocaleDateString('pt-BR')}</span></div>`).join('')}</div>
-        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo registro</h3>
-          <div style="display:flex;gap:8px;flex-wrap:wrap"><input placeholder="Descrição" style="flex:1;min-width:160px"><button class="btn" onclick="toast('Registro salvo ✅ (simulado)')">Salvar</button></div></div>`;
+      return tabs([
+        ['reg','Operação', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Registros</h3>
+            ${clientes.slice(0,5).map((n,i)=>`<div class="cartline"><span>${n} — ${itens[i%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${fdate(-i)}</span></div>`).join('')}</div>
+          <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo registro</h3>
+            ${frm([fld('Descrição','gN'), fld('Valor','gV','number','value="100"')],'Salvar','novoGen')}</div>`],
+        ['hist','Histórico', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Histórico recente</h3>
+            ${[0,1,2,3,4].map(i=>`<div class="cartline"><span>${clientes[i]} — ${itens[(i+1)%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${fdate(-i-1)}</span></div>`).join('')}</div>`]
+      ]);
     },
   };
+
   builders.reserva = builders.agenda;
 
   /* ---------- ações ---------- */
   window.ST = ST;
-  window.confirma = i => { ST.agenda[i].ok = true; render(); toast('Presença confirmada ✅'); };
-  window.novoAg = () => { ST.agenda.push({cli:val('agCli'), hora:val('agHora'), item:val('agItem'), dia:ST.diaSel, ok:false}); render(); toast('Agendado 📅'); };
-  window.chama = () => { ST.senha++; const f = ST.fila.shift(); render(); toast(f ? 'Chamando ' + String(f.s).padStart(3,'0') + ' — ' + f.n : 'Fila vazia'); };
+  window.setTab = t => { ST.tab = t; render(); };
+  function val(idv){ const el = document.getElementById(idv); return el ? el.value.trim() : ''; }
+
+  /* agenda */
+  window.confirma = (cli, hora) => { const a = ST.agenda.find(x=>x.cli===cli && x.hora===hora); if(a) a.ok = true; render(); toast('Presença confirmada ✅'); };
+  window.falta = cli => { const i = ST.agenda.findIndex(x=>x.cli===cli); if(i>-1) ST.agenda.splice(i,1); render(); toast('Falta registrada — pacote/assinatura preservado, comissão estornada'); };
+  window.lembrete = cli => toast('Lembrete enviado no WhatsApp de ' + cli + ' (simulado)');
+  window.novoAg = () => { const sv = ST.servicos.find(s=>val('agItem').startsWith(s.n)); ST.agenda.push({cli:val('agCli'), hora:val('agHora'), item:sv?sv.n:val('agItem'), dur:sv?sv.dur:60, prof:val('agProf'), dia:ST.diaSel, ok:false, val:sv?sv.p:80}); render(); toast('Agendado 📅 — lembrete será enviado no WhatsApp'); };
+  window.novoServ = () => { ST.servicos.push({n:val('svN')||'Novo serviço', p:+val('svP')||50, dur:+val('svD')||60, com:50}); render(); toast('Serviço adicionado ✂️'); };
+  window.novoBloq = () => { ST.bloq.push({prof:val('blProf'), dia:val('blDia')||'hoje'}); render(); toast('Horário bloqueado 🚫'); };
+  window.rmBloq = i => { ST.bloq.splice(i,1); render(); };
+
+  /* fila */
+  window.novaSenha = () => { ST.senha++; ST.fila.push({n:val('flCli'), s:ST.senha, srv:val('flSrv'), t:'—'}); render(); toast('Senha ' + String(ST.senha).padStart(3,'0') + ' emitida — posição na fila visível no celular'); };
+  window.chama = g => { const f = ST.fila.shift(); ST.guiches[g].atual = f||null; render(); toast(f ? 'Chamando ' + String(f.s).padStart(3,'0') + ' — ' + f.n + ' (TV + WhatsApp)' : 'Fila vazia'); };
+
+  /* caixa */
   window.addCart = i => { ST.cart.push({...ST.caixaItens[i]}); render(); };
   window.rmCart = i => { ST.cart.splice(i,1); render(); };
-  window.fecha = () => { const t = ST.cart.reduce((s,c)=>s+c.p,0); ST.cart = []; ST.vendas++; render(); toast(t ? 'Venda finalizada: ' + brl(t) + ' ✅' : 'Carrinho vazio'); };
-  window.qtd = (i,d) => { ST.est[i].q = Math.max(0, ST.est[i].q + d); render(); };
-  window.novoEst = () => { ST.est.push({n:val('estN')||'Novo item', q:+val('estQ')||0, min:+val('estM')||0}); render(); toast('Item adicionado 📦'); };
-  window.novoFin = () => { const v = +val('finV')||0; if(!v){toast('Informe o valor');return;} ST.fin[val('finT')==='s'?'saidas':'entradas'].push({d:val('finD')||'Lançamento', v}); render(); toast('Lançado 💰'); };
-  window.avancaPipe = (c,i) => { ST.pipe[c+1].push(ST.pipe[c].splice(i,1)[0]); render(); };
-  window.novoCrm = () => { ST.pipe[0].push({n:val('crmN')||'Novo lead', v:+val('crmV')||0}); render(); toast('Lead criado 🛒'); };
-  window.avancaEnt = i => { ST.ent[i].st++; render(); toast(ST.ent[i].st===2 ? 'Entrega concluída ✅' : 'Status atualizado'); };
-  window.avancaOS = i => { ST.os[i].st++; render(); toast(ST.os[i].st===2 ? 'OS concluída ✅' : 'OS atualizada'); };
-  window.novaOS = () => { ST.os.unshift({n:val('osCli'), item:val('osItem'), st:0}); render(); toast('OS aberta 🛠️'); };
+  window.aplicaDesc = () => { const v = prompt('Desconto em R$ (com autorização do supervisor):'); if(v!==null){ ST.desc = Math.min(parseFloat(v)||0, ST.cart.reduce((s,c)=>s+c.p,0)); render(); } };
+  window.pgto = () => {
+    const t = Math.max(0, ST.cart.reduce((s,c)=>s+c.p,0) - (ST.desc||0));
+    if(!t){ toast('Carrinho vazio'); return; }
+    const m = prompt('Formas de pagamento — total ' + brl(t) + '\nDigite separado por vírgula: dinheiro, pix, cartao\nEx.: "pix" ou "dinheiro, pix"');
+    if(m===null) return;
+    const formas = m.toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
+    const resto = {};
+    let pend = t;
+    formas.forEach((f,i)=>{ const parte = i===formas.length-1 ? pend : Math.round(t/formas.length*100)/100; pend = Math.round((pend-parte)*100)/100; resto[formas[i]] = (resto[formas[i]]||0)+parte; });
+    const labels = {dinheiro:'Dinheiro', pix:'Pix', cartao:'Cartão', debito:'Débito', credito:'Crédito'};
+    let msg = 'Venda finalizada: ' + brl(t) + ' — ' + formas.map(f=>labels[f]||f+' '+brl(resto[f]||0)).join(' + ');
+    if(resto.dinheiro && resto.dinheiro > t/formas.length){
+      const rec = prompt('Cliente pagou em dinheiro quanto? (para calcular o troco)');
+      if(rec!==null){ const troco = Math.max(0,(parseFloat(rec)||0) - resto.dinheiro); if(troco>0) msg += ' · troco ' + brl(troco); ST.pagos.dinheiro += 0; }
+    }
+    if(resto.dinheiro) ST.pagos.dinheiro += resto.dinheiro;
+    if(resto.pix) ST.pagos.pix += resto.pix;
+    if(resto.cartao||resto.debito||resto.credito) ST.pagos.cartao += (resto.cartao||0)+(resto.debito||0)+(resto.credito||0);
+    const h = new Date().toTimeString().slice(0,5);
+    ST.movCaixa.push({t:'Venda (' + formas.join(', ') + ')', v:t, h});
+    ST.cart = []; ST.desc = 0; ST.vendas++; render();
+    toast(msg + ' · NFC-e emitida ✅');
+  };
+  window.sangria = () => { const v = +val('sxV')||0; const tipo = val('sxT'); const h = new Date().toTimeString().slice(0,5);
+    if(tipo==='Sangria') ST.pagos.dinheiro = Math.max(0, ST.pagos.dinheiro - v); else ST.pagos.dinheiro += v;
+    ST.movCaixa.push({t:tipo, v, h}); render(); toast(tipo + ' registrada ✅'); };
+  window.fechaCaixa = () => { const esperado = ST.trocoIni + ST.pagos.dinheiro; const contado = +val('fcV')||0; const dif = contado - esperado;
+    document.getElementById('fcOut').innerHTML = `<div class="tcard"><b>Esperado:</b> ${brl(esperado)} · <b>Contado:</b> ${brl(contado)}<br><b style="color:${dif===0?'#34d399':(dif>0?'#fbbf24':'#f87171')}">${dif===0?'Caixa fechado sem diferença ✅':(dif>0?'Sobra de '+brl(dif):'Falta de '+brl(-dif))}</b></div>`;
+    toast('Fechamento conferido por forma de pagamento ✅'); };
+
+  /* estoque */
+  window.mov = (i,d) => { const e = ST.est[i]; const tipo = d>0?'in':'out'; e.q = Math.max(0, e.q+d);
+    ST.movs.unshift({tipo, n:e.n, q:Math.abs(d), motivo: tipo==='in'?'ajuste manual':'baixa/venda'}); render(); };
+  window.novoEst = () => { ST.est.push({n:val('estN')||'Novo item', sku:val('estS')||'SKU-'+Math.floor(R()*9999), q:+val('estQ')||0, min:+val('estM')||0, custo:10, preco:18}); ST.movs.unshift({tipo:'in', n:val('estN')||'Novo item', q:+val('estQ')||0, motivo:'cadastro inicial'}); render(); toast('Item adicionado 📦'); };
+  window.novaCompra = () => { const nome = val('cpItem'); const e = ST.est.find(x=>x.n===nome); const q = +val('cpQ')||0;
+    if(e){ e.q += q; e.custo = Math.round(((e.custo+ +val('cpC')||e.custo)/2)*100)/100; ST.movs.unshift({tipo:'in', n:e.n, q, motivo:'compra — '+val('cpForn')}); render(); toast('Compra registrada — entrada de '+q+' un ✅'); } };
+  window.ajustaInv = i => { const contado = +val('inv'+i)||0; const e = ST.est[i]; const dif = contado - e.q;
+    ST.movs.unshift({tipo:'aj', n:e.n, q:Math.abs(dif)||0, motivo:'inventário (divergência '+(dif>=0?'+':'')+dif+')'}); e.q = contado; render(); toast('Ajuste de inventário registrado ✅'); };
+
+  /* financeiro */
+  window.baixa = (t,i) => { const l = (t==='r'?ST.receber:ST.pagar)[i]; l.pg = true; render(); toast((t==='r'?'Recebimento':'Pagamento') + ' de ' + brl(l.v) + ' registrado 💰'); };
+  window.novoRec = () => { ST.receber.push({n:val('rCli'), v:+val('rV')||0, venc:val('rVenc')?new Date(val('rVenc')):D(7), cat:val('rCat'), pg:false}); render(); toast('Conta a receber lançada ✅'); };
+  window.novoPag = () => { ST.pagar.push({n:val('pDesc')||'Conta', v:+val('pV')||0, venc:val('pVenc')?new Date(val('pVenc')):D(7), cat:val('pCat'), pg:false}); render(); toast('Conta a pagar lançada ✅'); };
+  window.cobranca = () => toast('Link de cobrança Pix/boleto enviado ao cliente por WhatsApp (simulado)');
+
+  /* crm */
+  window.avancaPipe = (c,i) => { ST.pipe[c+1].push(ST.pipe[c].splice(i,1)[0]); render(); toast(c===3?'Negócio ganho 🎉':'Etapa atualizada'); };
+  window.perde = (c,i) => { const x = ST.pipe[c].splice(i,1)[0]; const m = ST.perdas[Math.floor(Math.random()*ST.perdas.length)];
+    ST.perdasHist = ST.perdasHist||[]; ST.perdasHist.push({n:x.n, m}); render(); toast('Perda registrada — motivo: ' + m); };
+  window.novoCrm = () => { ST.pipe[0].push({n:val('crmN'), v:+val('crmV')||0, orig:val('crmO'), score:Math.floor(Math.random()*100)}); render(); toast('Oportunidade criada 🛒'); };
+  window.okAtiv = i => { ST.ativs[i].ok = true; render(); toast('Follow-up concluído ✅'); };
+  window.novaAtiv = () => { ST.ativs.push({n:val('atCli'), t:val('atT')||'Follow-up', d:val('atD')||fdate(1), ok:false}); render(); toast('Atividade criada ⏰'); };
+
+  /* entregas */
+  window.atribui = i => { ST.pedidos[i].mot = ST.motoristas[Math.floor(Math.random()*ST.motoristas.length)]; render(); toast('Motorista atribuído 🛵'); };
+  window.avancaEnt = i => { ST.pedidos[i].st++; render(); toast(ST.pedidos[i].st===2 ? 'Entrega concluída — comprovante digital salvo ✅' : 'Em rota — cliente notificado'); };
+  window.ocorrencia = i => { const o = prompt('Descreva a ocorrência (cliente ausente, endereço errado…):'); if(o!==null){ ST.pedidos[i].oc = o; render(); toast('Ocorrência registrada — rota recalculada'); } };
+  window.novoPed = () => { ST.pedidos.push({n:val('entCli'), b:val('entB'), st:0, mot:null, peso:val('entP')||'2 kg', oc:''}); render(); toast('Pedido criado 📦'); };
+
+  /* os */
+  window.novaOS = () => { ST.os.unshift({n:val('osCli'), item:val('osItem'), st:0, orca:80+Math.floor(Math.random()*420), ap:false, pecas:[], avarias:[], garantia:90}); render(); toast('OS aberta — checklist de entrada disponível 🛠️'); };
+  window.avancaOS = i => { ST.os[i].st++; render(); toast('Status: ' + ST.sts[ST.os[i].st] + ' — cliente notificado no celular'); };
+  window.ckIn = (oi,j,v) => { const o = ST.os[oi]; o.avarias[j] = v; render(); };
+  window.aprovOS = i => { ST.os[i].ap = true; ST.os[i].st = 3; render(); toast('Orçamento aprovado — OS foi para a bancada 🔧'); };
+  window.addPeca = i => { ST.os[i].pecas.push({n:val('pcN'), p:+val('pcV')||0}); ST.os[i].orca += +val('pcV')||0; render(); toast('Peça baixada do estoque e somada ao orçamento'); };
+
+  /* pessoas */
   window.tglPess = i => { ST.pess[i].ativo = !ST.pess[i].ativo; render(); };
-  window.novoPess = () => { ST.pess.push({n:val('pessN')||'Novo cadastro', desde:new Date().toLocaleDateString('pt-BR'), ativo:true}); render(); toast('Cadastrado ✅'); };
+  window.novoPess = () => { if(!val('pessN')){ toast('Informe o nome'); return; } ST.pess.push({n:val('pessN'), tel:val('pessT')||'—', email:val('pessE')||'—', doc:'CPF', grupo:val('pessG'), ativo:true, desde:fdate(0)}); render(); toast('Cadastrado ✅'); };
+  window.novoGrupo = () => { ST.grupos.push(val('grN')||'Novo grupo'); render(); toast('Grupo criado 👥'); };
+
+  /* crescimento */
+  window.selo = i => { const c = ST.clientes[i]; c.selos++; if(c.selos >= c.meta){ c.selos = 0; toast('🎉 ' + c.n + ' completou ' + ST.regras.x + ' visitas e ganhou o prêmio!'); } else toast('Visita registrada para ' + c.n + ' — faltam ' + (c.meta - c.selos)); render(); };
+  window.novoCupom = () => { ST.cupons.push({c:(val('cpC')||'CUPOM').toUpperCase(), d:+val('cpD')||10, val:fdate(+val('cpV')||30), uso:0}); render(); toast('Cupom criado 🎟️'); };
   window.geraCamp = () => { const post = `✨ ${itens[0]} com condição especial esta semana! Reserve pelo WhatsApp — ${app.nome}.`; document.getElementById('iaOut').innerHTML = '<div class="tcard" style="border-color:rgba(251,191,36,.4)">' + esc(post) + '</div>'; ST.camp.push({n:'Publicação IA', alc:200+Math.floor(Math.random()*800), resp:20}); toast('Publicação gerada ✨'); };
-  window.novoDoc = () => { ST.docs.push({n:val('docI'), cli:val('docC'), st:0}); render(); toast('Documento emitido 📄'); };
-  window.pergunta = () => { const q = val('dq'); const outs = ['Seu melhor dia foi <b>sexta</b>, com ' + dias7[4] + ' registros — 18% acima da média.','Clientes retornam em média a cada <b>23 dias</b>. Uma campanha no dia 20 ajuda a antecipar.','O item <b>' + itens[0] + '</b> lidera: 34% do volume do mês.','Receita da semana subiu <b>12%</b> vs. semana passada.'];
+
+  /* documentos */
+  window.assina = i => { ST.docs[i].st++; render(); toast(ST.docs[i].st===2 ? 'Assinado com registro de data e origem ✅' : 'Enviado para assinatura — o cliente recebe o link no WhatsApp'); };
+  window.novoDoc = () => { ST.docs.push({n:val('docC'), mdl:val('docI'), st:0, prazo:fdate(+val('docP')||7)}); render(); toast('Documento emitido 📄'); };
+
+  /* dados */
+  window.pergunta = () => { const q = val('dq'); if(q) ST.pergs.unshift({q}); const outs = ['Seu melhor dia foi <b>sexta</b>, com ' + dias7[4] + ' registros — 18% acima da média.','Clientes retornam em média a cada <b>23 dias</b>. Uma campanha no dia 20 ajuda a antecipar.','O item <b>' + itens[0] + '</b> lidera: 34% do volume do mês.','Receita da semana subiu <b>12%</b> vs. semana passada.'];
     document.getElementById('dOut').innerHTML = '<div class="tcard" style="border-color:rgba(37,99,235,.5)">📊 ' + outs[Math.floor(Math.random()*outs.length)] + '</div>'; };
+
+  /* kanban */
   window.avancaKb = (c,i) => { ST.kb[c+1].push(ST.kb[c].splice(i,1)[0]); render(); };
-  window.novoKb = () => { ST.kb[0].push({n:val('kbN')||'Nova tarefa'}); render(); };
+  window.novoKb = () => { ST.kb[0].push({n:val('kbN')||'Nova tarefa', p:val('kbP'), d:fdate(2), resp:val('kbR')}); render(); toast('Tarefa criada ✅'); };
+
+  /* chat */
   window.envia = () => { const v = val('chatIn'); if(!v) return; ST.chat.push({who:'me', t:v}); render(); setTimeout(()=>{ ST.chat.push({who:'ia', t:'Anotado! Vou verificar e já te confirmo por aqui. Posso agendar ou registrar seu pedido — o que prefere?'}); render(); }, 700); };
-  window.addBlock = () => { ST.blocks.push('Novo bloco — galeria de fotos'); render(); };
+  window.qr = i => { document.getElementById('chatIn').value = ST.qr[i]; envia(); };
+
+  /* site */
+  window.addBlock = () => { ST.blocks.push({n:'Novo bloco — galeria de fotos'}); render(); };
   window.rmBlock = i => { ST.blocks.splice(i,1); render(); };
+  window.mvBlock = (i,d) => { const j = i+d; if(j<0||j>=ST.blocks.length) return; [ST.blocks[i],ST.blocks[j]]=[ST.blocks[j],ST.blocks[i]]; render(); };
   window.novoCad = () => { clientes.push(val('cadN')||'Novo cliente'); render(); toast('Cadastrado ✅'); };
-  function val(idv){ const el = document.getElementById(idv); return el ? el.value.trim() : ''; }
+  window.novoGen = () => { toast('Registro salvo ✅ (simulado)'); };
 
   /* ---------- casca ---------- */
   const MOD = ARCH_LABEL[arch] || 'Operação';
@@ -361,7 +673,7 @@ if(!app){
     if(ST.view==='modulo') body = builders.modulo();
     else if(ST.view==='inicio') body = builders.inicio();
     else if(ST.view==='cad') body = builders.cad();
-    else if(ST.view==='rel') body = `<div class="kpis">${builders.kpis().join('')}</div><div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div><div class="cardx"><button class="btn ghost" onclick="toast('Relatório exportado 📄 (simulado)')">Exportar relatório</button></div>`;
+    else if(ST.view==='rel') body = `<div class="kpis">${builders.kpis().join('')}</div>${featCard()}<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div><div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Semana anterior</h3><p style="color:var(--mut2);font-size:12.5px">Comparativo automático por período, serviço e categoria — com exportação em PDF.</p></div><div class="cardx"><button class="btn ghost" onclick="toast('Relatório exportado 📄 (simulado)')">Exportar relatório</button></div>`;
     else body = ajustes();
     document.getElementById('main').innerHTML = body;
   }
