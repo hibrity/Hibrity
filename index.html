@@ -40,7 +40,10 @@ header nav a:hover{color:#fff;background:rgba(255,255,255,.06)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 details{border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px 18px;background:rgba(255,255,255,.02)}
 details+details{margin-top:10px}
-summary{cursor:pointer;font-weight:600;font-size:14.5px}
+summary{cursor:pointer;font-weight:700;font-size:15px;list-style:none;display:flex;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;font-weight:800;color:#94a3b8;font-size:18px;transition:transform .2s}
+details[open] summary::after{content:"−"}
 details p{color:rgba(255,255,255,.6);font-size:13.5px;line-height:1.6;margin-top:10px}
 </style>
 </head>
@@ -78,10 +81,10 @@ details p{color:rgba(255,255,255,.6);font-size:13.5px;line-height:1.6;margin-top
   <div class="text-center"><span class="tag">Como funciona</span></div>
   <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Pronto para usar em 3 passos</h2>
   <p class="text-white/60 text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-10">Nada de instalar, configurar ou contratar TI. Você escolhe, ativa e já está trabalhando.</p>
-  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-    <div class="card-tech rounded-2xl p-6"><div class="font-sora font-extrabold text-[15px] text-[#111] w-[34px] h-[34px] rounded-full bg-gradient-to-br from-yellow-400 to-blue-600 flex items-center justify-center mb-4">1</div><h3 class="font-sora font-bold text-[15.5px]">Veja a demo</h3><p class="text-white/60 text-[13.5px] leading-relaxed mt-2">Escolha um app ou sistema do catálogo e veja ele funcionando na prática.</p></div>
-    <div class="card-tech rounded-2xl p-6"><div class="font-sora font-extrabold text-[15px] text-[#111] w-[34px] h-[34px] rounded-full bg-gradient-to-br from-yellow-400 to-blue-600 flex items-center justify-center mb-4">2</div><h3 class="font-sora font-bold text-[15.5px]">Teste no seu negócio</h3><p class="text-white/60 text-[13.5px] leading-relaxed mt-2">Você pede o teste, nossa equipe configura a demo com a sua realidade e libera o acesso — sem compromisso.</p></div>
-    <div class="card-tech rounded-2xl p-6"><div class="font-sora font-extrabold text-[15px] text-[#111] w-[34px] h-[34px] rounded-full bg-gradient-to-br from-yellow-400 to-blue-600 flex items-center justify-center mb-4">3</div><h3 class="font-sora font-bold text-[15.5px]">Pague pelo que gera</h3><p class="text-white/60 text-[13.5px] leading-relaxed mt-2">Gostou? Contrata: R$ 9,99/mês de associação + 1% do que o sistema movimentar. Movimentou pouco? Paga pouco.</p></div>
+  <div class="max-w-[760px] mx-auto">
+    <details><summary><span class="sora font-extrabold text-yellow-400 mr-2">1.</span>Veja a demo</summary><p>Escolha um app ou sistema do catálogo e veja ele funcionando na prática.</p></details>
+    <details open><summary><span class="sora font-extrabold text-yellow-400 mr-2">2.</span>Teste no seu negócio</summary><p>Você pede o teste, nossa equipe configura a demo com a sua realidade e libera o acesso — sem compromisso.</p></details>
+    <details><summary><span class="sora font-extrabold text-yellow-400 mr-2">3.</span>Pague pelo que gera</summary><p>Gostou? Contrata: R$ 9,99/mês de associação + 1% do que o sistema movimentar. Movimentou pouco? Paga pouco.</p></details>
   </div>
 </section>
 
