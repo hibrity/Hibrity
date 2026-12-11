@@ -304,6 +304,13 @@ if(!app){
           <p style="color:var(--mut);font-size:13px;margin-bottom:10px">Seu site fica no ar em <b>seunegocio.uniger.app</b> (simulado).</p>
           <button class="btn gold" onclick="toast('Site publicado! 🎉 (simulado)')">Publicar site</button></div>`;
     },
+    cad(){
+      return `<div class="cardx"><table><thead><tr><th>Nome</th><th>Telefone</th><th>Cliente desde</th></tr></thead><tbody>
+          ${clientes.map((n,i)=>`<tr><td>${n}</td><td>(11) 9${String(8000+Math.floor(R()*1999))}-${String(1000+Math.floor(R()*8999))}</td><td>${D(-15-i*9).toLocaleDateString('pt-BR')}</td></tr>`).join('')}
+        </tbody></table></div>
+        <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo cadastro</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="cadN" placeholder="Nome completo" style="flex:1;min-width:160px"><button class="btn" onclick="novoCad()">Cadastrar</button></div></div>`;
+    },
     generic(){
       return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Registros</h3>
           ${clientes.slice(0,5).map((n,i)=>`<div class="cartline"><span>${n} — ${itens[i%itens.length]}</span><span style="color:var(--mut2);font-size:12px">${D(-i).toLocaleDateString('pt-BR')}</span></div>`).join('')}</div>
@@ -340,6 +347,7 @@ if(!app){
   window.envia = () => { const v = val('chatIn'); if(!v) return; ST.chat.push({who:'me', t:v}); render(); setTimeout(()=>{ ST.chat.push({who:'ia', t:'Anotado! Vou verificar e já te confirmo por aqui. Posso agendar ou registrar seu pedido — o que prefere?'}); render(); }, 700); };
   window.addBlock = () => { ST.blocks.push('Novo bloco — galeria de fotos'); render(); };
   window.rmBlock = i => { ST.blocks.splice(i,1); render(); };
+  window.novoCad = () => { clientes.push(val('cadN')||'Novo cliente'); render(); toast('Cadastrado ✅'); };
   function val(idv){ const el = document.getElementById(idv); return el ? el.value.trim() : ''; }
 
   /* ---------- casca ---------- */
@@ -352,7 +360,7 @@ if(!app){
     let body;
     if(ST.view==='modulo') body = builders.modulo();
     else if(ST.view==='inicio') body = builders.inicio();
-    else if(ST.view==='cad') body = builders.pessoas ? builders.pessoas() : builders.generic();
+    else if(ST.view==='cad') body = builders.cad();
     else if(ST.view==='rel') body = `<div class="kpis">${builders.kpis().join('')}</div><div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">Últimos 7 dias</h3>${chart()}</div><div class="cardx"><button class="btn ghost" onclick="toast('Relatório exportado 📄 (simulado)')">Exportar relatório</button></div>`;
     else body = ajustes();
     document.getElementById('main').innerHTML = body;
@@ -364,7 +372,9 @@ if(!app){
         <p style="color:var(--mut);font-size:13px;line-height:1.6;margin-bottom:12px">Este é um protótipo funcional do produto real. Nossa equipe adapta telas, campos e regras exatamente para o seu negócio — orçamento fechado antes.</p>
         <a class="btn gold" href="/plataforma/">Solicitar adaptação</a></div>`;
   }
+  window.render = render;
   render();
+  document.getElementById('shell').classList.remove('hidden');
 }
 </script>
 </body>

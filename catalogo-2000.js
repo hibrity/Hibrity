@@ -1,6 +1,6 @@
 // Catalogo expandido Hibrity - onda 2: mais 1000 apps de roadmap (50 novos nichos x 20 novas funcoes)
 // Soma 2.000 apps no total (50 base + 950 onda 1 + 1000 onda 2); carregado apos catalogo-1000.js.
-window.APPS_EXTRA = (window.APPS_EXTRA||[]).concat([
+window.APPS_EXTRA = (typeof APPS_EXTRA!=='undefined'?APPS_EXTRA:(window.APPS_EXTRA||[])).concat([
   {id:'estoque-veterinaria',nome:'Estoque Vet',icon:'📦',cat:'Saúde & Bem-estar',pub:'empresa',status:'road',stack:'Roadmap',features:[],novo:false,desc:'Controle de estoque e materiais de clínicas veterinárias: entrada, saída e alerta de recompra.'},
   {id:'caixa-veterinaria',nome:'Caixa Vet',icon:'🧾',cat:'Saúde & Bem-estar',pub:'empresa',status:'road',stack:'Roadmap',features:[],novo:false,desc:'Frente de caixa para clínicas veterinárias: venda rápida, troco e fechamento de turno.'},
   {id:'nf-veterinaria',nome:'NF Vet',icon:'💸',cat:'Saúde & Bem-estar',pub:'empresa',status:'road',stack:'Roadmap',features:[],novo:false,desc:'Emissão de NFS-e para clínicas veterinárias com impostos calculados automaticamente.'},
