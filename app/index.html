@@ -167,15 +167,50 @@ function archOf(a){
 }
 function vocab(){ return VOCAB[app.cat] || VOCAB['Essenciais']; }
 
+/* Camada de nichos: cada nicho tem seu vocabulário, termos, equipe e um módulo extra próprio —
+   para que dois sistemas do mesmo arquétipo não pareçam cópias. */
+const NICHES = [
+ {re:/odonto|dent/i, ent:'Paciente', entPl:'Pacientes', prof:'Dentista', profs:['Dr. Rafael','Dra. Camila','Dr. Bruno','Dra. Patrícia'], srv:['Limpeza','Restauração','Tratamento de canal','Clareamento','Extração','Manutenção'], srvLabel:'Procedimento', extra:['pront','Prontuário'], hue:'#0ea5e9'},
+ {re:/psico|terapi/i, ent:'Paciente', entPl:'Pacientes', prof:'Psicólogo', profs:['Dra. Ana','Dr. Caio','Dra. Bia','Dr. Vitor'], srv:['Sessão individual','Sessão de casal','Primeira escuta','Devolução','Orientação parental'], srvLabel:'Sessão', extra:['pront','Prontuário'], hue:'#8b5cf6'},
+ {re:/fisio/i, ent:'Paciente', entPl:'Pacientes', prof:'Fisioterapeuta', profs:['Dr. Leo','Dra. Sofia','Dr. Téo','Dra. Lia'], srv:['Avaliação','Sessão','Liberação miofascial','Eletroterapia','Cinesioterapia'], srvLabel:'Sessão', extra:['evol','Evolução clínica'], hue:'#14b8a6'},
+ {re:/nutri/i, ent:'Paciente', entPl:'Pacientes', prof:'Nutricionista', profs:['Dra. Marina','Dr. Felipe','Dra. Paula','Dr. Igor'], srv:['Consulta','Reavaliação','Plano alimentar','Bioimpedância','Acompanhamento'], srvLabel:'Consulta', extra:['evol','Evolução do plano'], hue:'#22c55e'},
+ {re:/fono/i, ent:'Paciente', entPl:'Pacientes', prof:'Fonoaudiólogo', profs:['Dra. Rute','Dr. Ariel','Dra. Noa','Dr. Enzo'], srv:['Avaliação','Sessão','Terapia de linguagem','Motricidade orofacial'], srvLabel:'Sessão', extra:['pront','Prontuário'], hue:'#0ea5e9'},
+ {re:/pet|veterin|vet-|banho|tosa|dog|gato|aquari/i, ent:'Tutor', entPl:'Tutores', prof:'Veterinário', profs:['Dr. Otávio','Dra. Mel','Dr. Iago','Dra. Zoe'], srv:['Banho e tosa','Consulta','Vacinação','Cirurgia','Adestramento','Retorno'], srvLabel:'Serviço', extra:['ficha','Ficha do animal'], estExtra:['validade','Lotes e validade'], hue:'#14b8a6'},
+ {re:/barbe/i, ent:'Cliente', entPl:'Clientes', prof:'Barbeiro', profs:['Marcos','Tiago','Diego','Wesley'], srv:['Corte na máquina','Corte tesoura','Barba tradicional','Corte + barba','Pigmentação','Sobrancelha'], srvLabel:'Serviço', extra:['comanda','Comandas abertas'], hue:'#ef4444'},
+ {re:/salão|salao|beleza|estetic|manicure|cabelo|hair|nail/i, ent:'Cliente', entPl:'Clientes', prof:'Profissional', profs:['Jéssica','Renata','Aline','Priscila'], srv:['Corte','Escova','Coloração','Hidratação','Manicure','Pedicure'], srvLabel:'Serviço', extra:['comanda','Comandas abertas'], hue:'#ec4899'},
+ {re:/spa|podolog|depila|laser|massag/i, ent:'Cliente', entPl:'Clientes', prof:'Esteticista', profs:['Vanessa','Carol','Bianca','Letícia'], srv:['Limpeza de pele','Massagem','Drenagem linfática','Depilação','Podologia'], srvLabel:'Procedimento', extra:['ficha','Ficha de sessão'], hue:'#ec4899'},
+ {re:/pizz|restaur|lanch|hamb|marmit|food|caf[eé]|padaria|aça[ií]|sorvete|esfiha|salgad|hot ?dog|past[eé]l/i, ent:'Cliente', entPl:'Clientes', prof:'Cozinha', profs:['Chef Rui','Cozinha 2','Balcão','Entregas'], srv:['Prato executivo','Combo família','Bebida','Sobremesa','Porção','Delivery'], srvLabel:'Item', extra:['mesa','Comandas por mesa'], estExtra:['validade','Lotes e validade'], hue:'#f59e0b'},
+ {re:/moda|roupa|calçad|fashion|feminino|masculino|infantil/i, ent:'Cliente', entPl:'Clientes', prof:'Vendedor', profs:['Loja 1','Loja 2','E-commerce','Depositada'], srv:['Camiseta','Calça','Vestido','Acessório','Kit promoção'], srvLabel:'Produto', extra:['grade','Grade de tamanhos'], hue:'#8b5cf6'},
+ {re:/[oó]tic/i, ent:'Cliente', entPl:'Clientes', prof:'Óptico', profs:['Ótica 1','Laboratório','Atendimento','Reparos'], srv:['Armação','Lente de grau','Lente solar','Reparo','Avaliação'], srvLabel:'Produto', extra:['grade','Grade de graus'], hue:'#8b5cf6'},
+ {re:/celular|inform|tech|eletron|computad|notebook/i, ent:'Cliente', entPl:'Clientes', prof:'Técnico', profs:['Balcão 1','Bancada','Garantia','Orçamento'], srv:['Aparelho','Acessório','Película','Capa','Reparo'], srvLabel:'Serviço', hue:null},
+ {re:/mercado|varejo|loja|atacad|distribuid/i, ent:'Cliente', entPl:'Clientes', prof:'Vendedor', profs:['Caixa 1','Reposição','Balcão','Gerência'], srv:['Mercadoria','Kit promocional','Reposição','Presente','Embalagem'], srvLabel:'Produto', hue:null},
+ {re:/igreja|membro|congreg|pastor|c[eé]lula/i, ent:'Membro', entPl:'Membros', prof:'Pastor', profs:['Pastor David','Líder Sara','Líder João','Líder Ruth'], srv:['Culto','Célula','Batismo','Aconselhamento','Dízimo'], srvLabel:'Atividade', extra:['turma','Células'], hue:'#f59e0b'},
+ {re:/cart[oó]rio|not[aá]rio|registro de im/i, ent:'Cliente', entPl:'Clientes', prof:'Escrevente', profs:['Escrevente Ana','Escrevente Gil','Caixa','Tabelião'], srv:['Reconhecimento de firma','Autenticação','Procuração','Certidão','Escritura','Apostilamento'], srvLabel:'Ato', extra:['processo','Livros e atos'], hue:'#64748b'},
+ {re:/academia|fitness|cross|pilates|yoga|muscula|dança|danca/i, ent:'Aluno', entPl:'Alunos', prof:'Professor', profs:['Prof. Diego','Prof. Tainá','Prof. Renan','Prof. Lu'], srv:['Avaliação física','Personal trainer','Aula em grupo','Matrícula','Plano mensal'], srvLabel:'Modalidade', extra:['treino','Treinos e frequência'], hue:'#22c55e'},
+ {re:/escola|curso|aula|turma|educa|faculd|reforç|música|musica|idioma/i, ent:'Aluno', entPl:'Alunos', prof:'Professor', profs:['Prof. Helena','Prof. Marcos','Prof. Íris','Prof. Caio'], srv:['Mensalidade','Matrícula','Material didático','Aula experimental','Reforço'], srvLabel:'Curso', extra:['turma','Turmas e notas'], hue:'#22c55e'},
+ {re:/advoca|jur[ií]d|escrit[oó]rio de advoc/i, ent:'Cliente', entPl:'Clientes', prof:'Advogado', profs:['Dr. Sérgio','Dra. Helena','Dra. Nuria','Dr. Paulo'], srv:['Consulta jurídica','Petição','Audiência','Contrato','Diligência'], srvLabel:'Serviço', extra:['processo','Processos'], hue:'#64748b'},
+ {re:/imob|im[oó]ve|aluguel|locaç/i, ent:'Inquilino', entPl:'Inquilinos', prof:'Corretor', profs:['Corretor Vidal','Corretora Isa','Captação','Vistoria'], srv:['Visita','Contrato de locação','Vistoria','Laudo','Renovação'], srvLabel:'Serviço', extra:['processo','Contratos'], hue:'#64748b'},
+ {re:/auto|carro|ve[ií]cul|mec[aâ]n|oficin|pneu|funilar/i, ent:'Cliente', entPl:'Clientes', prof:'Mecânico', profs:['Mec. Jorge','Mec. Ademir','Recepção','Pintura'], srv:['Troca de óleo','Revisão','Alinhamento','Pneus','Freios'], srvLabel:'Serviço', hue:'#ef4444'},
+ {re:/consult|assessor|cont[aá]bil|fiscal/i, ent:'Cliente', entPl:'Clientes', prof:'Consultor', profs:['Consultor Mário','Consultora Vivi','Equipe Fiscal','Equipe DP'], srv:['Diagnóstico','Consultoria','Projeto','Reunião','Laudo'], srvLabel:'Serviço', extra:['processo','Projetos'], hue:'#64748b'},
+ {re:/evento|festas|buffet|decora|salão de fest/i, ent:'Cliente', entPl:'Clientes', prof:'Produtor', profs:['Produção','Montagem','Cerimonial','Cozinha'], srv:['Orçamento de festa','Locação de itens','Catering','Decoração'], srvLabel:'Serviço', extra:['mesa','Eventos'], hue:'#f59e0b'},
+ {re:/clinic|consult[oó]ri|m[eé]dic|sa[uú]de|exame/i, ent:'Paciente', entPl:'Pacientes', prof:'Médico', profs:['Dr. Ferraz','Dra. Ísis','Dr. Léo','Dra. Talia'], srv:['Consulta','Retorno','Exame','Procedimento','Check-up'], srvLabel:'Consulta', extra:['pront','Prontuário'], hue:'#10b981'},
+];
+function nicheOf(a){
+  const hay = a.id + ' ' + a.nome + ' ' + (a.desc||'');
+  for(const n of NICHES) if(n.re.test(hay)) return n;
+  return null;
+}
+
 if(!app){
   document.getElementById('picker').classList.remove('hidden');
 }else{
   document.title = app.nome + ' — Protótipo Uniger';
   const arch = archOf(app);
-  const accent = SECTOR_COLOR[app.cat] || '#2563eb';
-  document.documentElement.style.setProperty('--accent', accent);
   const R = rng(hash(app.id));
-  const itens = vocab();
+  const NL = nicheOf(app) || {ent:'Cliente', entPl:'Clientes', prof:'Profissional', profs:['Dr. Rafael','Equipe Silva','Prof. Camila','Técnico Bruno'], srv:vocab(), srvLabel:'Serviço'};
+  const accent = NL.hue || SECTOR_COLOR[app.cat] || '#2563eb';
+  document.documentElement.style.setProperty('--accent', accent);
+  const itens = NL.srv;
   const clientes = NOMES.slice();
   const hoje = new Date();
   const D = i => { const d = new Date(hoje.getTime() + i*864e5); return d; };
@@ -184,7 +219,7 @@ if(!app){
   let ST = {view:'inicio', tab:null, diaSel: 3};
 
   /* ---------- dados semeados por arquétipo ---------- */
-  const PROFS = ['Dr. Rafael','Equipe Silva','Prof. Camila','Técnico Bruno'];
+  const PROFS = NL.profs;
   if(arch==='agenda'){
     ST.agenda = Array.from({length:9},(_,i)=>({cli:clientes[i%12], hora:String(8+Math.floor(R()*9)).padStart(2,'0')+':'+(R()>.5?'00':'30'), item:itens[Math.floor(R()*itens.length)], dur:[30,60,90][Math.floor(R()*3)], prof:PROFS[Math.floor(R()*PROFS.length)], dia:Math.floor(R()*7), ok:R()>.35, val:40+Math.floor(R()*160)}));
     ST.servicos = itens.map((n,i)=>({n, p:35+i*22, dur:[30,45,60][i%3], com:[40,50,60][i%3]}));
@@ -244,6 +279,22 @@ if(!app){
   if(arch==='chat'){ ST.chat = [{who:'ia', t:'Oi! Sou o assistente do ' + app.nome + '. Posso agendar, informar preços e horários. O que você precisa?'}]; ST.qr = ['Quero agendar','Qual o preço?','Qual o horário de funcionamento?','Falar com atendente']; }
   if(arch==='site'){ ST.blocks = [{n:'Capa com nome do negócio'},{n:'Serviços com fotos e preço'},{n:'Depoimentos de clientes'},{n:'Botão de WhatsApp'}]; }
 
+  /* ---------- sementes do módulo extra do nicho ---------- */
+  if(NL.extra){
+    const k = NL.extra[0];
+    if(k==='pront') ST.extra = clientes.slice(0,4).map((n,i)=>({a:n, b:['Evolução positiva — alta sugerida','Retorno agendado para a próxima semana','Aguardando exames','Reavaliação em 30 dias'][i%4], tag:['Alta','Retorno','Aguarda','30 dias'][i%4]}));
+    if(k==='ficha') ST.extra = ['Bidu','Mimi','Thor','Nina'].map((a,i)=>({a, b:['Cachorro · SRD · 12 kg','Gata · Siamês · 4 kg','Cachorro · Labrador · 28 kg','Cachorro · Poodle · 6 kg'][i], tag:['Vacinas em dia','Vermífugo '+fdate(10),'Banho hoje','Retorno '+fdate(7)][i%4]}));
+    if(k==='evol') ST.extra = clientes.slice(0,4).map((n,i)=>({a:n, b:['Sessão 3 de 10 — amplitude melhorando','Sessão 5 de 10 — sem dor','Sessão 2 de 8 — iniciar fortalecimento','Sessão 7 de 10 — fase final'][i%4], tag:['Sessão 3/10','Sessão 5/10','Sessão 2/8','Sessão 7/10'][i%4]}));
+    if(k==='comanda') ST.extra = clientes.slice(0,4).map((n,i)=>({a:'Comanda #'+(3101+i), b:clientes[i]+' — '+itens[i%itens.length], tag:['Aberta','Aberta','Fechando','Fechada'][i%4]}));
+    if(k==='treino') ST.extra = clientes.slice(0,4).map((n,i)=>({a:n, b:['Treino A — pernas · '+fdate(0),'Treino B — costas · '+fdate(-1),'Treino C — cardio · '+fdate(-2),'Avaliação pendente'][i%4], tag:['Fez','Faltou','Fez','Pendente'][i%4]}));
+    if(k==='turma') ST.extra = ['Turma A — Manhã','Turma B — Noite','Turma C — Sábado'].map((t,i)=>({a:t, b:[8,11,6][i]+' '+NL.entPl.toLowerCase()+' · frequência '+[92,84,78][i]+'%', tag:['Em andamento','Em andamento','Fechando'][i]}));
+    if(k==='processo') ST.extra = clientes.slice(0,4).map((n,i)=>({a:['Autuação 2026/114','Ato 042 — Escritura','Processo 1005482-33','Certidão 887'][i], b:clientes[i]+' — prazo '+fdate(3+i*4), tag:['Em andamento','Aguardando','Urgente','Concluído'][i%4]}));
+    if(k==='mesa') ST.extra = ['Mesa 1','Mesa 4','Balcão 2','Delivery #78'].map((t,i)=>({a:t, b:clientes[i]+' — '+itens[i%itens.length], tag:['Pedido na cozinha','Aguardando','Entregue','Em rota'][i%4]}));
+  }
+  if(NL.estExtra && NL.estExtra[0]==='validade' && ST.est){
+    ST.lotes = ST.est.slice(0,3).map((e,i)=>({n:e.n, lote:'L'+(4200+i), qtd:Math.floor(R()*20)+2, val:fdate(10+i*25)}));
+  }
+
   const dias7 = Array.from({length:7},()=> Math.floor(60+R()*340));
   const dias7ant = Array.from({length:7},()=> Math.floor(60+R()*300));
 
@@ -287,7 +338,7 @@ if(!app){
       if(arch==='entregas'){ return [kpiCard('Pedidos hoje', ST.pedidos.length), kpiCard('Em rota', ST.pedidos.filter(x=>x.st===1).length, '#fbbf24'), kpiCard('Entregues', ST.pedidos.filter(x=>x.st===2).length, '#34d399'), kpiCard('No prazo', '97%')]; }
       if(arch==='os'){ return [kpiCard('OS abertas', ST.os.filter(x=>x.st<5).length, '#fbbf24'), kpiCard('Aguardando aprovação', ST.os.filter(x=>x.st===2).length), kpiCard('Entregues', ST.os.filter(x=>x.st===5).length, '#34d399'), kpiCard('Ticket médio', brl(ST.os.reduce((s,x)=>s+x.orca,0)/Math.max(1,ST.os.length)))]; }
       if(arch==='fila') return [kpiCard('Senha atual', ST.senha, '#fbbf24'), kpiCard('Na fila', ST.fila.length), kpiCard('Espera média', '9 min'), kpiCard('Atendidos hoje', ST.senha-12)];
-      if(arch==='pessoas') return [kpiCard('Cadastros', ST.pess.length), kpiCard('Ativos', ST.pess.filter(x=>x.ativo).length, '#34d399'), kpiCard('Grupos', ST.grupos.length), kpiCard('Aniversariantes', 3)];
+      if(arch==='pessoas') return [kpiCard(NL.entPl, ST.pess.length), kpiCard('Ativos', ST.pess.filter(x=>x.ativo).length, '#34d399'), kpiCard('Grupos', ST.grupos.length), kpiCard('Aniversariantes', 3)];
       if(arch==='crescimento'){ const ativos = ST.clientes.filter(c=>c.selos>0).length; return [kpiCard('Clientes no programa', ST.clientes.length), kpiCard('Próximos do prêmio', ST.clientes.filter(c=>c.selos>=c.meta-2).length, '#fbbf24'), kpiCard('Cashback acumulado', brl(ST.clientes.reduce((s,c)=>s+c.cashback,0))), kpiCard('Cupons usados', ST.cupons.reduce((s,c)=>s+c.uso,0))]; }
       if(arch==='documentos') return [kpiCard('Modelos', ST.modelos.length), kpiCard('Documentos', ST.docs.length), kpiCard('Assinados', ST.docs.filter(x=>x.st===2).length, '#34d399'), kpiCard('Aguardando', ST.docs.filter(x=>x.st<2).length, '#fbbf24')];
       return [kpiCard('Registros', (ST.pess||ST.docs||ST.camp||[]).length || 8), kpiCard('Esta semana', dias7[6]), kpiCard('Semana passada', dias7ant[6]), kpiCard('Crescimento', '+'+(100*(dias7[6]-dias7ant[6])/Math.max(1,dias7ant[6])).toFixed(0)+'%', '#34d399')];
@@ -304,17 +355,18 @@ if(!app){
               <button class="btn sm ghost" onclick="lembrete('${a.cli}')">💬 Lembrete</button></span></div>`).join('') || '<p style="color:var(--mut2);font-size:13px">Nenhum compromisso neste dia.</p>'}
           </div>
           <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Novo agendamento</h3>
-            ${frm([sel('Cliente','agCli',clientes), sel('Serviço','agItem',ST.servicos.map(s=>s.n+' — '+brl(s.p)+' · '+s.dur+'min')), sel('Profissional','agProf',ST.profs.map(p=>p.n)), fld('Horário','agHora','time','value="09:00"')],'Agendar','novoAg')}
+            ${frm([sel(NL.ent,'agCli',clientes), sel(NL.srvLabel,'agItem',ST.servicos.map(s=>s.n+' — '+brl(s.p)+' · '+s.dur+'min')), sel(NL.prof,'agProf',ST.profs.map(p=>p.n)), fld('Horário','agHora','time','value="09:00"')],'Agendar','novoAg')}
             <p style="margin-top:8px;color:var(--mut2);font-size:12px">O sistema verifica conflito de horário e calcula a comissão automaticamente.</p></div>`],
-        ['serv','Serviços e preços', ()=>`<div class="cardx"><table><thead><tr><th>Serviço</th><th>Preço</th><th>Duração</th><th>Comissão</th></tr></thead><tbody>
+        ['serv',NL.srvLabel+'s e preços', ()=>`<div class="cardx"><table><thead><tr><th>${NL.srvLabel}</th><th>Preço</th><th>Duração</th><th>Comissão</th></tr></thead><tbody>
             ${ST.servicos.map(s=>`<tr><td>${s.n}</td><td>${brl(s.p)}</td><td>${s.dur} min</td><td>${s.com}%</td></tr>`).join('')}</tbody></table>
-            <div style="margin-top:12px">${frm([fld('Novo serviço','svN'), fld('Preço','svP','number','value="50"'), fld('Duração (min)','svD','number','value="60"')],'Adicionar','novoServ')}</div></div>`],
-        ['prof','Profissionais', ()=>`<div class="cardx"><table><thead><tr><th>Profissional</th><th>Atendimentos</th><th>Faturamento</th><th>Comissão</th></tr></thead><tbody>
+            <div style="margin-top:12px">${frm([fld('Novo '+NL.srvLabel.toLowerCase(),'svN'), fld('Preço','svP','number','value="50"'), fld('Duração (min)','svD','number','value="60"')],'Adicionar','novoServ')}</div></div>`],
+        ['prof','Profissionais', ()=>`<div class="cardx"><table><thead><tr><th>${NL.prof}</th><th>Atendimentos</th><th>Faturamento</th><th>Comissão</th></tr></thead><tbody>
             ${ST.profs.map(p=>`<tr><td>${p.n}</td><td>${p.att}</td><td>${brl(p.fatur)}</td><td style="color:#34d399">${brl(p.fatur*p.com/100)}</td></tr>`).join('')}</tbody></table>
             <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Comissão calculada automaticamente a cada atendimento, com estorno em caso de cancelamento.</p></div>`],
         ['bloq','Folgas e bloqueios', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Bloquear horário (folga, ausência)</h3>
-            ${frm([sel('Profissional','blProf',ST.profs.map(p=>p.n)), fld('Dia','blDia','date'),''],'Bloquear','novoBloq')}
+            ${frm([sel(NL.prof,'blProf',ST.profs.map(p=>p.n)), fld('Dia','blDia','date'),''],'Bloquear','novoBloq')}
             ${ST.bloq.length?`<div style="margin-top:12px">${ST.bloq.map(b=>`<div class="cartline"><span>🚫 ${b.prof} — ${b.dia}</span><button class="btn sm ghost" onclick="rmBloq(${ST.bloq.indexOf(b)})">Remover</button></div>`).join('')}</div>`:'<p style="color:var(--mut2);font-size:12.5px;margin-top:10px">Nenhum bloqueio ativo.</p>'}</div>`]
+          ,...(NL.extra && NL.extra[0]!=='grade'?[[NL.extra[0],NL.extra[1],()=>builders.extraTab()]]:[])
       ]);
     },
     fila(){
@@ -325,7 +377,7 @@ if(!app){
           <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Fila de espera</h3>
             ${ST.fila.map(f=>`<div class="cartline"><span><b>${String(f.s).padStart(3,'0')}</b> · ${f.n} <span style="color:var(--mut2);font-size:12px">· ${f.srv}</span></span>${statPill(0,['aguardando'],['p-off'])}</div>`).join('')}</div>
           <div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Nova senha (totem / QR Code)</h3>
-            ${frm([sel('Serviço','flSrv',itens), sel('Cliente','flCli',clientes.concat(['Consumidor']))],'Emitir senha','novaSenha')}</div>`],
+            ${frm([sel(NL.srvLabel,'flSrv',itens), sel(NL.ent,'flCli',clientes.concat(['Consumidor']))],'Emitir senha','novaSenha')}</div>`],
         ['guiche','Guichês', ()=>`<div class="grid2">${ST.guiches.map((g,i)=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-1">${g.n}</h3><p style="color:var(--mut2);font-size:12.5px;margin-bottom:8px">${g.srv}</p>
             <div style="text-align:center;padding:14px;border:1px dashed var(--line);border-radius:12px;margin-bottom:10px">${g.atual?`<div class="big-num" style="color:var(--accent)">${String(g.atual.s).padStart(3,'0')}</div><div style="font-size:12.5px;color:var(--mut)">${g.atual.n} — chamando…</div>`:'<span style="color:var(--mut2);font-size:13px">Livre</span>'}</div>
             <button class="btn" style="width:100%" onclick="chama(${i})">Chamar próximo</button></div>`).join('')}</div>
@@ -370,13 +422,14 @@ if(!app){
         ['inv','Inventário', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Contagem de inventário</h3>
             <p style="color:var(--mut2);font-size:12.5px;margin-bottom:10px">Informe a quantidade física contada. O sistema ajusta o saldo e registra a divergência.</p>
             ${ST.est.map((e,i)=>`<div class="cartline"><span>${e.n} <span style="color:var(--mut2);font-size:12px">(sistema: ${e.q})</span></span><span><input id="inv${i}" type="number" value="${e.q}" style="width:80px;padding:6px 8px"> <button class="btn sm" onclick="ajustaInv(${i})">Ajustar</button></span></div>`).join('')}</div>`]
+          ,...(NL.estExtra?[[NL.estExtra[0],NL.estExtra[1],()=>builders.estExtra()]]:[])
       ]);
     },
     financeiro(){
       return tabs([
-        ['rec','A receber', ()=>`<div class="cardx"><table><thead><tr><th>Cliente</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>
+        ['rec','A receber', ()=>`<div class="cardx"><table><thead><tr><th>${NL.ent}</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>
             ${ST.receber.map((r,i)=>`<tr><td>${r.n}</td><td>${r.cat}</td><td>${brl(r.v)}</td><td>${r.venc.toLocaleDateString('pt-BR')}</td><td>${r.pg?'<span class="pill p-ok">recebido</span>':(r.venc<hoje?'<span class="pill p-err">atrasado</span>':'<span class="pill p-warn">em aberto</span>')} ${!r.pg?`<button class="btn sm" onclick="baixa('r',${i})">Receber</button>`:''}</td></tr>`).join('')}</tbody></table>
-            <div style="margin-top:12px">${frm([sel('Cliente','rCli',clientes), fld('Valor','rV','number','value="150"'), fld('Vencimento','rVenc','date'), sel('Categoria','rCat',ST.cats)],'Lançar','novoRec')}</div>
+            <div style="margin-top:12px">${frm([sel(NL.ent,'rCli',clientes), fld('Valor','rV','number','value="150"'), fld('Vencimento','rVenc','date'), sel('Categoria','rCat',ST.cats)],'Lançar','novoRec')}</div>
             <button class="btn ghost sm" style="margin-top:10px" onclick="cobranca()">Enviar cobrança por Pix/boleto</button></div>`],
         ['pag','A pagar', ()=>`<div class="cardx"><table><thead><tr><th>Conta</th><th>Categoria</th><th>Valor</th><th>Vencimento</th><th>Status</th></tr></thead><tbody>
             ${ST.pagar.map((r,i)=>`<tr><td>${r.n}</td><td>${r.cat}</td><td>${brl(r.v)}</td><td>${r.venc.toLocaleDateString('pt-BR')}</td><td>${r.pg?'<span class="pill p-ok">pago</span>':'<span class="pill p-warn">em aberto</span>'} ${!r.pg?`<button class="btn sm ghost" onclick="baixa('p',${i})">Pagar</button>`:''}</td></tr>`).join('')}</tbody></table>
@@ -398,10 +451,10 @@ if(!app){
         ['pipe','Pipeline', ()=>`<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px" class="pipe">${ST.etapas.map((e,c)=>`<div class="col"><h4>${e}</h4>${ST.pipe[c].map((x,i)=>`<div class="tcard"><b>${esc(x.n)}</b><div style="color:#34d399;font-size:12.5px;margin:3px 0">${brl(x.v)}</div><div style="color:var(--mut2);font-size:11.5px">${x.orig} · score ${x.score}</div>
             ${c<3?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="avancaPipe(${c},${i})">→</button><button class="btn sm danger" onclick="perde(${c},${i})">Perdeu</button></div>`:c===3?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" onclick="avancaPipe(${c},${i})">Ganhou 🎉</button><button class="btn sm danger" onclick="perde(${c},${i})">Perdeu</button></div>`:'<span class="pill p-ok" style="margin-top:8px">ganho</span>'}</div>`).join('')||'<p style="color:var(--mut2);font-size:12px">vazio</p>'}</div>`).join('')}</div>
           <div class="cardx" style="margin-top:14px"><h3 class="font-sora font-bold text-[15px] mb-2">Nova oportunidade</h3>
-            ${frm([sel('Cliente','crmN',clientes), fld('Valor','crmV','number','value="500"'), sel('Origem','crmO',['WhatsApp','Site','Indicação','Instagram'])],'Adicionar','novoCrm')}</div>`],
+            ${frm([sel(NL.ent,'crmN',clientes), fld('Valor','crmV','number','value="500"'), sel('Origem','crmO',['WhatsApp','Site','Indicação','Instagram'])],'Adicionar','novoCrm')}</div>`],
         ['ativ','Follow-ups', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Atividades</h3>
             ${ST.ativs.map((a,i)=>`<div class="cartline"><span>${a.ok?'✅':'⏰'} ${a.t} — <b>${a.n}</b><br><span style="color:var(--mut2);font-size:12px">prazo: ${a.d}</span></span>${a.ok?'':`<button class="btn sm" onclick="okAtiv(${i})">Concluir</button>`}</div>`).join('')}
-            <div style="margin-top:12px">${frm([sel('Cliente','atCli',clientes), fld('Atividade','atT','text','placeholder="Ligar / enviar proposta"'), fld('Prazo','atD','date')],'Criar','novaAtiv')}</div></div>`],
+            <div style="margin-top:12px">${frm([sel(NL.ent,'atCli',clientes), fld('Atividade','atT','text','placeholder="Ligar / enviar proposta"'), fld('Prazo','atD','date')],'Criar','novaAtiv')}</div></div>`],
         ['perda','Motivos de perda', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Por que perdemos negócios?</h3>
             ${ST.perdas.map((p,i)=>`<div class="cartline"><span>${p}</span><span class="pill p-off">${Math.floor(R()*9)+1} negócios</span></div>`).join('')}
             <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Registrar o motivo em cada perda revela o que ajustar no preço, prazo ou follow-up.</p></div>`]
@@ -412,7 +465,7 @@ if(!app){
         ['ped','Pedidos', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Pedidos de hoje</h3>
             ${ST.pedidos.map((x,i)=>`<div class="cartline"><span><b>${x.n}</b> — ${x.b} · ${x.peso}<br><span style="color:var(--mut2);font-size:12px">${x.mot?'Motorista: '+x.mot:'sem motorista'}${x.oc?' · ⚠ '+x.oc:''}</span></span>
               <span style="display:flex;gap:6px;flex-wrap:wrap">${statPill(x.st,['Aguardando','Em rota','Entregue'],['p-off','p-warn','p-ok'])}${x.st===0?`<button class="btn sm ghost" onclick="atribui(${i})">Atribuir motorista</button>`:''}${x.st<2?`<button class="btn sm" onclick="avancaEnt(${i})">${x.st===0?'Iniciar rota':'Entregar'}</button>`:''}${x.st===1?`<button class="btn sm danger" onclick="ocorrencia(${i})">Ocorrência</button>`:''}</span></div>`).join('')}
-            <div style="margin-top:12px">${frm([sel('Cliente','entCli',clientes), sel('Bairro','entB',BAIRROS), fld('Peso','entP','text','value="2 kg"')],'Novo pedido','novoPed')}</div></div>`],
+            <div style="margin-top:12px">${frm([sel(NL.ent,'entCli',clientes), sel('Bairro','entB',BAIRROS), fld('Peso','entP','text','value="2 kg"')],'Novo pedido','novoPed')}</div></div>`],
         ['rota','Roteirização', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Sequência otimizada da rota</h3>
             ${(()=>{ const abertos = ST.pedidos.filter(x=>x.st<2); return abertos.length? abertos.map((x,i)=>`<div class="cartline"><span style="display:flex;gap:10px;align-items:center"><span class="big-num" style="font-size:20px;color:var(--accent)">${i+1}</span> <b>${x.n}</b> — ${x.b}</span><span class="pill p-off">${x.peso}</span></div>`).join('') : '<p style="color:var(--mut2);font-size:13px">Todas entregas concluídas ✅</p>'; })()}
             <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">A roteirização calcula a melhor sequência por distância e janela de horário; o motorista recebe no app dele, mesmo sem internet.</p></div>`],
@@ -426,7 +479,7 @@ if(!app){
             ${ST.os.map((x,i)=>`<div class="cartline"><span><b>OS ${String(i+101).padStart(4,'0')}</b> · ${x.n} — ${x.item}<br><span style="color:var(--mut2);font-size:12px">Orçamento ${brl(x.orca)} · garantia ${x.garantia}d</span></span>
               <span style="display:flex;gap:6px;flex-wrap:wrap">${statPill(x.st,ST.sts,['p-off','p-off','p-warn','p-warn','p-ok','p-ok'])}${x.st<5?`<button class="btn sm" onclick="avancaOS(${i})">Avançar</button>`:''}</span></div>`).join('')}
             <div style="margin-top:12px"><h3 class="font-sora font-bold text-[15px] mb-2">Abrir OS</h3>
-            ${frm([sel('Cliente','osCli',clientes), sel('Equipamento/serviço','osItem',itens), fld('Defeito relatado','osDef','text','placeholder="Ex.: não liga"')],'Abrir OS','novaOS')}</div></div>`],
+            ${frm([sel(NL.ent,'osCli',clientes), sel('Equipamento/serviço','osItem',itens), fld('Defeito relatado','osDef','text','placeholder="Ex.: não liga"')],'Abrir OS','novaOS')}</div></div>`],
         ['det','OS em detalhe', ()=>{ const o = ST.os[0];
           return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">OS ${String(101).padStart(4,'0')} — ${o.n}</h3>
             <p style="color:var(--mut);font-size:13px;margin-bottom:10px">${o.item} · ${ST.sts[o.st]} · orçamento ${brl(o.orca)}</p>
@@ -447,12 +500,13 @@ if(!app){
           return `<div class="cardx"><input id="pq" placeholder="🔍 Buscar por nome, telefone ou e-mail" style="width:100%;margin-bottom:12px" value="${esc(ST.q||'')}" oninput="ST.q=this.value;render()">
             <table><thead><tr><th>Nome</th><th>Telefone</th><th>Grupo</th><th>Situação</th><th></th></tr></thead><tbody>
             ${ST.pess.filter(p=>!q || (p.n+p.tel+p.email).toLowerCase().includes(q)).map((p,i)=>`<tr><td>${p.n}<br><span style="color:var(--mut2);font-size:12px">${p.email}</span></td><td>${p.tel}</td><td>${p.grupo}</td><td>${p.ativo?'<span class="pill p-ok">ativo</span>':'<span class="pill p-off">inativo</span>'}</td><td><button class="btn sm ghost" onclick="tglPess(${ST.pess.indexOf(p)})">${p.ativo?'Desativar':'Ativar'}</button></td></tr>`).join('')}</tbody></table>
-            <div style="margin-top:12px"><h3 class="font-sora font-bold text-[15px] mb-2">Novo cadastro</h3>
+            <div style="margin-top:12px"><h3 class="font-sora font-bold text-[15px] mb-2">Novo ${'${NL.ent.toLowerCase()}'}</h3>
             ${frm([fld('Nome completo','pessN'), fld('Telefone','pessT','text','placeholder="(11) 9 9999-9999"'), fld('E-mail','pessE'), sel('Grupo','pessG',ST.grupos)],'Cadastrar','novoPess')}</div></div>`; }],
         ['grupos','Grupos', ()=>`<div class="cardx"><table><thead><tr><th>Grupo</th><th>Pessoas</th></tr></thead><tbody>
             ${ST.grupos.map(g=>`<tr><td>${g}</td><td>${ST.pess.filter(p=>p.grupo===g).length}</td></tr>`).join('')}</tbody></table>
             <div style="margin-top:12px">${frm([fld('Novo grupo','grN')],'Criar grupo','novoGrupo')}</div>
             <button class="btn ghost sm" style="margin-top:12px" onclick="toast('Mensagem enviada para o grupo por WhatsApp (simulado)')">💬 Enviar mensagem para um grupo</button></div>`]
+          ,...(NL.extra && ['pront','ficha','evol','treino','turma','processo'].includes(NL.extra[0])?[[NL.extra[0],NL.extra[1],()=>builders.extraTab()]]:[])
       ]);
     },
     crescimento(){
@@ -480,9 +534,9 @@ if(!app){
     },
     documentos(){
       return tabs([
-        ['docs','Documentos', ()=>`<div class="cardx"><table><thead><tr><th>Documento</th><th>Modelo</th><th>Cliente</th><th>Prazo</th><th>Status</th></tr></thead><tbody>
+        ['docs','Documentos', ()=>`<div class="cardx"><table><thead><tr><th>Documento</th><th>Modelo</th><th>${NL.ent}</th><th>Prazo</th><th>Status</th></tr></thead><tbody>
             ${ST.docs.map((d,i)=>`<tr><td>${d.mdl}</td><td>${d.mdl}</td><td>${d.n}</td><td>${d.prazo}</td><td>${d.st===2?'<span class="pill p-ok">assinado</span>':d.st===1?'<span class="pill p-warn">aguardando assinatura</span>':'<span class="pill p-off">rascunho</span>'} ${d.st<2?`<button class="btn sm" onclick="assina(${i})">${d.st===0?'Enviar p/ assinatura':'Assinar'}</button>`:''}</td></tr>`).join('')}</tbody></table>
-            <div style="margin-top:12px">${frm([sel('Modelo','docI',ST.modelos.map(m=>m.n)), sel('Cliente','docC',clientes), fld('Prazo (dias)','docP','number','value="7"')],'Emitir','novoDoc')}</div></div>`],
+            <div style="margin-top:12px">${frm([sel('Modelo','docI',ST.modelos.map(m=>m.n)), sel(NL.ent,'docC',clientes), fld('Prazo (dias)','docP','number','value="7"')],'Emitir','novoDoc')}</div></div>`],
         ['mod','Modelos', ()=>`<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">Modelos do negócio</h3>
             ${ST.modelos.map(m=>`<div class="cartline"><span>📄 <b>${m.n}</b></span><span style="color:var(--mut2);font-size:12px">campos: ${m.campos.join(', ')}</span></div>`).join('')}
             <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">Cada modelo puxa dados do cadastro (cliente, data, valores) e sai em PDF com a marca do negócio. Assinatura eletrônica com registro de quem, quando e de onde.</p></div>`]
@@ -540,6 +594,24 @@ if(!app){
   };
 
   builders.reserva = builders.agenda;
+  builders.extraTab = () => {
+    const k = NL.extra[0];
+    const icon = {pront:'📝', ficha:'🐾', evol:'📈', comanda:'🧾', treino:'🏋️', turma:'🎓', processo:'⚖️', mesa:'🍽️'}[k] || '📋';
+    const tcls = x => (x.tag==='Urgente'||x.tag==='Faltou')?'p-err':(x.tag==='Concluído'||x.tag==='Fez'||x.tag==='Alta'||x.tag==='Fechada'||x.tag==='Entregue')?'p-ok':(x.tag==='Grade')?'p-off':'p-warn';
+    return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">${icon} ${NL.extra[1]}</h3>
+      ${ST.extra.map(x=>`<div class="cartline"><span><b>${esc(x.a)}</b><br><span style="color:var(--mut2);font-size:12px">${esc(x.b)}</span></span><span class="pill ${tcls(x)}">${esc(x.tag)}</span></div>`).join('')}
+      <div style="margin-top:12px">${frm([fld(NL.extra[1],'exN'), fld('Detalhe','exD')],'Registrar','novoExtra')}</div></div>`;
+  };
+  builders.estExtra = () => {
+    const k = NL.estExtra[0];
+    if(k==='validade') return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">📅 Lotes e validade</h3>
+      ${ST.lotes.map((l,i)=>`<div class="cartline"><span><b>${l.n}</b> · lote ${l.lote}<br><span style="color:var(--mut2);font-size:12px">${l.qtd} un · vence ${l.val}</span></span><span class="pill ${i===0?'p-err':'p-warn'}">${i===0?'vence em breve':'atenção'}</span></div>`).join('')}
+      <div style="margin-top:12px">${frm([sel('Item','ltN',ST.est.map(e=>e.n)), fld('Lote','ltL','text','value="L'+(4310+Math.floor(R()*89))+'"'), fld('Qtd','ltQ','number','value="10"'), fld('Validade','ltV','date')],'Registrar lote','novoLote')}</div></div>`;
+    return `<div class="cardx"><h3 class="font-sora font-bold text-[15px] mb-2">📏 ${NL.estExtra[1]}</h3>
+      <table><thead><tr><th>Item</th><th>P</th><th>M</th><th>G</th><th>GG</th></tr></thead><tbody>
+      ${ST.extra.map(g=>`<tr><td>${g.a}</td><td>${g.b.split('P: ')[1].split(' ')[0]}</td><td>${g.b.split('M: ')[1].split(' ')[0]}</td><td>${g.b.split('G: ')[1].split(' ')[0]}</td><td>${g.b.split('GG: ')[1]}</td></tr>`).join('')}</tbody></table>
+      <p style="margin-top:10px;color:var(--mut2);font-size:12.5px">A grade atualiza o saldo por tamanho a cada venda.</p></div>`;
+  };
 
   /* ---------- ações ---------- */
   window.ST = ST;
@@ -661,6 +733,9 @@ if(!app){
   window.mvBlock = (i,d) => { const j = i+d; if(j<0||j>=ST.blocks.length) return; [ST.blocks[i],ST.blocks[j]]=[ST.blocks[j],ST.blocks[i]]; render(); };
   window.novoCad = () => { clientes.push(val('cadN')||'Novo cliente'); render(); toast('Cadastrado ✅'); };
   window.novoGen = () => { toast('Registro salvo ✅ (simulado)'); };
+
+  window.novoExtra = () => { ST.extra.unshift({a:val('exN')||NL.extra[1], b:val('exD')||'—', tag:'Novo'}); render(); toast('Registro criado ✅'); };
+  window.novoLote = () => { ST.lotes.unshift({n:val('ltN'), lote:val('ltL')||'L'+Math.floor(R()*9999), qtd:+val('ltQ')||0, val:val('ltV')||fdate(30)}); render(); toast('Lote registrado 📅'); };
 
   /* ---------- casca ---------- */
   const MOD = ARCH_LABEL[arch] || 'Operação';
