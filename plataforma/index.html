@@ -125,6 +125,16 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
 .adapt-box{border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.05);border-radius:14px;padding:20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .adapt-box .price{font-family:Sora;font-size:20px;font-weight:800;color:var(--gold)}
 
+/* ---------- ONBOARDING ---------- */
+.ob-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.ob-step{display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:border-color .15s}
+.ob-step:hover{border-color:rgba(251,191,36,.5)}
+.ob-step .n{width:22px;height:22px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;background:rgba(255,255,255,.08);color:var(--mut)}
+.ob-step.done{border-color:rgba(16,185,129,.4)}
+.ob-step.done .n{background:var(--green);color:#fff}
+.ob-step b{font-size:13px;display:block}
+.ob-step span{font-size:11.5px;color:var(--mut);line-height:1.4;display:block;margin-top:2px}
+
 /* ---------- WIZARD ---------- */
 .steps{display:flex;gap:6px;margin-bottom:26px}
 .step{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.08)}
@@ -201,13 +211,13 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
       <div id="navUser">
         <div class="section">Meu espaço</div>
         <div class="nav-item" data-view="meus" onclick="go('meus')">🏠 Meus Aplicativos</div>
+        <div class="nav-item" data-view="uso" onclick="go('uso')">📊 Uso & Fatura</div>
         <div class="nav-item" data-view="planos" onclick="go('planos')">💳 Meu Plano</div>
         <div class="nav-item" data-view="carteira" onclick="go('carteira')">💰 Carteira Clube</div>
         <div class="nav-item" onclick="openAdaptacao()">🧩 Adaptar um app p/ mim</div>
         <div class="divider"></div>
-        <div class="section">Em breve</div>
-        <div class="nav-item" style="opacity:.4">📄 Faturas</div>
-        <div class="nav-item" style="opacity:.4">👥 Indique e ganhe</div>
+        <div class="section">Suporte</div>
+        <div class="nav-item" style="opacity:.4">💬 WhatsApp em breve</div>
         <div class="divider"></div>
         <div style="padding:0 12px"><button class="btn ghost sm full" onclick="logout()">Sair</button></div>
       </div>
@@ -215,10 +225,10 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <div class="section">Operação Uniger</div>
         <div class="nav-item" data-view="hub" onclick="go('hub')">🗂️ Hub de Aplicações</div>
         <div class="nav-item" data-view="nova" onclick="go('nova')">✨ Nova Aplicação</div>
+        <div class="nav-item" data-view="pedidos" onclick="go('pedidos')">📥 Pedidos de Adaptação</div>
         <div class="nav-item" data-view="admin" onclick="go('admin')">🛡️ Administração</div>
         <div class="divider"></div>
         <div class="section">Em breve</div>
-        <div class="nav-item" style="opacity:.4">📥 Pedidos de adaptação</div>
         <div class="nav-item" style="opacity:.4">📈 Métricas de uso</div>
         <div class="divider"></div>
         <div style="padding:0 12px"><button class="btn ghost sm full" onclick="logout()">Sair</button></div>
@@ -230,6 +240,16 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
       <div id="view-meus">
         <h1 class="page-title">Meus Aplicativos</h1>
         <p class="page-sub">Todos os sistemas da plataforma, prontos para usar. Ative quantos quiser — por cada um, 1% do que ele movimentar.</p>
+
+        <div class="card" id="onboardCard" style="margin-bottom:20px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+            <h3 class="sora">🚀 Coloque seu sistema no ar em minutos</h3>
+            <div style="color:var(--gold);font-weight:700;font-size:12.5px" id="onboardPct"></div>
+          </div>
+          <div class="ob-steps" id="obSteps"></div>
+          <p style="color:var(--mut2);font-size:12px;margin-top:12px">Dica: teste no seu negócio real antes de contratar. Se não servir, desative — sem custo, sem fidelidade.</p>
+        </div>
+
         <div class="stat-grid">
           <div class="card stat"><div class="num" id="stAtivos"></div><div class="lbl">apps ativos</div></div>
           <div class="card stat"><div class="num" style="color:var(--green)" id="stDisp"></div><div class="lbl">disponíveis para ativar</div></div>
@@ -241,11 +261,56 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <div class="addGrid" id="addGrid"></div>
       </div>
 
+      <!-- ===== VIEW: USO & FATURA (associado) ===== -->
+      <div id="view-uso" class="hidden">
+        <h1 class="page-title">Uso & Fatura</h1>
+        <p class="page-sub">Você paga a associação de R$ 9,99/mês + 1% do que cada sistema movimentar. Tudo aberto aqui, sem letra miúda.</p>
+
+        <div class="stat-grid">
+          <div class="card stat"><div class="num" style="color:var(--gold)" id="uTotal"></div><div class="lbl">fatura deste mês (estimada)</div></div>
+          <div class="card stat"><div class="num" id="uAssoc"></div><div class="lbl">associação fixa</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)" id="uPct"></div><div class="lbl">1% sobre o movimento</div></div>
+          <div class="card stat"><div class="num" style="color:#7ea6ff" id="uMov"></div><div class="lbl">movimentado pelos sistemas</div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:10px">Movimentação por sistema — <span id="uMes"></span></h3>
+          <table id="usoTable"></table>
+          <p style="color:var(--mut2);font-size:12px;margin-top:10px">Sistema sem movimento no mês = R$ 0 do 1%. Você paga só pelo que gera resultado.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05)">
+          <h3 class="sora" style="margin-bottom:8px">⚡ Pagamento via Pix Automático</h3>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.7">Nada de boleto, nada de cartão, nada de "esqueci de pagar". Com o Pix Automático (novo padrão do Banco Central), você <b>autoriza uma única vez</b> e o valor da associação é debitado no dia combinado, sempre com aviso prévio e confirmação no app do seu banco.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <span class="badge b-prod"><span class="dot"></span>autoriza 1× e esquece</span>
+            <span class="badge b-prod"><span class="dot"></span>aviso antes de cada cobrança</span>
+            <span class="badge b-prod"><span class="dot"></span>cancela quando quiser</span>
+            <span class="badge b-prod"><span class="dot"></span>à prova de inadimplência</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 class="sora" style="margin-bottom:10px">Histórico de faturas</h3>
+          <table id="faturasTable"></table>
+        </div>
+      </div>
+
       <!-- ===== VIEW: PLANOS (associado) ===== -->
       <div id="view-planos" class="hidden">
         <h1 class="page-title">Meu Plano</h1>
         <p class="page-sub">Associação única de R$ 9,99/mês. Por cada sistema que você escolher, paga apenas 1% do que ele movimentar — teste antes, sem fidelidade.</p>
         <div class="plan-grid" id="planGrid"></div>
+        <div class="card" style="margin-bottom:16px;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05)">
+          <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+            <div style="font-size:30px">⚡</div>
+            <div style="flex:1;min-width:240px">
+              <h3 class="sora" style="margin-bottom:6px">Como você paga — Pix Automático</h3>
+              <p style="color:var(--mut);font-size:13.5px;line-height:1.7">Você autoriza o Pix Automático uma única vez: a associação de R$ 9,99 é debitada todo mês no dia combinado, e a fatura do 1% fecha no dia 1º com aviso prévio. Sem cartão de crédito, sem boleto esquecido, sem fidelidade — cancele quando quiser direto no seu banco.</p>
+            </div>
+            <button class="btn" onclick="toast('Pix Automático: autorização simulada ✅')">Autorizar Pix Automático</button>
+          </div>
+        </div>
         <div class="adapt-box">
           <div style="flex:1;min-width:240px">
             <h3 class="sora" style="margin-bottom:6px">🧩 Adaptação sob medida</h3>
@@ -297,7 +362,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <h3 class="sora" style="margin-bottom:10px">📜 Regras do Clube</h3>
           <div style="color:var(--mut);font-size:13px;line-height:2">
             1. Crédito é emitido pela Uniger — nunca vendido por dinheiro.<br>
-            2. Crédito disponível vale 100% para plano, Plus e adaptação.<br>
+            2. Crédito disponível vale 100% para associação, uso dos sistemas e adaptação.<br>
             3. Guardado: vira <b>1,5x em 12 meses</b> ou <b>2x em 24 meses</b>, resgatável em dinheiro.<br>
             4. Cashback ganho só libera após o indicado pagar a 2ª mensalidade.<br>
             5. Regras já emitidas nunca mudam para trás.
@@ -367,29 +432,51 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         </div>
       </div>
 
+      <!-- ===== VIEW: PEDIDOS (operação) ===== -->
+      <div id="view-pedidos" class="hidden">
+        <h1 class="page-title">Pedidos de Adaptação</h1>
+        <p class="page-sub">Solicitações dos associados. Responda com orçamento fechado — o associado aprova antes de qualquer trabalho começar.</p>
+        <div class="stat-grid" id="pdStats"></div>
+        <div class="card">
+          <table id="pedidosTable"></table>
+        </div>
+      </div>
+
       <!-- ===== VIEW: ADMIN (operação) ===== -->
       <div id="view-admin" class="hidden">
         <h1 class="page-title">Administração</h1>
-        <p class="page-sub">Associados, planos e receita da plataforma.</p>
+        <p class="page-sub">Associados e receita da plataforma.</p>
         <div class="stat-grid">
-          <div class="card stat"><div class="num" style="color:#7ea6ff">2.340</div><div class="lbl">associados ativos</div></div>
-          <div class="card stat"><div class="num" style="color:var(--green)">R$ 31.4k</div><div class="lbl">receita mensal (MRR)</div></div>
-          <div class="card stat"><div class="num" style="color:var(--gold)">87</div><div class="lbl">adaptações ativas (+30%)</div></div>
-          <div class="card stat"><div class="num" style="color:var(--green)">R$ 4.120</div><div class="lbl">reserva de resgates (guardados)</div></div>
+          <div class="card stat"><div class="num" style="color:#7ea6ff" id="adAss"></div><div class="lbl">associados ativos</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)" id="adMrr"></div><div class="lbl">receita do mês (associação + 1%)</div></div>
+          <div class="card stat"><div class="num" style="color:var(--gold)" id="adAdapt"></div><div class="lbl">adaptações com orçamento aprovado</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)" id="adInad"></div><div class="lbl">inadimplência (Pix Automático)</div></div>
         </div>
-        <div class="card" style="margin-bottom:16px;border-color:rgba(37,99,235,.35);background:rgba(37,99,235,.05)">
-          <div style="font-size:12px;font-weight:700;color:#7ea6ff;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Uniger</div>
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:10px">De onde vem a receita</h3>
+          <table>
+            <thead><tr><th>Fonte</th><th style="text-align:right">Mês</th></tr></thead>
+            <tbody>
+              <tr><td>Associações (R$ 9,99 × associados)</td><td style="text-align:right" id="adRecAss"></td></tr>
+              <tr><td>1% sobre o movimento dos sistemas</td><td style="text-align:right" id="adRecPct"></td></tr>
+              <tr><td>Adaptações sob medida (orçamento fechado)</td><td style="text-align:right" id="adRecAd"></td></tr>
+              <tr><td><b>Total</b></td><td style="text-align:right;color:var(--green)"><b id="adRecTot"></b></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+          <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Uniger</div>
           <div style="font-size:13.5px;color:var(--mut)">Programa de fidelidade: cashback por indicação/fidelidade + Participação nos Resultados (1% da receita anual, em créditos). Provisionamento da reserva feito mensalmente.</div>
         </div>
         <div class="card">
           <h3 class="sora" style="margin-bottom:12px">Associados (amostra)</h3>
           <table>
-            <thead><tr><th>Associado</th><th>Plano</th><th>Apps</th><th>Adaptação</th><th>Mensalidade</th></tr></thead>
+            <thead><tr><th>Associado</th><th>Status</th><th>Sistemas ativos</th><th>Adaptação</th><th>Conta do mês</th></tr></thead>
             <tbody>
-              <tr><td>associado@email.com</td><td><span class="pill p-free">Associado</span></td><td>3 ativos</td><td>—</td><td>R$ 9,99 + 1%</td></tr>
-              <tr><td>padaria@email.com</td><td><span class="pill p-biz">Empresa</span></td><td>3/3</td><td>✓ Estoque</td><td>R$ 25,99</td></tr>
+              <tr><td>associado@email.com</td><td><span class="pill p-biz">Associado</span></td><td>3 ativos</td><td>—</td><td>R$ 9,99 + 1%</td></tr>
+              <tr><td>padaria@email.com</td><td><span class="pill p-biz">Associado</span></td><td>5 ativos</td><td>✓ Estoque</td><td>R$ 9,99 + 1%</td></tr>
               <tr><td>clinica@email.com</td><td><span class="pill p-biz">Associado</span></td><td>2 ativos</td><td>—</td><td>R$ 9,99 + 1%</td></tr>
-              <tr><td>joana@email.com</td><td><span class="pill p-free">Pessoal</span></td><td>2/3</td><td>✓ Financas</td><td>R$ 12,99</td></tr>
+              <tr><td>barbearia@email.com</td><td><span class="pill p-biz">Associado</span></td><td>4 ativos</td><td>—</td><td>R$ 9,99 + 1%</td></tr>
             </tbody>
           </table>
         </div>
@@ -574,7 +661,7 @@ const TEMPLATES = [
   {icon:'🎨',nome:'Site / Landing',desc:'Site editável gerado pelo Neovizer.'},
 ];
 const PLANS = {
-  associado:{id:'associado',nome:'Associado',preco:9.99,apps:99,pub:['ambos','empresa'],
+  associado:{id:'associado',nome:'Associado',preco:9.99,pub:['ambos','empresa'],
     nivel:'Associação R$ 9,99/mês + 1% do que cada sistema movimenta',
     perks:['Associação única: R$ 9,99/mês','Escolha livremente os sistemas que quiser','Por cada sistema: 1% do que ele movimentar','Teste no seu negócio antes de contratar, sem compromisso','Sem fidelidade — pare quando quiser','Clube Uniger: cashback, indicações e 1% anual'],
     no:[]},
@@ -582,11 +669,99 @@ const PLANS = {
 
 /* ================= ESTADO ================= */
 let profile = 'user';            // user | hibrity
-let planId = 'pessoal';          // plano do associado
+let planId = 'associado';        // plano do associado
 let myApps = ['financo','agenda','vendas'];   // apps ativos do associado
 let curFilter = 'todos';
 let selTpl = null;
 let step = 1;
+let onboarding = {abriu:false, testou:false, adaptou:false};   // passo 1 = ativou (myApps>0)
+
+/* ================= USO & FATURA (1% por movimento) ================= */
+const hashStr = s => { let h=2166136261; for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)} return h>>>0; };
+function movOf(id){ return 200 + (hashStr(id)%85) * 12; }          // movimento simulado do mês
+const USO = myApps.map(id=>({id, mov: movOf(id)}));
+const FATURAS = [
+  ['Dezembro 2026', 'R$ 9,99', 'R$ 28,40', 'R$ 38,39', 'paga via Pix Automático'],
+  ['Novembro 2026', 'R$ 9,99', 'R$ 19,10', 'R$ 29,09', 'paga via Pix Automático'],
+  ['Outubro 2026',  'R$ 9,99', 'R$ 11,75', 'R$ 21,74', 'paga via Pix Automático'],
+];
+function renderUso(){
+  const totalPct = USO.reduce((a,x)=>a+x.mov,0)*0.01;
+  document.getElementById('uTotal').textContent = brl(9.99+totalPct);
+  document.getElementById('uAssoc').textContent = brl(9.99);
+  document.getElementById('uPct').textContent = brl(totalPct);
+  document.getElementById('uMov').textContent = brl(USO.reduce((a,x)=>a+x.mov,0));
+  document.getElementById('uMes').textContent = 'Janeiro 2027';
+  document.getElementById('usoTable').innerHTML =
+    '<thead><tr><th>Sistema</th><th style="text-align:right">Movimentação do mês</th><th style="text-align:right">1%</th><th>Status</th></tr></thead><tbody>' +
+    USO.map(x=>{
+      const a = APPS.find(q=>q.id===x.id);
+      return `<tr><td>${a?a.icon+' ':''}${a?a.nome:x.id}</td><td style="text-align:right">${brl(x.mov)}</td><td style="text-align:right;color:var(--gold)">${brl(x.mov*0.01)}</td><td><span class="badge b-prod"><span class="dot"></span>no 1%</td></tr>`;
+    }).join('') +
+    `<tr><td><b>Associação</b></td><td style="text-align:right;color:var(--mut2)">—</td><td style="text-align:right">${brl(9.99)}</td><td><span class="badge b-prod"><span class="dot"></span>fixa</td></tr>` +
+    `<tr><td><b>Fatura do mês</b></td><td></td><td style="text-align:right;color:var(--green)"><b>${brl(9.99+totalPct)}</b></td><td><span class="badge b-mig"><span class="dot"></span>Pix Automático</td></tr></tbody>`;
+  document.getElementById('faturasTable').innerHTML =
+    '<thead><tr><th>Mês</th><th style="text-align:right">Associação</th><th style="text-align:right">1%</th><th style="text-align:right">Total</th><th>Pagamento</th></tr></thead><tbody>' +
+    FATURAS.map(f=>`<tr><td>${f[0]}</td><td style="text-align:right">${f[1]}</td><td style="text-align:right">${f[2]}</td><td style="text-align:right"><b>${f[3]}</b></td><td><span class="badge b-prod"><span class="dot"></span>${f[4]}</td></tr>`).join('') +
+    '</tbody>';
+}
+
+/* ================= ONBOARDING (ativação rápida) ================= */
+function obSteps(){
+  return [
+    {t:'Ative um sistema', d:'Escolha no catálogo abaixo — leva 1 clique.', done: myApps.length>0, act:null},
+    {t:'Abra o sistema', d:'Explore o protótipo funcional do que você ativou.', done: onboarding.abriu, act:'abrir'},
+    {t:'Teste no seu negócio', d:'Use por alguns dias com dados reais. Se não servir, desative.', done: onboarding.testou, act:'testar'},
+    {t:'Cresça com a gente', d:'Peça uma adaptação sob medida ou indique um amigo e ganhe R$ 10.', done: onboarding.adaptou, act:'crescer'},
+  ];
+}
+function renderOnboarding(){
+  const steps = obSteps();
+  const done = steps.filter(s=>s.done).length;
+  const card = document.getElementById('onboardCard');
+  if(done === steps.length){ card.classList.add('hidden'); return; }
+  card.classList.remove('hidden');
+  document.getElementById('onboardPct').textContent = done + '/' + steps.length + ' concluído' + (done===1?'':'s');
+  document.getElementById('obSteps').innerHTML = steps.map((s,i)=>
+    `<div class="ob-step ${s.done?'done':''}" ${s.act&&!s.done?`onclick="obAct('${s.act}')"`:''}>
+      <div class="n">${s.done?'✓':i+1}</div>
+      <div><b>${s.t}</b><span>${s.d}</span></div>
+    </div>`).join('');
+}
+function obAct(act){
+  if(act==='abrir'){ if(myApps.length) openMeuApp(myApps[0]); return; }
+  if(act==='testar'){ toast('Marcando como testado… use o sistema por alguns dias com dados reais ✅'); onboarding.testou = true; renderOnboarding(); return; }
+  if(act==='crescer'){ openAdaptacao(); return; }
+}
+
+/* ================= PEDIDOS (operação) ================= */
+const PEDIDOS = [
+  {quem:'padaria@email.com', app:'Estoque', txt:'Registrar perdas de fim de dia e alerta de validade por lote', st:'novo', orc:'—'},
+  {quem:'barbearia@email.com', app:'Agenda Beleza', txt:'Comissão por profissional dividida com o ajudante', st:'orçamento', orc:'R$ 480'},
+  {quem:'clinica@email.com', app:'Consultório', txt:'Prontuário com anexos de exames em PDF', st:'em obra', orc:'R$ 920'},
+  {quem:'loja@email.com', app:'Frente de Caixa', txt:'Integração da gaveta de dinheiro com impressora térmica', st:'entregue', orc:'R$ 1.150'},
+];
+const PD_ST = {novo:{l:'novo',c:'b-mig'}, 'orçamento':{l:'orçamento enviado',c:'b-proto'}, 'em obra':{l:'em adaptação',c:'b-gen'}, entregue:{l:'entregue',c:'b-prod'}};
+function renderPedidos(){
+  document.getElementById('pdStats').innerHTML = `
+    <div class="card stat"><div class="num" style="color:#7ea6ff">${PEDIDOS.filter(p=>p.st==='novo').length}</div><div class="lbl">novos (responder em 24h)</div></div>
+    <div class="card stat"><div class="num" style="color:var(--gold)">${PEDIDOS.filter(p=>p.st==='orçamento').length}</div><div class="lbl">aguardando aprovação do orçamento</div></div>
+    <div class="card stat"><div class="num" style="color:#c084fc">${PEDIDOS.filter(p=>p.st==='em obra').length}</div><div class="lbl">em adaptação</div></div>
+    <div class="card stat"><div class="num" style="color:var(--green)">${PEDIDOS.filter(p=>p.st==='entregue').length}</div><div class="lbl">entregues</div></div>`;
+  document.getElementById('pedidosTable').innerHTML =
+    '<thead><tr><th>Associado</th><th>Sistema</th><th>Pedido</th><th>Status</th><th style="text-align:right">Orçamento fechado</th><th></th></tr></thead><tbody>' +
+    PEDIDOS.map((p,i)=>{
+      const s = PD_ST[p.st];
+      return `<tr><td>${p.quem}</td><td>${p.app}</td><td style="max-width:280px;white-space:normal">${p.txt}</td><td><span class="badge ${s.c}"><span class="dot"></span>${s.l}</span></td><td style="text-align:right">${p.orc}</td>
+        <td>${p.st==='novo'?`<button class="btn sm gold" onclick="enviarOrcamento(${i})">Enviar orçamento</button>`:''}</td></tr>`;
+    }).join('') + '</tbody>';
+}
+function enviarOrcamento(i){
+  PEDIDOS[i].st = 'orçamento';
+  PEDIDOS[i].orc = 'R$ ' + (200 + (hashStr(PEDIDOS[i].app)%20)*50);
+  renderPedidos();
+  toast('Orçamento fechado enviado ao associado 📩');
+}
 
 /* ================= CARTEIRA (Clube Uniger) ================= */
 const WALLET = {
@@ -628,7 +803,7 @@ function openCashback(valor, motivo){
     <div style="display:grid;gap:12px;margin-top:16px">
       <div class="card clickable" style="border-color:rgba(16,185,129,.4)" onclick="usarCashback(${valor})">
         <b>Usar agora — ${brl(valor)}</b>
-        <div style="color:var(--mut);font-size:13px;margin-top:4px">Cai no saldo e vale para plano, Plus ou adaptação.</div>
+        <div style="color:var(--mut);font-size:13px;margin-top:4px">Cai no saldo e vale para associação, uso dos sistemas ou adaptação.</div>
       </div>
       <div class="card clickable" style="border-color:rgba(251,191,36,.4)" onclick="guardarCashback(${valor},1.5,12)">
         <b>Guardar e multiplicar — ${brl(valor*1.5)} em dinheiro</b>
@@ -697,11 +872,28 @@ function go(view){
   document.querySelectorAll('[id^=view-]').forEach(v=>v.classList.add('hidden'));
   document.getElementById('view-'+view).classList.remove('hidden');
   document.querySelectorAll('.nav-item[data-view]').forEach(n=>n.classList.toggle('active',n.dataset.view===view));
-  if(view==='meus') renderMeus();
+  if(view==='meus'){ renderMeus(); renderOnboarding(); }
+  if(view==='uso') renderUso();
   if(view==='planos') renderPlanos();
   if(view==='carteira') renderCarteira();
   if(view==='hub') renderHub();
   if(view==='nova') renderTemplates();
+  if(view==='pedidos') renderPedidos();
+  if(view==='admin') renderAdmin();
+}
+
+/* ================= ADMIN (operação) ================= */
+const ADMIN_MOCK = {ass:2340, pct:'R$ 18.930', adapt:'R$ 12.450', adaptn:87};
+function renderAdmin(){
+  const recAss = ADMIN_MOCK.ass * 9.99;
+  document.getElementById('adAss').textContent = ADMIN_MOCK.ass.toLocaleString('pt-BR');
+  document.getElementById('adMrr').textContent = 'R$ ' + Math.round(recAss + 18930 + 12450).toLocaleString('pt-BR');
+  document.getElementById('adAdapt').textContent = ADMIN_MOCK.adaptn;
+  document.getElementById('adInad').textContent = '0,4%';
+  document.getElementById('adRecAss').textContent = 'R$ ' + Math.round(recAss).toLocaleString('pt-BR');
+  document.getElementById('adRecPct').textContent = 'R$ 18.930';
+  document.getElementById('adRecAd').textContent = 'R$ 12.450';
+  document.getElementById('adRecTot').textContent = 'R$ ' + Math.round(recAss + 18930 + 12450).toLocaleString('pt-BR');
 }
 
 /* ================= MEUS APPS ================= */
@@ -733,27 +925,22 @@ function renderMeus(){
 }
 function addApp(id){
   if(myApps.includes(id)) return;
-  if(myApps.length >= plan().apps){
-    openLimiteModal();
-    return;
-  }
   myApps.push(id);
-  renderMeus();
-  toast('App ativado e pronto para usar ✅');
+  USO.push({id, mov: 0});
+  renderMeus(); renderOnboarding();
+  toast('Sistema ativado — teste no seu negócio sem compromisso ✅');
 }
 function removeApp(id){
   myApps = myApps.filter(x=>x!==id);
+  const i = USO.findIndex(x=>x.id===id);
+  if(i>-1) USO.splice(i,1);
   closeModal();
-  renderMeus();
-  toast('App desativado — pode reativar quando quiser');
+  renderMeus(); renderOnboarding();
+  toast('Sistema desativado — pode reativar quando quiser');
 }
 function openMeuApp(id){
   const a = APPS.find(x=>x.id===id); if(!a) return;
-  const p = plan();
-  const feats = a.features.map((f,i)=>{
-    const locked = i >= 3 && p.id === 'pessoal' || i >= 3 && p.id === 'empresa';
-    return `<div class="${locked?'lock':''}">${f}${locked?' <small>(avançado)</small>':''}</div>`;
-  }).join('');
+  onboarding.abriu = true;
   document.getElementById('modal').innerHTML = `
     <div class="modal-head">
       <div style="display:flex;gap:14px;align-items:center">
@@ -763,22 +950,12 @@ function openMeuApp(id){
       <button class="x" onclick="closeModal()">✕</button>
     </div>
     <p style="color:var(--mut);font-size:14px;line-height:1.6">${a.desc}</p>
-    <div class="feature-list">${feats}</div>
-    ${p.id==='pessoal'||p.id==='empresa' ? `<div class="locked-note">🔒 Recursos avançados disponíveis ao mudar de plano: ${a.avancado} <a href="#" onclick="event.preventDefault();closeModal();go('planos')">Ver planos →</a></div>`:''}
+    <div class="feature-list">${a.features.map(f=>`<div>${f}</div>`).join('')}</div>
+    <div class="kv"><b>Como cobra</b><span>R$ 9,99/mês (associação) + 1% do que este sistema movimentar</span></div>
     <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
       <a class="btn" href="/app/?id=${a.id}" target="_blank">Abrir protótipo funcional</a>
       <button class="btn ghost" onclick="openAdaptacao('${a.id}')">Adaptar para minha necessidade</button>
       <button class="btn ghost" onclick="removeApp('${a.id}')">Desativar</button>
-    </div>`;
-  document.getElementById('modalWrap').classList.add('show');
-}
-function openLimiteModal(){
-  document.getElementById('modal').innerHTML = `
-    <div class="modal-head"><h2>Limite de ${plan().apps} apps atingido</h2><button class="x" onclick="closeModal()">✕</button></div>
-    <p style="color:var(--mut);font-size:14px;line-height:1.7">Seu plano <b>${plan().nome}</b> permite <b>${plan().apps} apps ativos</b> com recursos básicos.<br><br>Para ativar mais apps <b>e liberar os recursos avançados</b>, mude para um plano superior — ou desative um app que não está usando.</p>
-    <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
-      <button class="btn gold" onclick="closeModal();go('planos')">Ver planos superiores</button>
-      <button class="btn ghost" onclick="closeModal()">Deixar como está</button>
     </div>`;
   document.getElementById('modalWrap').classList.add('show');
 }
@@ -834,7 +1011,9 @@ function openAdaptacao(appId){
 function enviarAdaptacao(){
   const appSel = document.getElementById('adApp');
   const nome = appSel && appSel.options[appSel.selectedIndex] ? appSel.options[appSel.selectedIndex].text : 'app';
+  onboarding.adaptou = true;
   closeModal();
+  renderOnboarding();
   toast('Solicitação enviada! Nossa equipe responde em até 24h 📩');
 }
 
