@@ -157,8 +157,11 @@ details p{color:#57534e;font-size:13.5px;line-height:1.6;margin-top:10px}
 <!-- APPS -->
 <section id="apps" class="max-w-[1100px] mx-auto px-4 py-10 sm:py-16 relative z-10">
   <div class="text-center"><span class="tag">Catálogo</span></div>
-  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Clique em um sistema para conhecê-lo</h2>
-  <p class="text-[#57534e] text-[15px] text-center max-w-[620px] mx-auto mt-3 mb-10">Tudo faz parte da mesma plataforma, organizado por setor: Essenciais (para todo negócio) + 8 setores especializados. Clique em qualquer sistema para conhecê-lo e pedir o seu.</p>
+  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">Sistemas base + módulos integráveis</h2>
+  <p class="text-[#57534e] text-[15px] text-center max-w-[640px] mx-auto mt-3 mb-6">Cada setor tem poucos sistemas fortes e dezenas de módulos que ativam junto — nada de comprar dez softwares que não se falam.</p>
+  <div class="card-tech rounded-2xl p-5 max-w-[760px] mx-auto mb-10 !bg-amber-50/60 !border-amber-200">
+    <p class="text-[13.5px] text-[#57534e] leading-relaxed text-center">🧩 <b class="text-[#1c1917]">Como funciona a conta:</b> você ativa um sistema base (ex.: <b>Agenda &amp; Atendimento</b>) e adiciona os módulos que quiser (ex.: <b>Fidelidade</b>, <b>Lembretes WhatsApp</b>, <b>Cobrança</b>). Tudo no mesmo login, uma fatura só de R$ 9,99 + 1% do que os sistemas movimentarem — módulo não é mensalidade extra.</p>
+  </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="sectorGrid"></div>
   <div id="sectorOpen" class="mt-2"></div>
 </section>
@@ -308,6 +311,39 @@ const SECTOR_OF = {
 };
 const SETORES = ['Essenciais','Saúde & Bem-estar','Beleza & Estética','Alimentação','Varejo','Serviços Técnicos','Automotivo','Educação & Esporte','Profissionais'];
 const SECTOR_ICON = {'Essenciais':'⭐','Saúde & Bem-estar':'🩺','Beleza & Estética':'💇','Alimentação':'🍽️','Varejo':'🛍️','Serviços Técnicos':'🔧','Automotivo':'🚗','Educação & Esporte':'🎓','Profissionais':'💼'};
+/* ============ SISTEMAS BASE + MÓDULOS INTEGRÁVEIS ============ */
+const CORE_NAME = {
+  agenda:'Agenda & Atendimento', vendas:'Vendas & Fidelização', financeiro:'Financeiro & Cobrança',
+  estoque:'Estoque & Caixa', pedidos:'Pedidos & Delivery', operacao:'Ordens & Operação',
+  gestao:'Gestão & Equipe', ia:'Agentes de IA',
+};
+const MODULO_DE = {
+  lembretes:'agenda', filavirtual:'agenda', nps:'agenda', consultorio:'agenda', agbeauty:'agenda', agpet:'agenda', agentagenda:'agenda',
+  catalogo:'vendas', cupons:'vendas', campanhas:'vendas', reputacao:'vendas', indicacoes:'vendas', fidelidade:'vendas', orcamentos:'vendas',
+  pagcheck:'financeiro', cobranca:'financeiro', meumei:'financeiro', socios:'financeiro', 'nfs-e':'financeiro', agentcobranca:'financeiro',
+  pdv:'estoque',
+  checklists:'operacao', frota:'operacao', routergo:'operacao',
+  tarefas:'gestao', contratosv:'gestao', documentos:'gestao', assina:'gestao', atas:'gestao', treinamentos:'gestao',
+  atendenteia:'ia', dados:'ia', conteudo:'ia',
+};
+const FUNCAO_MOD = {
+  lembretes:'agenda', fila:'agenda', reserva:'agenda', nps:'agenda', avalia:'agenda', presenca:'agenda',
+  prontuario:'agenda', receituario:'agenda', convenios:'agenda', evolucao:'agenda', 'ficha-do-cliente':'agenda', turmas:'agenda', matriculas:'agenda', 'agente-ia':'agenda',
+  crm:'vendas', 'clientes-crm':'vendas', 'clientes-vip':'vendas', catalogo:'vendas', cupons:'vendas', social:'vendas', indica:'vendas', pontos:'vendas', fidelidade:'vendas', propostas:'vendas', orcamento:'vendas', 'orcamento-tecnico':'vendas', honorarios:'vendas',
+  cobranca:'financeiro', mensal:'financeiro', assinantes:'financeiro', nf:'financeiro',
+  pdv:'estoque', caixa:'estoque', insumos:'estoque', produtos:'estoque', inventario:'estoque', compras:'estoque', pecas:'estoque',
+  delivery:'pedidos', comanda:'pedidos', 'cardapio-qr':'pedidos',
+  'ordem-de-servico':'operacao', 'ordem-mecanica':'operacao', 'agenda-tecnica':'operacao', checklist:'operacao', garantias:'operacao', 'historico-do-veiculo':'operacao', frota:'operacao', rotas:'operacao', entregas:'operacao', fretes:'operacao', avisos:'operacao',
+  contratos:'gestao', permissoes:'gestao', metas:'gestao', relatorios:'gestao', comissoes:'gestao', 'dados-ia':'gestao',
+};
+function moduloDe(a){
+  if (MODULO_DE[a.id]) return MODULO_DE[a.id];
+  if (a.id.includes('-')){
+    const f = a.id.split('-').slice(0,-1).join('-');
+    if (FUNCAO_MOD[f]) return FUNCAO_MOD[f];
+  }
+  return null;
+}
 let openSector = null;
 
 APPS.forEach(a=>{ if(SECTOR_OF[a.id]) a.cat = SECTOR_OF[a.id]; });
@@ -320,11 +356,12 @@ function sectorCount(name){
 }
 
 function card(a){
+  const mod = moduloDe(a);
   return `<div class="card-tech rounded-2xl p-5 cursor-pointer" onclick="openTrial('${a.id}')">
       <div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-[21px] mb-3">${a.icon}</div>
-      <h3 class="font-sora font-bold text-[15px]">${a.nome}${a.novo?' <span class="text-[10px] font-extrabold text-[#111] bg-amber-400 rounded-full px-2 py-0.5 align-middle">NOVO</span>':''}</h3>
+      <h3 class="font-sora font-bold text-[15px]">${a.nome}${a.novo?' <span class="text-[10px] font-extrabold text-[#111] bg-amber-400 rounded-full px-2 py-0.5 align-middle">NOVO</span>':''}${mod?' <span class="text-[10px] font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-full px-2 py-0.5 align-middle">🧩 módulo</span>':''}</h3>
       <p class="text-[#78716c] text-[12.5px] leading-relaxed mt-1.5">${a.desc}</p>
-      <div class="flex justify-between items-center mt-4 text-[12px]"><b class="text-amber-600">Conhecer este sistema</b><span class="text-[#a8a29e]">${a.pub==='empresa'?'Empresas':'Todos'}</span></div>
+      <div class="flex justify-between items-center mt-4 text-[12px]"><b class="text-amber-600">Conhecer</b><span class="text-[#a8a29e]">${mod?'módulo de '+CORE_NAME[mod]:(a.pub==='empresa'?'Empresas':'Todos')}</span></div>
     </div>`;
 }
 
@@ -332,12 +369,14 @@ function renderSectors(){
   document.getElementById('sectorGrid').innerHTML = SETORES.map(name=>{
     const c = sectorCount(name);
     const total = c.base + c.extra;
+    const all = APPS.filter(a=>a.cat===name).concat((window.APPS_EXTRA||[]).filter(a=>a.cat===name));
+    const mods = all.filter(a=>moduloDe(a)).length;
     const aberto = openSector===name;
     return `<div class="card-tech rounded-2xl p-6 text-center cursor-pointer ${aberto?'!border-amber-400':''}" onclick="toggleSector('${name}')">
       <div class="w-[52px] h-[52px] rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-[26px] mx-auto mb-3">${SECTOR_ICON[name]||'🧭'}</div>
       <h3 class="font-sora font-bold text-[15.5px]">${name}</h3>
-      <div class="text-[#78716c] text-[12.5px] mt-1.5"><b class="text-amber-600">${total}</b> apps e sistemas para este setor</div>
-      <span class="inline-block mt-3 text-amber-600 text-[12.5px] font-bold">${aberto?'Fechar ✕':'Ver apps →'}</span>
+      <div class="text-[#78716c] text-[12.5px] mt-1.5"><b class="text-amber-600">${total-mods}</b> sistemas + <b class="text-amber-600">${mods}</b> módulos integráveis</div>
+      <span class="inline-block mt-3 text-amber-600 text-[12.5px] font-bold">${aberto?'Fechar ✕':'Ver o que tem →'}</span>
     </div>`;
   }).join('');
 }
@@ -372,10 +411,12 @@ function renderOpen(){
 let trialApp = null;
 function openTrial(id){
   trialApp = id || null;
-  const a = id ? APPS.find(x=>x.id===id) : null;
+  const a = id ? APPS.concat(window.APPS_EXTRA||[]).find(x=>x.id===id) : null;
+  const mod = a ? moduloDe(a) : null;
   document.getElementById('modal').innerHTML = `
     <button class="x" onclick="closeModal()">✕</button>
     ${a ? `<h3>${a.icon} ${a.nome}</h3>
+      ${mod?`<div class="desc" style="margin-bottom:10px">🧩 Este é um <b>módulo integrável do sistema ${CORE_NAME[mod]}</b> — ativa junto, no mesmo login, sem instalar nada à parte.</div>`:''}
       <div class="proto-msg">🧪 Eu sou um protótipo de um produto real, pronto para ser adaptado à sua necessidade.</div>
       <a class="btn full" style="margin-bottom:12px" href="/app/?id=${a.id}" target="_blank">▶ Abrir protótipo funcional</a>
       <div class="desc">Gostou? Deixe seu contato que adaptamos e liberamos um teste para o seu negócio:</div>`
