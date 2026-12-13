@@ -230,6 +230,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         <div class="section">Operação Uniger</div>
         <div class="nav-item" data-view="hub" onclick="go('hub')">🗂️ Hub de Aplicações</div>
         <div class="nav-item" data-view="nova" onclick="go('nova')">✨ Nova Aplicação</div>
+        <div class="nav-item" data-view="parceiros" onclick="go('parceiros')">🤝 Rede de Parceiros</div>
         <div class="nav-item" data-view="pedidos" onclick="go('pedidos')">📥 Pedidos de Adaptação</div>
         <div class="nav-item" data-view="admin" onclick="go('admin')">🛡️ Administração</div>
         <div class="divider"></div>
@@ -316,6 +317,17 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
             <span class="badge b-prod"><span class="dot"></span>aviso antes de cada cobrança</span>
             <span class="badge b-prod"><span class="dot"></span>cancela quando quiser</span>
             <span class="badge b-prod"><span class="dot"></span>à prova de inadimplência</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;border-color:rgba(37,99,235,.35);background:rgba(37,99,235,.05)">
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+            <div style="font-size:28px">💳</div>
+            <div style="flex:1;min-width:240px">
+              <h3 class="sora" style="margin-bottom:4px">Uniger Pay — em breve</h3>
+              <p style="color:var(--mut);font-size:13px;line-height:1.6">Receba os pagamentos do seu negócio direto dentro do sistema: Pix na hora, taxa já incluída no 1%, e o movimento registrado automaticamente — sua fatura fica sempre certeira, sem digitar nada.</p>
+            </div>
+            <span class="badge b-gen"><span class="dot"></span>em breve</span>
           </div>
         </div>
 
@@ -461,13 +473,35 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
         </div>
       </div>
 
+      <!-- ===== VIEW: PARCEIROS (operação) ===== -->
+      <div id="view-parceiros" class="hidden">
+        <h1 class="page-title">Rede de Parceiros</h1>
+        <p class="page-sub">A capacidade de entrega da Uniger cresce com a rede, não com a folha de pagamento. O associado pede a adaptação, a Uniger fecha o orçamento e um parceiro certificado executa — a plataforma fica com <b>30% de cada obra</b>.</p>
+        <div class="stat-grid" id="pcStats"></div>
+        <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+          <h3 class="sora" style="margin-bottom:8px">Como a máquina gira</h3>
+          <div style="color:var(--mut);font-size:13.5px;line-height:2">
+            1. Associado solicita adaptação → orçamento <b>fechado antes</b>.<br>
+            2. Uniger designa a um parceiro certificado da especialidade certa.<br>
+            3. Parceiro entrega com padrão Uniger (prazo, qualidade, suporte).<br>
+            4. Faturamento: <b>70% parceiro · 30% Uniger</b> — sem custo fixo para a plataforma.
+          </div>
+        </div>
+        <div class="card">
+          <h3 class="sora" style="margin-bottom:12px">Parceiros certificados (amostra)</h3>
+          <table id="pcTable"></table>
+        </div>
+      </div>
+
       <!-- ===== VIEW: PEDIDOS (operação) ===== -->
       <div id="view-pedidos" class="hidden">
         <h1 class="page-title">Pedidos de Adaptação</h1>
         <p class="page-sub">Solicitações dos associados. Responda com orçamento fechado — o associado aprova antes de qualquer trabalho começar.</p>
         <div class="stat-grid" id="pdStats"></div>
         <div class="card">
+          <h3 class="sora" style="margin-bottom:12px">Fila de pedidos</h3>
           <table id="pedidosTable"></table>
+          <p style="color:var(--mut2);font-size:12px;margin-top:10px">Pedidos aprovados são designados a um parceiro certificado da <a href="#" onclick="event.preventDefault();go('parceiros')" style="color:var(--gold)">Rede de Parceiros</a> — a Uniger executa escala pela rede e retém 30% de cada obra.</p>
         </div>
       </div>
 
@@ -488,7 +522,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
             <tbody>
               <tr><td>Associações (R$ 9,99 × associados)</td><td style="text-align:right" id="adRecAss"></td></tr>
               <tr><td>1% sobre o movimento dos sistemas</td><td style="text-align:right" id="adRecPct"></td></tr>
-              <tr><td>Adaptações sob medida (orçamento fechado)</td><td style="text-align:right" id="adRecAd"></td></tr>
+              <tr><td>Marketplace de parceiros (30% das adaptações)</td><td style="text-align:right" id="adRecMkt"></td></tr>
               <tr><td><b>Receita total</b></td><td style="text-align:right;color:var(--green)"><b id="adRecTot"></b></td></tr>
               <tr><td>Custos (infra, equipe, suporte, Clube)</td><td style="text-align:right;color:var(--mut)" id="adRecCust"></td></tr>
               <tr><td><b>Margem</b></td><td style="text-align:right;color:var(--gold)"><b id="adRecMarg"></b></td></tr>
@@ -500,6 +534,19 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <div class="card stat"><div class="num" style="color:#7ea6ff">68%</div><div class="lbl">ativação — associados que ativaram 1+ sistema na 1ª semana</div></div>
           <div class="card stat"><div class="num" style="color:var(--gold)">R$ 384</div><div class="lbl">LTV médio por associado</div></div>
           <div class="card stat"><div class="num" style="color:var(--green)">72</div><div class="lbl">NPS — associados que indicariam</div></div>
+        </div>
+        <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
+          <h3 class="sora" style="margin-bottom:6px">🦄 A Trilha do Unicórnio — norte da operação</h3>
+          <p style="color:var(--mut);font-size:13px;line-height:1.6;margin-bottom:10px">Receita média de <b>R$ 720/ano por associado</b> (associação + 1%). Avaliação de SaaS de alto crescimento ≈ 10× o ARR. A conta até o bilhão:</p>
+          <table>
+            <thead><tr><th>Marco</th><th style="text-align:right">Associados</th><th style="text-align:right">ARR</th><th>Fase</th></tr></thead>
+            <tbody>
+              <tr><td><b>Hoje</b></td><td style="text-align:right">2.340</td><td style="text-align:right">R$ 820 mil</td><td><span class="badge b-prod"><span class="dot"></span>tração — provar que o negócio pequeno fica</span></td></tr>
+              <tr><td>Validação</td><td style="text-align:right">10 mil</td><td style="text-align:right">R$ 7 milhões</td><td><span class="badge b-mig"><span class="dot"></span>Semente — 1% de uma cidade-polo</span></td></tr>
+              <tr><td>Escala</td><td style="text-align:right">100 mil</td><td style="text-align:right">R$ 70 milhões</td><td><span class="badge b-gen"><span class="dot"></span>Série A — rede de parceiros nacional + Uniger Pay</span></td></tr>
+              <tr><td><b>Unicórnio</b></td><td style="text-align:right"><b>700 mil</b></td><td style="text-align:right"><b>R$ 500 milhões</b></td><td><span class="badge b-proto"><span class="dot"></span>~7% das MEIs do Brasil — LatAm em seguida</span></td></tr>
+            </tbody>
+          </table>
         </div>
         <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
           <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Uniger</div>
@@ -927,11 +974,36 @@ function go(view){
   if(view==='admin') renderAdmin();
 }
 
+/* ================= PARCEIROS (marketplace de adaptações) ================= */
+const PARCEIROS = [
+  {nome:'Studio Código Norte', esp:'ERP, estoque e PDV', jobs:23, nota:'4.9', st:'ativo'},
+  {nome:'Mariana Souza (dev)', esp:'Agenda, beleza e pet', jobs:18, nota:'4.8', st:'ativo'},
+  {nome:'Agência Pixol', esp:'Sites e catálogos', jobs:15, nota:'4.7', st:'ativo'},
+  {nome:'Carlos Lima (dev)', esp:'Fiscal e NFS-e', jobs:11, nota:'4.9', st:'ativo'},
+  {nome:'Ateliê Mobile', esp:'Apps e entregas', jobs:9, nota:'4.6', st:'em prova'},
+];
+const PC_ST = {ativo:{l:'certificado',c:'b-prod'}, 'em prova':{l:'em prova',c:'b-mig'}};
+function renderParceiros(){
+  const gmv = 46200, comissao = gmv*0.30;
+  document.getElementById('pcStats').innerHTML = `
+    <div class="card stat"><div class="num" style="color:#7ea6ff">${PARCEIROS.length}</div><div class="lbl">parceiros na amostra (rede: 12 ativos)</div></div>
+    <div class="card stat"><div class="num">31</div><div class="lbl">adaptações entregues no mês</div></div>
+    <div class="card stat"><div class="num" style="color:var(--green)">${brl(gmv)}</div><div class="lbl">movimentado pela rede (GMV)</div></div>
+    <div class="card stat"><div class="num" style="color:var(--gold)">${brl(comissao)}</div><div class="lbl">comissão Uniger (30%) — sem custo fixo</div></div>`;
+  document.getElementById('pcTable').innerHTML =
+    '<thead><tr><th>Parceiro</th><th>Especialidade</th><th style="text-align:right">Jobs</th><th style="text-align:right">Nota</th><th>Status</th></tr></thead><tbody>' +
+    PARCEIROS.map(p=>{
+      const s = PC_ST[p.st];
+      return `<tr><td>${p.nome}</td><td>${p.esp}</td><td style="text-align:right">${p.jobs}</td><td style="text-align:right">⭐ ${p.nota}</td><td><span class="badge ${s.c}"><span class="dot"></span>${s.l}</span></td></tr>`;
+    }).join('') + '</tbody>';
+}
+
 /* ================= ADMIN (operação) ================= */
 const ADMIN_MOCK = {ass:2340, pct:'R$ 18.930', adapt:'R$ 12.450', adaptn:87};
 function renderAdmin(){
   const recAss = ADMIN_MOCK.ass * 9.99;
-  const tot = recAss + 18930 + 12450;
+  const mkt = 13860;
+  const tot = recAss + 18930 + mkt;
   const cust = Math.round(tot * 0.38);
   document.getElementById('adAss').textContent = ADMIN_MOCK.ass.toLocaleString('pt-BR');
   document.getElementById('adMrr').textContent = 'R$ ' + Math.round(tot).toLocaleString('pt-BR');
@@ -939,7 +1011,7 @@ function renderAdmin(){
   document.getElementById('adInad').textContent = '0,4%';
   document.getElementById('adRecAss').textContent = 'R$ ' + Math.round(recAss).toLocaleString('pt-BR');
   document.getElementById('adRecPct').textContent = 'R$ 18.930';
-  document.getElementById('adRecAd').textContent = 'R$ 12.450';
+  document.getElementById('adRecMkt').textContent = 'R$ ' + mkt.toLocaleString('pt-BR');
   document.getElementById('adRecTot').textContent = 'R$ ' + Math.round(tot).toLocaleString('pt-BR');
   document.getElementById('adRecCust').textContent = '− R$ ' + cust.toLocaleString('pt-BR');
   document.getElementById('adRecMarg').textContent = 'R$ ' + Math.round(tot-cust).toLocaleString('pt-BR') + ' (' + Math.round((tot-cust)/tot*100) + '%)';
