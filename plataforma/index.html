@@ -190,6 +190,11 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
       <option value="hibrity">Operação Uniger (interno)</option>
     </select>
     <button class="btn full" onclick="doLogin()">Entrar na plataforma</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:14px">
+      <span class="badge b-prod"><span class="dot"></span>sem cartão de crédito</span>
+      <span class="badge b-prod"><span class="dot"></span>Pix Automático</span>
+      <span class="badge b-prod"><span class="dot"></span>cancele quando quiser</span>
+    </div>
     <p style="text-align:center;color:var(--mut2);font-size:11px;margin-top:18px">Protótipo — autenticação simulada, pronta para plugar no Supabase Auth</p>
   </div>
 </div>
@@ -254,6 +259,7 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <div class="card stat"><div class="num" id="stAtivos"></div><div class="lbl">apps ativos</div></div>
           <div class="card stat"><div class="num" style="color:var(--green)" id="stDisp"></div><div class="lbl">disponíveis para ativar</div></div>
           <div class="card stat"><div class="num" style="color:var(--gold)" id="stPlano"></div><div class="lbl" id="stPlanoLbl"></div></div>
+          <div class="card stat clickable" onclick="go('uso')" style="cursor:pointer"><div class="num" style="color:var(--gold)" id="stNext"></div><div class="lbl">próxima cobrança · dia 5 · Pix Automático — ver detalhes</div></div>
         </div>
         <h3 class="sora" style="margin:4px 0 12px">Ativos</h3>
         <div class="myGrid" id="myGrid"></div>
@@ -264,12 +270,12 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
       <!-- ===== VIEW: USO & FATURA (associado) ===== -->
       <div id="view-uso" class="hidden">
         <h1 class="page-title">Uso & Fatura</h1>
-        <p class="page-sub">Você paga a associação de R$ 9,99/mês + 1% do que cada sistema movimentar. Tudo aberto aqui, sem letra miúda.</p>
+        <p class="page-sub">Você paga a associação de R$ 9,99/mês + 1% do que cada sistema movimentar — e a porcentagem <b>diminui conforme seu negócio cresce</b>. Tudo aberto aqui, sem letra miúda.</p>
 
         <div class="stat-grid">
           <div class="card stat"><div class="num" style="color:var(--gold)" id="uTotal"></div><div class="lbl">fatura deste mês (estimada)</div></div>
           <div class="card stat"><div class="num" id="uAssoc"></div><div class="lbl">associação fixa</div></div>
-          <div class="card stat"><div class="num" style="color:var(--green)" id="uPct"></div><div class="lbl">1% sobre o movimento</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)" id="uPct"></div><div class="lbl" id="uPctLbl">1% sobre o movimento</div></div>
           <div class="card stat"><div class="num" style="color:#7ea6ff" id="uMov"></div><div class="lbl">movimentado pelos sistemas</div></div>
         </div>
 
@@ -277,6 +283,29 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <h3 class="sora" style="margin-bottom:10px">Movimentação por sistema — <span id="uMes"></span></h3>
           <table id="usoTable"></table>
           <p style="color:var(--mut2);font-size:12px;margin-top:10px">Sistema sem movimento no mês = R$ 0 do 1%. Você paga só pelo que gera resultado.</p>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <h3 class="sora" style="margin-bottom:8px">📐 O que conta como movimentação</h3>
+          <p style="color:var(--mut);font-size:13.5px;line-height:1.7">Movimentação é <b>a soma de vendas e pagamentos registrados dentro do sistema no mês</b> — nada fora dele entra na conta. Sem letra miúda:</p>
+          <table style="margin-top:8px">
+            <thead><tr><th>Exemplo</th><th style="text-align:right">Moveu no mês</th><th style="text-align:right">Pagou pelo sistema</th></tr></thead>
+            <tbody>
+              <tr><td>Salão de beleza (Agenda Beleza)</td><td style="text-align:right">R$ 3.000</td><td style="text-align:right">R$ 30,00</td></tr>
+              <tr><td>Padaria (Frente de Caixa + Estoque)</td><td style="text-align:right">R$ 20.000</td><td style="text-align:right">R$ 200,00</td></tr>
+              <tr><td>Distribuidora (vários sistemas)</td><td style="text-align:right">R$ 300.000</td><td style="text-align:right;color:var(--green)"><b>R$ 1.800 (0,6%)</b></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05)">
+          <h3 class="sora" style="margin-bottom:8px">📈 Quanto mais você cresce, menos paga proporcionalmente</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <span class="badge b-prod"><span class="dot"></span>até R$ 50 mil/mês → 1%</span>
+            <span class="badge b-prod"><span class="dot"></span>de R$ 50 mil a R$ 200 mil → 0,8%</span>
+            <span class="badge b-prod"><span class="dot"></span>acima de R$ 200 mil → 0,6%</span>
+          </div>
+          <p style="color:var(--mut);font-size:12.5px;margin-top:10px">A faixa é calculada sobre a soma de todos os seus sistemas. Concorrente cobra mensalidade fixa crescente; aqui o custo acompanha o seu resultado — e vira desconto quando você escala.</p>
         </div>
 
         <div class="card" style="margin-bottom:16px;border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.05)">
@@ -453,16 +482,24 @@ td{padding:11px 10px;border-bottom:1px solid rgba(255,255,255,.05)}
           <div class="card stat"><div class="num" style="color:var(--green)" id="adInad"></div><div class="lbl">inadimplência (Pix Automático)</div></div>
         </div>
         <div class="card" style="margin-bottom:16px">
-          <h3 class="sora" style="margin-bottom:10px">De onde vem a receita</h3>
+          <h3 class="sora" style="margin-bottom:10px">De onde vem a receita — e o que sobra</h3>
           <table>
             <thead><tr><th>Fonte</th><th style="text-align:right">Mês</th></tr></thead>
             <tbody>
               <tr><td>Associações (R$ 9,99 × associados)</td><td style="text-align:right" id="adRecAss"></td></tr>
               <tr><td>1% sobre o movimento dos sistemas</td><td style="text-align:right" id="adRecPct"></td></tr>
               <tr><td>Adaptações sob medida (orçamento fechado)</td><td style="text-align:right" id="adRecAd"></td></tr>
-              <tr><td><b>Total</b></td><td style="text-align:right;color:var(--green)"><b id="adRecTot"></b></td></tr>
+              <tr><td><b>Receita total</b></td><td style="text-align:right;color:var(--green)"><b id="adRecTot"></b></td></tr>
+              <tr><td>Custos (infra, equipe, suporte, Clube)</td><td style="text-align:right;color:var(--mut)" id="adRecCust"></td></tr>
+              <tr><td><b>Margem</b></td><td style="text-align:right;color:var(--gold)"><b id="adRecMarg"></b></td></tr>
             </tbody>
           </table>
+        </div>
+        <div class="stat-grid" style="margin-bottom:16px">
+          <div class="card stat"><div class="num" style="color:var(--green)">3,2%</div><div class="lbl">churn mensal (meta: abaixo de 5%)</div></div>
+          <div class="card stat"><div class="num" style="color:#7ea6ff">68%</div><div class="lbl">ativação — associados que ativaram 1+ sistema na 1ª semana</div></div>
+          <div class="card stat"><div class="num" style="color:var(--gold)">R$ 384</div><div class="lbl">LTV médio por associado</div></div>
+          <div class="card stat"><div class="num" style="color:var(--green)">72</div><div class="lbl">NPS — associados que indicariam</div></div>
         </div>
         <div class="card" style="margin-bottom:16px;border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.05)">
           <div style="font-size:12px;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px">Clube Uniger</div>
@@ -685,21 +722,29 @@ const FATURAS = [
   ['Novembro 2026', 'R$ 9,99', 'R$ 19,10', 'R$ 29,09', 'paga via Pix Automático'],
   ['Outubro 2026',  'R$ 9,99', 'R$ 11,75', 'R$ 21,74', 'paga via Pix Automático'],
 ];
+function rateFor(total){ return total >= 200000 ? 0.006 : total >= 50000 ? 0.008 : 0.01; }
+function faturaEstimada(){
+  const mov = USO.reduce((a,x)=>a+x.mov,0);
+  return 9.99 + mov * rateFor(mov);
+}
 function renderUso(){
-  const totalPct = USO.reduce((a,x)=>a+x.mov,0)*0.01;
+  const totalMov = USO.reduce((a,x)=>a+x.mov,0);
+  const rate = rateFor(totalMov);
+  const totalPct = totalMov * rate;
   document.getElementById('uTotal').textContent = brl(9.99+totalPct);
   document.getElementById('uAssoc').textContent = brl(9.99);
   document.getElementById('uPct').textContent = brl(totalPct);
-  document.getElementById('uMov').textContent = brl(USO.reduce((a,x)=>a+x.mov,0));
+  document.getElementById('uPctLbl').textContent = (rate*100).toLocaleString('pt-BR') + '% sobre o movimento' + (rate<0.01 ? ' — desconto por volume aplicado 🎉' : '');
+  document.getElementById('uMov').textContent = brl(totalMov);
   document.getElementById('uMes').textContent = 'Janeiro 2027';
   document.getElementById('usoTable').innerHTML =
-    '<thead><tr><th>Sistema</th><th style="text-align:right">Movimentação do mês</th><th style="text-align:right">1%</th><th>Status</th></tr></thead><tbody>' +
+    '<thead><tr><th>Sistema</th><th style="text-align:right">Movimentação do mês</th><th style="text-align:right">Taxa</th><th style="text-align:right">A pagar</th><th>Status</th></tr></thead><tbody>' +
     USO.map(x=>{
       const a = APPS.find(q=>q.id===x.id);
-      return `<tr><td>${a?a.icon+' ':''}${a?a.nome:x.id}</td><td style="text-align:right">${brl(x.mov)}</td><td style="text-align:right;color:var(--gold)">${brl(x.mov*0.01)}</td><td><span class="badge b-prod"><span class="dot"></span>no 1%</td></tr>`;
+      return `<tr><td>${a?a.icon+' ':''}${a?a.nome:x.id}</td><td style="text-align:right">${brl(x.mov)}</td><td style="text-align:right;color:var(--mut2)">${(rate*100).toLocaleString('pt-BR')}%</td><td style="text-align:right;color:var(--gold)">${brl(x.mov*rate)}</td><td><span class="badge b-prod"><span class="dot"></span>no 1%</td></tr>`;
     }).join('') +
-    `<tr><td><b>Associação</b></td><td style="text-align:right;color:var(--mut2)">—</td><td style="text-align:right">${brl(9.99)}</td><td><span class="badge b-prod"><span class="dot"></span>fixa</td></tr>` +
-    `<tr><td><b>Fatura do mês</b></td><td></td><td style="text-align:right;color:var(--green)"><b>${brl(9.99+totalPct)}</b></td><td><span class="badge b-mig"><span class="dot"></span>Pix Automático</td></tr></tbody>`;
+    `<tr><td><b>Associação</b></td><td style="text-align:right;color:var(--mut2)">—</td><td></td><td style="text-align:right">${brl(9.99)}</td><td><span class="badge b-prod"><span class="dot"></span>fixa</td></tr>` +
+    `<tr><td><b>Fatura do mês</b>${rate<0.01?' <span class="badge b-prod" style="margin-left:6px"><span class="dot"></span>desconto por volume</span>':''}</td><td></td><td></td><td style="text-align:right;color:var(--green)"><b>${brl(9.99+totalPct)}</b></td><td><span class="badge b-mig"><span class="dot"></span>Pix Automático</td></tr></tbody>`;
   document.getElementById('faturasTable').innerHTML =
     '<thead><tr><th>Mês</th><th style="text-align:right">Associação</th><th style="text-align:right">1%</th><th style="text-align:right">Total</th><th>Pagamento</th></tr></thead><tbody>' +
     FATURAS.map(f=>`<tr><td>${f[0]}</td><td style="text-align:right">${f[1]}</td><td style="text-align:right">${f[2]}</td><td style="text-align:right"><b>${f[3]}</b></td><td><span class="badge b-prod"><span class="dot"></span>${f[4]}</td></tr>`).join('') +
@@ -886,14 +931,18 @@ function go(view){
 const ADMIN_MOCK = {ass:2340, pct:'R$ 18.930', adapt:'R$ 12.450', adaptn:87};
 function renderAdmin(){
   const recAss = ADMIN_MOCK.ass * 9.99;
+  const tot = recAss + 18930 + 12450;
+  const cust = Math.round(tot * 0.38);
   document.getElementById('adAss').textContent = ADMIN_MOCK.ass.toLocaleString('pt-BR');
-  document.getElementById('adMrr').textContent = 'R$ ' + Math.round(recAss + 18930 + 12450).toLocaleString('pt-BR');
+  document.getElementById('adMrr').textContent = 'R$ ' + Math.round(tot).toLocaleString('pt-BR');
   document.getElementById('adAdapt').textContent = ADMIN_MOCK.adaptn;
   document.getElementById('adInad').textContent = '0,4%';
   document.getElementById('adRecAss').textContent = 'R$ ' + Math.round(recAss).toLocaleString('pt-BR');
   document.getElementById('adRecPct').textContent = 'R$ 18.930';
   document.getElementById('adRecAd').textContent = 'R$ 12.450';
-  document.getElementById('adRecTot').textContent = 'R$ ' + Math.round(recAss + 18930 + 12450).toLocaleString('pt-BR');
+  document.getElementById('adRecTot').textContent = 'R$ ' + Math.round(tot).toLocaleString('pt-BR');
+  document.getElementById('adRecCust').textContent = '− R$ ' + cust.toLocaleString('pt-BR');
+  document.getElementById('adRecMarg').textContent = 'R$ ' + Math.round(tot-cust).toLocaleString('pt-BR') + ' (' + Math.round((tot-cust)/tot*100) + '%)';
 }
 
 /* ================= MEUS APPS ================= */
@@ -906,6 +955,7 @@ function renderMeus(){
   document.getElementById('stDisp').textContent = catalogForMe().length - myApps.length;
   document.getElementById('stPlano').textContent = p.nome;
   document.getElementById('stPlanoLbl').textContent = brl(p.preco) + '/mês · ' + p.nivel.toLowerCase();
+  document.getElementById('stNext').textContent = brl(faturaEstimada());
   const ativos = myApps.map(id=>APPS.find(a=>a.id===id)).filter(Boolean);
   document.getElementById('myGrid').innerHTML = ativos.map(a=>
     `<div class="card clickable app-card" onclick="openMeuApp('${a.id}')">
@@ -951,7 +1001,7 @@ function openMeuApp(id){
     </div>
     <p style="color:var(--mut);font-size:14px;line-height:1.6">${a.desc}</p>
     <div class="feature-list">${a.features.map(f=>`<div>${f}</div>`).join('')}</div>
-    <div class="kv"><b>Como cobra</b><span>R$ 9,99/mês (associação) + 1% do que este sistema movimentar</span></div>
+    <div class="kv"><b>Como cobra</b><span>R$ 9,99/mês (associação) + 1% do que este sistema movimentar — menos conforme o volume cresce</span></div>
     <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap">
       <a class="btn" href="/app/?id=${a.id}" target="_blank">Abrir protótipo funcional</a>
       <button class="btn ghost" onclick="openAdaptacao('${a.id}')">Adaptar para minha necessidade</button>
