@@ -69,7 +69,7 @@ details p{color:#57534e;font-size:13.5px;line-height:1.6;margin-top:10px}
 <!-- HERO -->
 <section class="relative z-10 pt-12 sm:pt-20 pb-6 px-4">
   <div class="max-w-[1100px] mx-auto text-center">
-    <span class="tag">20 super sistemas · 2.000 recursos e módulos</span>
+    <span class="tag">10 super sistemas · 2.000 recursos e módulos</span>
     <h1 class="font-sora font-black tracking-tight text-[34px] sm:text-[56px] leading-[1.08] mt-6 max-w-[860px] mx-auto">O sistema do seu negócio,<br class="hidden sm:block"> <span class="gradient-text">sem mensalidade fixa</span></h1>
     <p class="text-[#57534e] text-[16px] sm:text-[18px] max-w-[640px] mx-auto mt-5 leading-relaxed">Escolha entre milhares de apps e sistemas prontos para o seu ramo, teste no seu negócio e pague só <b class="text-[#1c1917]">1% do que eles movimentarem</b> — mais a associação de R$ 9,99/mês. Sem fidelidade.</p>
     <div class="flex flex-wrap justify-center gap-3 mt-8">
@@ -121,7 +121,7 @@ details p{color:#57534e;font-size:13.5px;line-height:1.6;margin-top:10px}
   <!-- NÚMEROS -->
   <div class="max-w-[900px] mx-auto mt-10 px-2">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-      <div class="text-center py-4"><div class="font-sora font-black text-[26px] sm:text-[30px]">20</div><div class="text-[12px] text-[#78716c] font-semibold">super sistemas completos</div></div>
+      <div class="text-center py-4"><div class="font-sora font-black text-[26px] sm:text-[30px]">10</div><div class="text-[12px] text-[#78716c] font-semibold">super sistemas completos</div></div>
       <div class="text-center py-4"><div class="font-sora font-black text-[26px] sm:text-[30px]">2.000</div><div class="text-[12px] text-[#78716c] font-semibold">recursos e módulos</div></div>
       <div class="text-center py-4"><div class="font-sora font-black text-[26px] sm:text-[30px]">1</div><div class="text-[12px] text-[#78716c] font-semibold">login para tudo</div></div>
       <div class="text-center py-4"><div class="font-sora font-black text-[26px] sm:text-[30px] text-amber-600">1%</div><div class="text-[12px] text-[#78716c] font-semibold">só do que movimentar</div></div>
@@ -157,10 +157,10 @@ details p{color:#57534e;font-size:13.5px;line-height:1.6;margin-top:10px}
 <!-- APPS -->
 <section id="apps" class="max-w-[1100px] mx-auto px-4 py-10 sm:py-16 relative z-10">
   <div class="text-center"><span class="tag">Catálogo</span></div>
-  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">20 super sistemas. Nada de mil peças soltas.</h2>
+  <h2 class="font-sora font-extrabold text-2xl sm:text-[34px] tracking-tight text-center mt-3">10 super sistemas. Nada de mil peças soltas.</h2>
   <p class="text-[#57534e] text-[15px] text-center max-w-[640px] mx-auto mt-3 mb-6">10 valem para qualquer negócio e 10 dominam um ramo de ponta a ponta. Cada um reúne o sistema, os módulos e as especializações do nicho — você ativa o que precisar.</p>
   <div class="card-tech rounded-2xl p-5 max-w-[760px] mx-auto mb-10 !bg-amber-50/60 !border-amber-200">
-    <p class="text-[13.5px] text-[#57534e] leading-relaxed text-center">🧩 <b class="text-[#1c1917]">Como funciona a conta:</b> escolha seu super sistema (ex.: <b>Beleza &amp; Estética</b>), ative o sistema e os módulos que quiser (agenda, comissões, fidelidade, caixa…). Tudo no mesmo login, uma fatura só de R$ 9,99 + 1% do que os sistemas movimentarem — módulo não é mensalidade extra.</p>
+    <p class="text-[13.5px] text-[#57534e] leading-relaxed text-center">🧩 <b class="text-[#1c1917]">Como funciona a conta:</b> escolha seu super sistema (ex.: <b>Agenda &amp; Atendimento</b>), ative o sistema e os módulos que quiser (agenda, cobrança, fidelidade, caixa…). Tudo no mesmo login, uma fatura só de R$ 9,99 + 1% do que os sistemas movimentarem — módulo não é mensalidade extra.</p>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="sectorGrid"></div>
   <div id="sectorOpen" class="mt-2"></div>
@@ -344,7 +344,7 @@ function moduloDe(a){
   }
   return null;
 }
-/* ============ 20 SUPER SISTEMAS ============ */
+/* ============ 10 SUPER SISTEMAS ============ */
 const SUPERS = [
   {id:'agenda',icon:'📅',nome:'Agenda & Atendimento',kind:'qualquer',desc:'Agenda, clientes, fila e lembretes para qualquer negócio que atende pessoas.'},
   {id:'vendas',icon:'🛒',nome:'Vendas & Fidelização',kind:'qualquer',desc:'CRM, orçamentos, catálogo, fidelidade e cupons para vender mais e trazer de volta.'},
@@ -356,29 +356,19 @@ const SUPERS = [
   {id:'documentos',icon:'✍️',nome:'Documentos & Contratos',kind:'qualquer',desc:'Contratos com assinatura digital, licenças e alertas de vencimento.'},
   {id:'site',icon:'🎨',nome:'Site & Presença Digital',kind:'qualquer',desc:'Site editável da sua empresa, publicado em minutos.'},
   {id:'ia',icon:'🤖',nome:'Agentes de IA',kind:'qualquer',desc:'Atendente, agendamento e cobrança 24h no WhatsApp com IA.'},
-  {id:'beleza',icon:'💇',nome:'Beleza & Estética',kind:'ramo',desc:'Salão, barbearia, nail, spa: comissões, pacotes, comanda e fidelidade.'},
-  {id:'saude',icon:'🩺',nome:'Saúde & Clínicas',kind:'ramo',desc:'Clínicas e consultórios: prontuário, receituário e convênios.'},
-  {id:'pet',icon:'🐶',nome:'Pet',kind:'ramo',desc:'Banho e tosa, veterinária e pet shop: agenda, ficha do animal e vacinas.'},
-  {id:'food',icon:'🍽️',nome:'Alimentação & Delivery',kind:'ramo',desc:'Padaria, pizza, café: comanda, cardápio QR, delivery e insumos.'},
-  {id:'varejo',icon:'🛍️',nome:'Varejo & Moda',kind:'ramo',desc:'Roupa, ótica, celular, perfumaria: grade, caixa e fidelidade.'},
-  {id:'tecnicos',icon:'🪛',nome:'Serviços Técnicos',kind:'ramo',desc:'Elétrica, hidráulica, marcenaria, ar-condicionado: orçamento e OS técnica.'},
-  {id:'automotivo',icon:'🚗',nome:'Automotivo',kind:'ramo',desc:'Oficina, autocenter, lava-jato: OS mecânica, peças e frota.'},
-  {id:'educacao',icon:'🎓',nome:'Educação & Esporte',kind:'ramo',desc:'Academia, cursos, aulas: matrículas, turmas, presença e evolução.'},
-  {id:'profissionais',icon:'💼',nome:'Escritórios & Profissionais',kind:'ramo',desc:'Advocacia, contabilidade, consultoria: honorários, prazos e propostas.'},
-  {id:'comunidade',icon:'🏘️',nome:'Comunidade & Coletivos',kind:'ramo',desc:'Igreja, condomínio, associação: membros, eventos e mensalidades.'},
 ];
 const SUPER_BY_ID = Object.fromEntries(SUPERS.map(s=>[s.id,s]));
 const SUPER_BASE = {
   financo:'financeiro',pagcheck:'financeiro',cobranca:'financeiro',meumei:'financeiro',socios:'financeiro','nfs-e':'financeiro',
-  agenda:'agenda',lembretes:'agenda',filavirtual:'agenda',consultorio:'saude',agpet:'pet',agbeauty:'beleza',agentagenda:'ia',
+  agenda:'agenda',lembretes:'agenda',filavirtual:'agenda',consultorio:'agenda',agpet:'agenda',agbeauty:'agenda',agentagenda:'ia',
   vendas:'vendas',cupons:'vendas',fidelidade:'vendas',indicacoes:'vendas',orcamentos:'vendas',
   campanhas:'marketing',reputacao:'marketing',nps:'marketing',conteudo:'marketing',catalogo:'site',
-  gesto:'estoque',pdv:'estoque',anote:'food',
+  gesto:'estoque',pdv:'estoque',anote:'estoque',
   routergo:'operacao',os:'operacao',manutencao:'operacao',checklists:'operacao',
   equipe:'gestao',tarefas:'gestao',atas:'gestao',treinamentos:'gestao',
   contratosv:'documentos',assina:'documentos',documentos:'documentos',portalsite:'site',
-  imobia:'profissionais',eventos:'profissionais',igreja:'comunidade',condominio:'comunidade',associacao:'comunidade',
-  academia:'educacao',cursos:'educacao',kidscare:'saude',frota:'automotivo',
+  imobia:'gestao',eventos:'marketing',igreja:'gestao',condominio:'gestao',associacao:'gestao',
+  academia:'gestao',cursos:'gestao',kidscare:'gestao',frota:'operacao',
   atendenteia:'ia',dados:'ia',agentcobranca:'ia',
 };
 const FUNCAO_SUPER = {
@@ -386,23 +376,22 @@ const FUNCAO_SUPER = {
   orcamento:'vendas',propostas:'vendas','orcamento-tecnico':'vendas',catalogo:'site',fidelidade:'vendas',pontos:'vendas',cupons:'vendas',indica:'vendas','clientes-crm':'vendas','clientes-vip':'vendas',crm:'vendas',
   cobranca:'financeiro',financeiro:'financeiro',mensal:'financeiro',assinantes:'financeiro',nf:'financeiro',
   estoque:'estoque',pdv:'estoque',caixa:'estoque',inventario:'estoque',compras:'estoque',
-  comanda:'food','cardapio-qr':'food',delivery:'food',
+  comanda:'vendas','cardapio-qr':'vendas',delivery:'operacao',
   checklist:'operacao','ordem-de-servico':'operacao','agenda-tecnica':'operacao',garantias:'operacao',avisos:'operacao',rotas:'operacao',entregas:'operacao',fretes:'operacao',
-  'ordem-mecanica':'automotivo','historico-do-veiculo':'automotivo',frota:'automotivo',
-  matriculas:'educacao',turmas:'educacao',presenca:'educacao',evolucao:'educacao',
-  honorarios:'profissionais',prazos:'profissionais',
+  'ordem-mecanica':'operacao','historico-do-veiculo':'gestao',frota:'operacao',
+  matriculas:'gestao',turmas:'gestao',presenca:'gestao',evolucao:'gestao',
+  honorarios:'financeiro',prazos:'gestao',
   comissoes:'gestao',contratos:'documentos',permissoes:'gestao',metas:'gestao',relatorios:'gestao',
   social:'marketing',avalia:'marketing',nps:'marketing',
 };
-const SETORIAL_FUNCS = new Set(['prontuario','receituario','convenios','insumos','pacotes','comissoes','ficha-do-cliente','produtos','pecas','matriculas','turmas','presenca','evolucao','comanda','cardapio-qr','delivery','ordem-mecanica','historico-do-veiculo']);
-const CAT_SUPER = {'Saúde & Bem-estar':'saude','Beleza & Estética':'beleza','Alimentação':'food','Varejo':'varejo','Serviços Técnicos':'tecnicos','Automotivo':'automotivo','Educação & Esporte':'educacao','Profissionais':'profissionais'};
-const PET_NICHOS = new Set(['pet','petloja','veterinaria','banhoetosa','banho-e-tosa']);
+const CAT_SUPER = {'Saúde & Bem-estar':'gestao','Beleza & Estética':'agenda','Alimentação':'vendas','Varejo':'vendas','Serviços Técnicos':'operacao','Automotivo':'operacao','Educação & Esporte':'gestao','Profissionais':'gestao'};
 function superOf(a){
   if (SUPER_BASE[a.id]) return SUPER_BASE[a.id];
   if (a.id.includes('-')){
     const parts = a.id.split('-');
     const nicho = parts.pop();
-    if (PET_NICHOS.has(nicho)) return 'pet';
+    const f = FUNCAO_SUPER[parts.join('-')];
+    if (f) return f;
     const s = CAT_SUPER[a.cat];
     if (s) return s;
   }
@@ -413,18 +402,7 @@ let openSuper = null;
 APPS.forEach(a=>{ if(SECTOR_OF[a.id]) a.cat = SECTOR_OF[a.id]; });
 
 function superResources(id){
-  const s = SUPER_BY_ID[id];
-  if (s.kind==='ramo'){
-    return APPS.filter(a=>superOf(a)===id).concat((window.APPS_EXTRA||[]).filter(a=>superOf(a)===id));
-  }
-  const base = APPS.filter(a=>superOf(a)===id);
-  const extras = (window.APPS_EXTRA||[]).filter(a=>{
-    if (!a.id.includes('-')) return false;
-    const parts = a.id.split('-');
-    parts.pop();
-    return FUNCAO_SUPER[parts.join('-')]===id;
-  });
-  return base.concat(extras);
+  return APPS.filter(a=>superOf(a)===id).concat((window.APPS_EXTRA||[]).filter(a=>superOf(a)===id));
 }
 function superCount(id){ return superResources(id).length; }
 
@@ -445,7 +423,7 @@ function renderSupers(){
       <div class="w-[52px] h-[52px] rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-[26px] mx-auto mb-3">${s.icon}</div>
       <h3 class="font-sora font-bold text-[15.5px]">${s.nome}</h3>
       <div class="text-[#78716c] text-[12.5px] mt-1.5 leading-snug">${s.desc}</div>
-      <div class="mt-2"><b class="text-amber-600">${total}</b> <span class="text-[#a8a29e] text-[11.5px]">${s.kind==='qualquer'?'recursos · para qualquer negócio':'recursos · dominam esse ramo'}</span></div>
+      <div class="mt-2"><b class="text-amber-600">${total}</b> <span class="text-[#a8a29e] text-[11.5px]">recursos e módulos</span></div>
       <span class="inline-block mt-3 text-amber-600 text-[12.5px] font-bold">${openSuper===s.id?'Fechar ✕':'Ver o que tem →'}</span>
     </div>`;
   }).join('');
