@@ -344,7 +344,9 @@ function renderPreview(){
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           ${list.map(s=>`<a class="border border-[#eceae4] rounded-xl p-3 text-center hover:border-amber-400 transition-colors" href="${s.url}" target="_blank" rel="noopener" title="Abrir demo de ${s.nome}"><div class="text-[19px]">${s.icon}</div><div class="text-[11px] font-bold mt-1">${s.nome}</div><div class="text-[9px] text-emerald-600 font-semibold">● demo funcionando ▶</div></a>`).join('')}
         </div>
-        <div class="text-center text-[11.5px] text-[#a8a29e] mt-4">Esta é a sua montagem — cada quadro abre a demo real do sistema. Na implantação, tudo roda no mesmo login, com os dados do seu negócio.</div>
+        <div class="text-center text-[11.5px] text-[#a8a29e] mt-4">Na implantação, tudo roda no mesmo login, com os dados do seu negócio.</div>
+        <div class="text-center mt-5"><a class="btn" target="_blank" rel="noopener" href="/demo.html?n=${encodeURIComponent(nome)}&s=${Array.from(sel).join(',')}">▶ Abrir meu sistema — demo real</a>
+        <div class="text-[11.5px] text-[#a8a29e] mt-3">O sistema abre com o nome do seu negócio e os sistemas escolhidos rodando de verdade, dentro dele.</div></div>
       </div>
     </div>`;
 }

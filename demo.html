@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uniger — Demo do meu sistema</title>
+<meta name="robots" content="noindex">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{background:#f8f7f4 !important;color:#1c1917;margin:0;padding:0;height:100%}
+body{font-family:Inter,sans-serif;-webkit-tap-highlight-color:transparent}
+.font-sora{font-family:Sora,sans-serif}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#57534e;cursor:pointer;border:1px solid transparent;background:none;transition:all .15s}
+.navitem:hover{background:#f1efe9;color:#1c1917}
+.navitem.active{background:#d97706;color:#fff;font-weight:700}
+.navitem .badge{margin-left:auto;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;background:rgba(255,255,255,.85);color:#b45309;border-radius:999px;padding:2px 7px}
+.navitem.active .badge{background:rgba(255,255,255,.25);color:#fff}
+#mwrap{position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+#mwrap.show{display:flex}
+#modal{background:#fff;border:1px solid #e9e6df;border-radius:20px;max-width:440px;width:100%;padding:30px;box-shadow:0 30px 80px rgba(28,25,23,.25)}
+#modal h3{font-family:Sora;font-size:19px;margin-bottom:6px}
+#modal .desc{color:#57534e;font-size:13.5px;line-height:1.6;margin-bottom:18px}
+#modal input{width:100%;padding:13px 15px;border:1px solid #e0dcd3;border-radius:10px;font-size:14px;margin-bottom:12px;background:#fafaf8;color:#1c1917;outline:none}
+#modal input:focus{border-color:#d97706}
+#modal .fine{color:#a8a29e;font-size:11px;margin-top:12px;text-align:center}
+.x{cursor:pointer;color:#78716c;font-size:20px;background:none;border:none;float:right;line-height:1}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-10px);background:#059669;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;border:none;border-radius:999px;padding:12px 24px;font-weight:700;font-size:14px;background:linear-gradient(135deg,#b45309,#d97706);color:#fff;transition:filter .15s;text-decoration:none;box-shadow:0 8px 20px rgba(217,119,6,.25)}
+.btn:hover{filter:brightness(1.08)}
+.btn.dark{background:#1c1917;color:#fff;box-shadow:0 8px 20px rgba(28,25,23,.18)}
+</style>
+</head>
+<body class="h-full">
+<div class="flex flex-col h-screen">
+
+  <!-- TOPO -->
+  <header class="shrink-0 bg-white border-b border-[#e9e6df] px-4 sm:px-5 h-14 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="font-sora font-extrabold text-[17px]">UNI<span class="text-amber-600">GER</span></div>
+      <div class="hidden sm:block text-[#d6d0c4]">|</div>
+      <div class="font-sora font-bold text-[14px] truncate" id="bizTop">Seu negócio</div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="hidden md:inline text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1">● demo real</span>
+      <button class="btn sm" onclick="openTrial()">🚀 Quero implantar de verdade</button>
+    </div>
+  </header>
+
+  <div class="flex flex-1 min-h-0">
+
+    <!-- MENU LATERAL -->
+    <aside class="hidden sm:flex flex-col w-[230px] shrink-0 bg-white border-r border-[#e9e6df] p-3">
+      <div class="text-[10px] font-bold text-[#a8a29e] uppercase tracking-wider px-2 mb-2">Meus sistemas</div>
+      <nav id="nav" class="flex flex-col gap-1"></nav>
+      <div class="mt-auto text-[10.5px] text-[#a8a29e] px-2 leading-relaxed">Demo gerada pela sua montagem.<br>Na implantação: dados reais, mesmo login, R$ 9,99 + 1%.</div>
+    </aside>
+
+    <!-- CONTEÚDO -->
+    <main class="flex-1 min-w-0 flex flex-col">
+      <div class="sm:hidden flex gap-2 overflow-x-auto px-3 py-2.5 bg-white border-b border-[#e9e6df] shrink-0" id="chipsMobile"></div>
+      <div class="flex-1 relative bg-[#f1efe9]">
+        <div id="loading" class="absolute inset-0 z-10 hidden items-center justify-center bg-[#f8f7f4]/85 text-[13px] font-semibold text-[#78716c]">Carregando sistema…</div>
+        <iframe id="frame" class="w-full h-full border-0" title="Demo do sistema"></iframe>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="mwrap" onclick="if(event.target===this)closeModal()">
+  <div id="modal"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ MESMOS 10 SISTEMAS REAIS ============ */
+const SYSTEMS = [
+  {id:'routergo', icon:'🚚', nome:'RouterGo', area:'Entregas & Rotas', url:'https://routergo.hibrity.com/'},
+  {id:'financo', icon:'💰', nome:'Financo', area:'Financeiro', url:'https://hibrity.github.io/financo/'},
+  {id:'pagcheck', icon:'🧾', nome:'PagCheck', area:'Pagamentos & Caixa', url:'https://hibrity.github.io/pagcheck/'},
+  {id:'anote', icon:'🍽️', nome:'Anote', area:'Restaurante & Delivery', url:'https://hibrity.github.io/Anote/'},
+  {id:'imobia', icon:'🏠', nome:'Imobia', area:'Imobiliária', url:'https://hibrity.github.io/imobia/'},
+  {id:'idcontrol', icon:'🎥', nome:'IDControl', area:'Portaria & Acesso', url:'https://hibrity.github.io/idcontrol/'},
+  {id:'mantene', icon:'🔧', nome:'Mantene', area:'Manutenção', url:'https://hibrity.github.io/mantene/'},
+  {id:'gesto', icon:'📦', nome:'Gesto', area:'Estoque & Compras', url:'https://hibrity.github.io/gesto/'},
+  {id:'rh', icon:'👥', nome:'RH Uniger', area:'Equipe & RH', url:'https://hibrity.github.io/rh/'},
+  {id:'kidscare', icon:'🧒', nome:'KidsCare', area:'Creche & Escola', url:'https://hibrity.github.io/KidsCare/'},
+];
+const SYS_BY_ID = Object.fromEntries(SYSTEMS.map(s=>[s.id,s]));
+
+const params = new URLSearchParams(location.search);
+const bizName = (params.get('n')||'').trim() || 'Seu negócio';
+let sel = (params.get('s')||'').split(',').map(x=>x.trim()).filter(id=>SYS_BY_ID[id]);
+if (!sel.length) sel = ['gesto','financo','pagcheck'];
+let ativo = sel[0];
+
+document.title = 'Uniger — Sistema de ' + bizName;
+document.getElementById('bizTop').textContent = bizName;
+
+function renderNav(){
+  const items = sel.map(id=>SYS_BY_ID[id]);
+  document.getElementById('nav').innerHTML = items.map(s=>`
+    <button class="navitem ${ativo===s.id?'active':''}" onclick="abrir('${s.id}')">
+      <span class="text-[17px]">${s.icon}</span>
+      <span class="min-w-0"><span class="block truncate">${s.nome}</span><span class="block text-[10px] font-semibold opacity-70 truncate">${s.area}</span></span>
+    </button>`).join('');
+  document.getElementById('chipsMobile').innerHTML = items.map(s=>`
+    <button class="chip shrink-0 ${ativo===s.id?'!border-amber-400 !bg-amber-50 !font-bold':''}" onclick="abrir('${s.id}')">${s.icon} ${s.nome}</button>`).join('');
+}
+
+function abrir(id){
+  ativo = id;
+  const s = SYS_BY_ID[id];
+  const frame = document.getElementById('frame');
+  const ld = document.getElementById('loading');
+  ld.classList.remove('hidden'); ld.classList.add('flex');
+  frame.onload = ()=>{ ld.classList.add('hidden'); ld.classList.remove('flex'); };
+  frame.src = s.url;
+  renderNav();
+}
+
+function openTrial(){
+  const items = sel.map(id=>SYS_BY_ID[id].nome).join(', ');
+  document.getElementById('modal').innerHTML = `
+    <button class="x" onclick="closeModal()">✕</button>
+    <h3>🚀 Implantar o sistema de ${bizName}</h3>
+    <div class="desc">Esta demo está rodando com <b>${items}</b>. Ao implantar, tudo passa a rodar no mesmo login, com os dados reais do seu negócio — R$ 9,99/mês de associação + 1% do que movimentar.</div>
+    <input id="tEmail" type="email" placeholder="Seu e-mail" value="">
+    <input id="tWhats" type="text" placeholder="Seu WhatsApp">
+    <button class="btn full" onclick="startTrial()">Solicitar implantação</button>
+    <div class="fine">Sem cartão · Sem compromisso · Cancele quando quiser</div>`;
+  document.getElementById('mwrap').classList.add('show');
+}
+function startTrial(){
+  const email = document.getElementById('tEmail').value.trim();
+  if(!email || !email.includes('@')){ toast('Digite um e-mail válido 📧'); return; }
+  const nome = document.getElementById('tWhats').value.trim() || 'Futuro associado';
+  document.getElementById('modal').innerHTML = `
+    <h3>🎉 Pedido recebido!</h3>
+    <div class="desc">${nome}, recebemos sua solicitação para implantar o sistema de <b>${bizName}</b>. Nossa equipe entra em contato pelo WhatsApp/e-mail.</div>
+    <button class="btn full" onclick="closeModal()">Fechar</button>
+    <div class="fine">Protótipo — nenhum e-mail real é enviado</div>`;
+  toast('Pedido enviado! Entraremos em contato 📩');
+}
+function closeModal(){ document.getElementById('mwrap').classList.remove('show'); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 2800);
+}
+
+renderNav();
+abrir(ativo);
+</script>
+</body>
+</html>
