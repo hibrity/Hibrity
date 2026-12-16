@@ -90,6 +90,15 @@ function seed(){
       {id:uid('f'),osId:1004,desc:'OS 1004 — Mercado Bom Preço',valor:960,status:'aberto',data:'2026-12-08'},
       {id:uid('f'),osId:1005,desc:'OS 1005 — Clínica VidaMais',valor:1250,status:'pago',data:'2026-12-06'},
     ],contratos:[{id:uid('k'),clienteId:c1,plano:'trimestral',unidades:2,valor:360,ultima:'2026-09-15'},{id:uid('k'),clienteId:c4,plano:'mensal',unidades:8,valor:960,ultima:'2026-12-08'}],
+    empresa:{
+      razao:'ClimaTec Serviços de Climatização LTDA',
+      fantasia:'ClimaTec',
+      cnpj:'12.345.678/0001-90',
+      fone:'(41) 3000-1000',
+      endereco:'R. dos Instaladores, 150 — Curitiba/PR',
+      email:'contato@climatec.com.br',
+      crea:'CREA-PR 25.000',
+    },
   };
   return d;
 }
@@ -97,6 +106,7 @@ function uid(p){ return p + Math.random().toString(36).slice(2,8); }
 
 let db = load();
 if (!db || !db.ordens){ db = seed(); save(); }
+if (!db.empresa){ db.empresa = {razao:'ClimaTec Serviços de Climatização LTDA', fantasia:'ClimaTec', cnpj:'', fone:'', endereco:'', email:'', crea:''}; save(); }
 
 const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
 const CHECKLISTS = {
@@ -311,10 +321,14 @@ function vPmoc(){
   $('app').innerHTML = `
   <button class="btn ghost sm mb-3" onclick="modoPmoc=false;render()">← Voltar para a OS</button>
   <div class="card p-4 mb-3">
-    <div class="font-sora font-extrabold text-[16px] mb-1">📄 Laudo PMOC — OS ${o.num}</div>
-    <div class="text-[12px] text-[#78716c] mb-3">${c.nome} · ${TIPO_LBL[o.tipo]}${o.pmoc?' · PMOC':''}</div>
-    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Empresa (CNPJ)</label>
-    <input class="sel mb-2" id="pmCnpj" placeholder="00.000.000/0000-00" value="${o.laudo?.cnpj||cfg.cnpj||''}">
+    <div class="font-sora font-bold text-[13.5px] mb-1">📄 Laudo PMOC — OS ${o.num}</div>
+    <div class="text-[12px] text-[#78716c] mb-3">${db.empresa?.fantasia||'Sua empresa'} · CNPJ ${db.empresa?.cnpj||'não cadastrado'} · ${TIPO_LBL[o.tipo]}</div>
+    <div class="border-l-[3px] border-emerald-400 pl-3 mb-4 text-[12px] text-[#57534e] leading-relaxed">
+      <b>${db.empresa?.fantasia||'Empresa'}</b>${db.empresa?.razao?' — '+db.empresa.razao:''}<br>
+      CNPJ ${db.empresa?.cnpj||'não cadastrado'} · ${db.empresa?.crea||''}<br>
+      ${db.empresa?.endereco||''} · ${db.empresa?.fone||''}
+      ${!db.empresa?.cnpj?'<br><span class="text-amber-700 font-bold">⚠ Peça ao escritório para cadastrar os dados da empresa na ADM (aba Dados da Empresa).</span>':''}
+    </div>
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Técnico responsável — CREA</label>
     <input class="sel mb-2" id="pmCrea" placeholder="CREA 0000000000" value="${o.laudo?.crea||cfg.crea||''}">
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">ART / responsável técnico (opcional)</label>
@@ -336,16 +350,17 @@ function vPmoc(){
 }
 function salvarLaudo(){
   const o = db.ordens.find(x=>x.id===osId);
-  const cnpj=$('pmCnpj').value.trim(), crea=$('pmCrea').value.trim();
-  if(!cnpj||!crea){ toast('Preencha o CNPJ da empresa e o CREA do técnico'); return; }
+  const crea=$('pmCrea').value.trim();
+  if(!db.empresa?.cnpj){ toast('O escritório precisa cadastrar o CNPJ na ADM (aba Dados da Empresa)'); return; }
+  if(!crea){ toast('Preencha o CREA do técnico'); return; }
   const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
   const n = eqs.length||1;
   const medicoes = [];
   for(let i=0;i<n;i++){
     medicoes.push({eqId:eqs[i]?.id||'', ti:$('pmTi'+i).value, tr:$('pmTr'+i).value, produto:$('pmPr'+i).value});
   }
-  o.laudo = { gerado:hoje(), cnpj, crea, art:$('pmArt').value.trim(), medicoes, obs:$('pmObs').value.trim() };
-  localStorage.setItem('uniger_pmoc_'+tecId, JSON.stringify({cnpj,crea,art:o.laudo.art}));
+  o.laudo = { gerado:hoje(), cnpj:db.empresa.cnpj, crea, art:$('pmArt').value.trim(), medicoes, obs:$('pmObs').value.trim() };
+  localStorage.setItem('uniger_pmoc_'+tecId, JSON.stringify({crea,art:o.laudo.art}));
   const chk = o.checklist.find(x=>x.t.toLowerCase().includes('pmoc')||x.t.toLowerCase().includes('laudo'));
   if (chk) chk.done = true;
   save(); modoPmoc=false; render(); toast('Laudo PMOC emitido ✓ — já pode imprimir');
@@ -360,12 +375,13 @@ function laudoHTML(o){
     const dt = (m.tr!==''&&m.ti!==''&&!isNaN(m.tr)&&!isNaN(m.ti)) ? (parseFloat(m.tr)-parseFloat(m.ti)).toFixed(1)+' °C' : '—';
     return `<tr><td>${e.tipo}${e.btu?' '+e.btu.toLocaleString('pt-BR')+' BTU':''}</td><td>${e.marca||'—'}</td><td>${e.serie||'—'}</td><td>${m.ti||'—'}</td><td>${m.tr||'—'}</td><td>${dt}</td><td>${m.produto||'—'}</td></tr>`;
   }).join('');
+  const E = db.empresa||{};
   return `
   <h1>PMOC — Plano de Manutenção, Operação e Controle</h1>
   <div>Comprovante mensal de manutenção — Lei Federal nº 13.589/2018 (art. 3º) · Sistema de Climatização</div>
   <h2>1. Prestador de serviço</h2>
-  <table><tr><th>Empresa</th><th>CNPJ</th><th>Técnico responsável</th><th>CREA</th><th>ART</th></tr>
-  <tr><td>ClimaTec Ar-condicionado</td><td>${L.cnpj}</td><td>${t.nome}</td><td>${L.crea}</td><td>${L.art||'—'}</td></tr></table>
+  <table><tr><th>Empresa</th><th>CNPJ</th><th>Contato</th><th>Técnico responsável</th><th>CREA</th><th>ART</th></tr>
+  <tr><td>${E.fantasia||''}${E.razao?'<br><span style="font-size:10px">'+E.razao+'</span>':''}</td><td>${L.cnpj}</td><td>${E.fone||'—'}<br><span style="font-size:10px">${E.endereco||''}</span></td><td>${t.nome}</td><td>${L.crea}</td><td>${L.art||'—'}</td></tr></table>
   <h2>2. Cliente / local</h2>
   <table><tr><th>Cliente</th><th>Endereço</th><th>Telefone</th><th>Data do serviço</th></tr>
   <tr><td>${c.nome}</td><td>${c.endereco}</td><td>${c.fone}</td><td>${o.gerado||L.gerado} ${o.inicio?'· início '+o.inicio.slice(11,16):''}</td></tr></table>

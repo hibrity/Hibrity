@@ -126,19 +126,29 @@ function seed(){
       {id:uid('k'),clienteId:c1,plano:'trimestral',unidades:2,valor:360,ultima:'2026-09-15'},
       {id:uid('k'),clienteId:c4,plano:'mensal',unidades:8,valor:960,ultima:'2026-12-08'},
     ],
+    empresa:{
+      razao:'ClimaTec Serviços de Climatização LTDA',
+      fantasia:'ClimaTec',
+      cnpj:'12.345.678/0001-90',
+      fone:'(41) 3000-1000',
+      endereco:'R. dos Instaladores, 150 — Curitiba/PR',
+      email:'contato@climatec.com.br',
+      crea:'CREA-PR 25.000',
+    },
   };
   localStorage.setItem(DB, JSON.stringify(d));
   return d;
 }
 
 let db = load() || seed();
+if (!db.empresa) db.empresa = seed().empresa;
 let tab = 'dash';
 let osNum = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
 
 const TABS = [
   ['dash','📊','Dashboard'],['clientes','👥','Clientes'],['equipamentos','🌀','Equipamentos'],
   ['ordens','🔧','Ordens de Serviço'],['orcamentos','📄','Orçamentos'],['estoque','📦','Estoque'],
-  ['financeiro','💰','Financeiro'],['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],
+  ['financeiro','💰','Financeiro'],['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],['empresa','🏢','Dados da Empresa'],
 ];
 const TITULOS = Object.fromEntries(TABS.map(t=>[t[0],t[2]]));
 const STATUS_CL = {aberta:'b-aberta',agendada:'b-agendada','em campo':'b-em',concluida:'b-concluida',faturada:'b-faturada'};
@@ -166,7 +176,7 @@ function renderNav(){
 }
 function go(t){ tab=t; renderNav(); render(); }
 function render(){
-  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,estoque:vEstoque,financeiro:vFin,contratos:vContratos,equipe:vEquipe}[tab];
+  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,estoque:vEstoque,financeiro:vFin,contratos:vContratos,equipe:vEquipe,empresa:vEmpresa}[tab];
   $('view').innerHTML = v();
 }
 
@@ -322,6 +332,33 @@ function vEquipe(){
   }).join('')}</div>`;
 }
 
+function vEmpresa(){
+  const e = db.empresa;
+  return `<div class="card p-5 max-w-[640px]">
+    <div class="font-sora font-bold text-[14px] mb-1">🏢 Dados da empresa</div>
+    <p class="text-[12px] text-[#78716c] mb-4">Esses dados saem carimbados automaticamente em todos os laudos PMOC e nas OS — o técnico não precisa digitar nada.</p>
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Razão social</label>
+    <input class="sel mb-2" id="ezRazao" value="${e.razao||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Nome fantasia</label>
+    <input class="sel mb-2" id="ezFantasia" value="${e.fantasia||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CNPJ</label>
+    <input class="sel mb-2" id="ezCnpj" placeholder="00.000.000/0000-00" value="${e.cnpj||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CREA da empresa</label>
+    <input class="sel mb-2" id="ezCrea" value="${e.crea||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Telefone</label>
+    <input class="sel mb-2" id="ezFone" value="${e.fone||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Endereço</label>
+    <input class="sel mb-2" id="ezEnd" value="${e.endereco||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">E-mail</label>
+    <input class="sel mb-4" id="ezEmail" value="${e.email||''}">
+    <button class="btn full" onclick="salvarEmpresa()">💾 Salvar dados da empresa</button>
+  </div>`;
+}
+function salvarEmpresa(){
+  db.empresa = { razao:$('ezRazao').value.trim(), fantasia:$('ezFantasia').value.trim(), cnpj:$('ezCnpj').value.trim(), crea:$('ezCrea').value.trim(), fone:$('ezFone').value.trim(), endereco:$('ezEnd').value.trim(), email:$('ezEmail').value.trim() };
+  save(); render(); toast('Dados da empresa salvos — já valem para todos os laudos e OS ✓');
+}
+
 /* ============ AÇÕES ============ */
 function mudar(id,st){ const o=db.ordens.find(x=>x.id===id); o.status=st; if(st==='concluida'&&!o.fim) o.fim=new Date().toISOString(); save(); render(); toast('OS '+o.num+' → '+st); }
 function verOS(id){
@@ -330,6 +367,7 @@ function verOS(id){
   const feitos=o.checklist.filter(x=>x.done).length, total=o.checklist.length;
   const mat=o.materiais.reduce((s,m)=>s+m.qtd*m.valor,0);
   modal(`<h3>OS ${o.num} — ${c.nome}</h3>
+    ${db.empresa?`<div class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider mb-2">${db.empresa.fantasia||''} · CNPJ ${db.empresa.cnpj||'—'} · ${db.empresa.fone||''}</div>`:''}
     <div class="text-[12.5px] text-[#57534e] leading-relaxed">
       <b>${TIPO_LBL[o.tipo]}</b>${o.pmoc?' · PMOC':''} · ${t.nome} · ${o.data?o.data.split('-').reverse().join('/'):'sem data'} · <b>${money(o.valor)}</b><br>
       ${o.desc}<br>
