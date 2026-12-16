@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uniger Clima — App de Campo</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/ar/manifest.json">
+<meta name="theme-color" content="#d97706">
+<link rel="icon" href="/ar/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/ar/icon.svg">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{background:#f8f7f4 !important;color:#1c1917;margin:0;padding:0}
+body{font-family:Inter,sans-serif;-webkit-tap-highlight-color:transparent}
+.font-sora{font-family:Sora,sans-serif}
+.card{background:#fff;border:1px solid #e9e6df;border-radius:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:none;border-radius:999px;padding:12px 22px;font-weight:700;font-size:13.5px;background:linear-gradient(135deg,#b45309,#d97706);color:#fff;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;border:1px solid #e0dcd3;color:#1c1917}
+.btn.full{width:100%}
+.btn.sm{padding:7px 14px;font-size:12px}
+.badge{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.b-agendada{background:#dbeafe;color:#1e40af}.b-em{background:#fce7f3;color:#9d174d}.b-concluida{background:#d1fae5;color:#065f46}.b-ok{background:#d1fae5;color:#065f46}
+.chk{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid #e9e6df;border-radius:12px;margin-bottom:8px;cursor:pointer;background:#fff;font-size:13px;font-weight:600}
+.chk.done{background:#f0fdf4;border-color:#6ee7b7;text-decoration:line-through;color:#6b7280}
+.chk .box{width:20px;height:20px;border-radius:7px;border:2px solid #d6d0c4;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.chk.done .box{background:#10b981;border-color:#10b981;color:#fff}
+#assinatura{touch-action:none;background:#fafaf8;border:1px dashed #d6d0c4;border-radius:12px;width:100%;cursor:crosshair}
+select,input,textarea{font-family:Inter,sans-serif}
+.sel{width:100%;padding:13px 15px;border:1px solid #e0dcd3;border-radius:12px;font-size:14px;background:#fff;outline:none}
+.sel:focus{border-color:#d97706}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-10px);background:#059669;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#laudoPrint{display:none}
+@media print{
+  body{background:#fff !important}
+  body>*{display:none !important}
+  #laudoPrint{display:block !important;position:static;padding:24px;font-size:12px;color:#111}
+  #laudoPrint table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}
+  #laudoPrint td,#laudoPrint th{border:1px solid #999;padding:5px 8px;text-align:left}
+  #laudoPrint h1{font-size:17px;margin:0 0 2px}
+  #laudoPrint h2{font-size:13px;margin:14px 0 4px}
+}
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="bg-white border-b border-[#e9e6df] px-4 h-14 flex items-center justify-between sticky top-0 z-40">
+  <div class="font-sora font-extrabold text-[16px]">Clima<span class="text-amber-600">Tec</span> <span class="text-[10px] font-bold text-[#a8a29e] uppercase tracking-wider ml-1">campo</span></div>
+  <span class="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1" id="statusNet">● online</span>
+</header>
+
+<div id="app" class="max-w-[560px] mx-auto p-4 pb-24"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DADOS DO APP (persistem no aparelho) ============ */
+const DB = 'uniger_clima_v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(DB)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(DB, JSON.stringify(db)); }
+function money(n){ return 'R$ ' + (n||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function hoje(){ return new Date().toISOString().slice(0,10); }
+
+function seed(){
+  const c1=uid('c'),c2=uid('c'),c3=uid('c'),c4=uid('c');
+  const t1=uid('t'),t2=uid('t'),t3=uid('t');
+  const d = {
+    clientes:[{id:c1,nome:'Clínica VidaMais',fone:'(41) 99888-1010',endereco:'Av. das Torres, 500 — Curitiba',tipo:'Clínica'},{id:c2,nome:'Restaurante Sabor & Cia',fone:'(41) 99777-2020',endereco:'R. XV de Novembro, 1200 — Curitiba',tipo:'Restaurante'},{id:c3,nome:'Escritório Contábil Prado',fone:'(41) 99666-3030',endereco:'R. Comendador Araújo, 731 — Curitiba',tipo:'Escritório'},{id:c4,nome:'Mercado Bom Preço',fone:'(41) 99555-4040',endereco:'Av. República Argentina, 2000 — Curitiba',tipo:'Varejo'}],
+    tecnicos:[{id:t1,nome:'Carlos Mendes',fone:'(41) 99999-1111',esp:'Instalação'},{id:t2,nome:'Diego Ferreira',fone:'(41) 99999-2222',esp:'Manutenção/PMOC'},{id:t3,nome:'Ana Souza',fone:'(41) 99999-3333',esp:'Corretiva'}],
+    equipamentos:[{id:uid('e'),clienteId:c1,tipo:'Split Hi-Wall',btu:12000,marca:'Fujitsu',serie:'FU-88213',filtros:2,instalado:'2023-02-14'},{id:uid('e'),clienteId:c1,tipo:'Split Cassete',btu:24000,marca:'LG',serie:'LG-44190',filtros:4,instalado:'2023-02-14'},{id:uid('e'),clienteId:c2,tipo:'Split Hi-Wall',btu:9000,marca:'Samsung',serie:'SA-10073',filtros:2,instalado:'2022-11-03'},{id:uid('e'),clienteId:c2,tipo:'Split Piso-Teto',btu:30000,marca:'Gree',serie:'GR-71220',filtros:4,instalado:'2022-11-03'},{id:uid('e'),clienteId:c3,tipo:'Split Hi-Wall',btu:12000,marca:'Midea',serie:'MD-90311',filtros:2,instalado:'2024-05-20'},{id:uid('e'),clienteId:c4,tipo:'VRF Multi-Split',btu:60000,marca:'Daikin',serie:'DK-33007',filtros:8,instalado:'2021-08-09'}],
+    ordens:[
+      {id:uid('o'),num:1001,clienteId:c1,equipIds:[],tipo:'preventiva',desc:'Manutenção preventiva trimestral — 2 unidades',tecId:t2,status:'agendada',data:hoje(),valor:360,checklist:[],materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:true},
+      {id:uid('o'),num:1002,clienteId:c2,equipIds:[],tipo:'corretiva',desc:'Piso-teto não gela — suspeita de vazamento',tecId:t3,status:'em campo',data:hoje(),valor:450,checklist:[{t:'Diagnosticar falha',done:true}],materiais:[],fotos:[],assinatura:'',inicio:new Date(Date.now()-3600e3).toISOString(),fim:'',pmoc:false},
+      {id:uid('o'),num:1003,clienteId:c3,equipIds:[],tipo:'instalacao',desc:'Instalação de split 12.000 BTUs sala de reunião',tecId:t1,status:'aberta',data:'',valor:850,checklist:[],materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:false},
+      {id:uid('o'),num:1004,clienteId:c4,equipIds:[],tipo:'preventiva',desc:'PMOC mensal VRF — 8 evaporadoras',tecId:t2,status:'concluida',data:'2026-12-08',valor:960,checklist:[{t:'Limpeza de filtros',done:true},{t:'Laudo PMOC',done:true}],materiais:[{nome:'Filtro VRF',qtd:2,valor:68}],fotos:['antes-1.jpg','depois-1.jpg'],assinatura:'ok',inicio:'2026-12-08T08:12',fim:'2026-12-08T12:40',pmoc:true},
+      {id:uid('o'),num:1005,clienteId:c1,equipIds:[],tipo:'instalacao',desc:'Instalação cassete 24.000 BTUs — sala de exames',tecId:t1,status:'faturada',data:'2026-12-05',valor:1250,checklist:[],materiais:[],fotos:[],assinatura:'ok',inicio:'',fim:'',pmoc:false},
+    ],
+    orcamentos:[],estoque:[
+      {id:uid('i'),nome:'Filtro Split Hi-Wall',un:'un',qtd:14,min:6,valor:12.5},
+      {id:uid('i'),nome:'Filtro VRF',un:'un',qtd:4,min:6,valor:34},
+      {id:uid('i'),nome:'Gás R-410A (kg)',un:'kg',qtd:9,min:4,valor:180},
+      {id:uid('i'),nome:'Gás R-22 (kg)',un:'kg',qtd:2,min:3,valor:240},
+      {id:uid('i'),nome:'Suporte galvanizado',un:'un',qtd:11,min:5,valor:38},
+      {id:uid('i'),nome:'Tubulação 1/4 + 3/8 (m)',un:'m',qtd:52,min:20,valor:29},
+      {id:uid('i'),nome:'Bomba de vácuo (óleo)',un:'lt',qtd:3,min:2,valor:45},
+      {id:uid('i'),nome:'Capacitor 35uF',un:'un',qtd:8,min:4,valor:32},
+    ],financeiro:[
+      {id:uid('f'),osId:1004,desc:'OS 1004 — Mercado Bom Preço',valor:960,status:'aberto',data:'2026-12-08'},
+      {id:uid('f'),osId:1005,desc:'OS 1005 — Clínica VidaMais',valor:1250,status:'pago',data:'2026-12-06'},
+    ],contratos:[{id:uid('k'),clienteId:c1,plano:'trimestral',unidades:2,valor:360,ultima:'2026-09-15'},{id:uid('k'),clienteId:c4,plano:'mensal',unidades:8,valor:960,ultima:'2026-12-08'}],
+    empresa:{
+      razao:'ClimaTec Serviços de Climatização LTDA',
+      fantasia:'ClimaTec',
+      cnpj:'12.345.678/0001-90',
+      fone:'(41) 3000-1000',
+      endereco:'R. dos Instaladores, 150 — Curitiba/PR',
+      email:'contato@climatec.com.br',
+      respNome:'Eng. João Prado',
+      respCrea:'CREA-PR 25.000',
+      respArt:'ART 2026/1234',
+    },
+  };
+  return d;
+}
+function uid(p){ return p + Math.random().toString(36).slice(2,8); }
+
+let db = load();
+if (!db || !db.ordens){ db = seed(); save(); }
+if (!db.empresa){ db.empresa = {razao:'', fantasia:'', cnpj:'', fone:'', endereco:'', email:'', respNome:'', respCrea:'', respArt:''}; save(); }
+if (!('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; save(); }
+if (!db.notificacoes){ db.notificacoes = []; save(); }
+if (!db.mensagens){ db.mensagens = []; save(); }
+
+const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
+const CHECKLISTS = {
+  instalacao:['Verificar ponto elétrico e tensão','Fixar suportes e base','Montar tubulação e dreno','Teste de vácuo e pressão','Comissionamento elétrico','Orientar o cliente'],
+  preventiva:['Limpar filtros','Limpar evaporador','Limpar condensadora e ventilação','Verificar pressão de gás','Checar conexões elétricas','Medir temperatura de insuflamento','Emitir laudo/PMOC'],
+  corretiva:['Diagnosticar falha','Verificar carga de gás','Checar capacitor e parte elétrica','Testar após reparo','Explicar ao cliente'],
+};
+const $ = id => document.getElementById(id);
+const cliente = id => db.clientes.find(c=>c.id===id) || {nome:'—',endereco:'',fone:''};
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ============ NOTIFICAÇÕES & CHAT DA EQUIPE ============ */
+function notifica(tecN, texto, tipo){ db.notificacoes.push({id:uid('n'), tecId:tecN, texto, tipo:tipo||'info', ts:Date.now(), quando:new Date().toLocaleString('pt-BR'), lida:false}); }
+function alvoNotif(){ return papel()==='tecnico' ? tecId : 'adm'; }
+function euNome(){ const t = db.tecnicos.find(x=>x.id===tecId); return (papel()==='tecnico' && t) ? t.nome : '🏢 Escritório'; }
+function naoLidas(){ return db.notificacoes.filter(n=>!n.lida && n.tecId===alvoNotif()).length; }
+function chatListaHTML(){
+  const euTec = papel()==='tecnico';
+  return db.mensagens.slice(-60).map(m=>{
+    const meu = euTec ? (m.papel==='tec' && m.tecId===tecId) : m.papel==='adm';
+    return `<div style="display:flex;justify-content:${meu?'flex-end':'flex-start'}" class="mb-2">
+      <div style="max-width:82%;background:${meu?'#d97706':'#fff'};color:${meu?'#fff':'#1c1917'};border:1px solid ${meu?'#d97706':'#eceae4'}" class="rounded-2xl px-3.5 py-2.5">
+        ${meu?'':`<div class="text-[10.5px] font-bold ${m.papel==='adm'?'text-amber-700':'text-[#78716c]'}">${m.de}</div>`}
+        <div class="text-[13.5px] leading-snug">${m.texto}</div>
+        <div class="text-[9.5px] ${meu?'text-amber-100':'text-[#a8a29e]'} text-right mt-0.5">${m.quando}</div>
+      </div></div>`;
+  }).join('') || `<div class="text-center text-[13px] text-[#78716c] py-8">Nenhuma mensagem ainda. Diga um oi 👋</div>`;
+}
+function verNotif(){ modoVista='notif'; render(); }
+function verChat(){ modoVista='chat'; render(); }
+function verNovaOs(){ modoVista='nova'; render(); }
+function vNovaOs(){
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="voltar()">← Voltar</button>
+  <div class="font-sora font-extrabold text-[17px] mb-1">🆕 Abrir OS no campo</div>
+  <div class="text-[11.5px] text-[#a8a29e] mb-4">Cliente pediu um serviço na hora? Abra a OS você mesmo — o escritório é avisado na hora.</div>
+  <div class="card p-4">
+    <label>Cliente</label>
+    <select class="sel" id="nCli">
+      <option value="">Escolher cliente…</option>
+      ${db.clientes.map(c=>`<option value="${c.id}">${c.nome} — ${c.endereco}</option>`).join('')}
+    </select>
+    <label>Tipo de serviço</label>
+    <select class="sel" id="nTipo">
+      <option value="corretiva">Corretiva</option>
+      <option value="instalacao">Instalação</option>
+      <option value="preventiva">Preventiva</option>
+    </select>
+    <label>Data</label>
+    <input class="sel" id="nData" type="date" value="${hoje()}">
+    <label>O que precisa ser feito</label>
+    <input class="sel" id="nDesc" placeholder="Ex.: Split não gelando — sala">
+    <div class="text-center mt-5"><button class="btn" onclick="salvarOsTec()">Abrir e começar serviço ▶</button></div>
+  </div>`;
+}
+function salvarOsTec(){
+  const cliId = $('nCli').value;
+  if (!cliId){ toast('Escolha o cliente'); return; }
+  const tipo = $('nTipo').value;
+  const num = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
+  const o = {id:uid('o'), num, clienteId:cliId, equipIds:[], tipo, desc:$('nDesc').value||'—', tecId, status:'em campo', data:$('nData').value||hoje(), valor:0, checklist:CHECKLISTS[tipo].map(t=>({t,done:false})), materiais:[], fotos:[], assinatura:'', inicio:new Date().toISOString().slice(0,16), fim:'', pmoc:tipo==='preventiva'};
+  db.ordens.push(o);
+  notifica('adm', '🆕 '+euNome()+' abriu a OS '+num+' no campo — '+cliente(cliId).nome, 'os');
+  save(); modoVista='normal'; osId=o.id; assinou=false; modoPmoc=false; render();
+  toast('OS '+num+' aberta — bom trabalho 🔧');
+}
+function voltar(){ modoVista='normal'; render(); }
+function lerTodas(){ db.notificacoes.forEach(n=>{ if(n.tecId===alvoNotif()) n.lida=true; }); save(); render(); toast('Notificações marcadas como lidas ✓'); }
+function vNotif(){
+  const lista = db.notificacoes.filter(n=>n.tecId===alvoNotif()).sort((a,b)=>b.ts-a.ts);
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="voltar()">← Voltar</button>
+  <div class="flex items-center justify-between mb-3">
+    <div class="font-sora font-extrabold text-[17px]">🔔 Notificações</div>
+    ${lista.some(n=>!n.lida)?`<button class="btn ghost sm" onclick="lerTodas()">✓ ler todas</button>`:''}
+  </div>
+  ${lista.length? lista.map(n=>`<div class="card p-3.5 mb-2" style="${n.lida?'':'border-color:#f59e0b'}">
+    <div class="text-[13px] leading-snug">${n.texto}</div>
+    <div class="text-[10.5px] text-[#a8a29e] mt-1">${n.quando}</div>
+  </div>`).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhuma notificação por aqui. 🔕</div>`}`;
+}
+function vChat(){
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="voltar()">← Voltar</button>
+  <div class="font-sora font-extrabold text-[17px] mb-1">💬 Chat da Equipe</div>
+  <div class="text-[11.5px] text-[#a8a29e] mb-3">Escritório ↔ técnicos, todo mundo no mesmo canal.</div>
+  <div id="chatLista" class="mb-3">${chatListaHTML()}</div>
+  <div class="flex gap-2" style="position:sticky;bottom:52px">
+    <input id="msgTxt" class="sel flex-1" placeholder="Mensagem…" onkeydown="if(event.key==='Enter')enviarMsg()">
+    <button class="btn" onclick="enviarMsg()">➤</button>
+  </div>`;
+}
+function enviarMsg(){
+  const v = $('msgTxt').value.trim(); if(!v) return;
+  db.mensagens.push({id:uid('m'), de:euNome(), papel:papel()==='tecnico'?'tec':'adm', tecId:papel()==='tecnico'?tecId:null, texto:v, ts:Date.now(), quando:new Date().toLocaleString('pt-BR').slice(0,17)});
+  save(); render();
+  if ($('msgTxt').focus) $('msgTxt').focus();
+}
+let vista = 'selecao', modoVista = 'normal', lastTick = {n:-1, m:-1};
+function tickStamp(){ lastTick = {n:naoLidas(), m:db.mensagens.length}; }
+function tick(){
+  const d = load(); if (!d) return;
+  const n = (d.notificacoes||[]).filter(x=>!x.lida && x.tecId===alvoNotif()).length;
+  const m = (d.mensagens||[]).length;
+  if (n===lastTick.n && m===lastTick.m) return;
+  db = d; tickStamp();
+  if (vista==='chat' && $('chatLista')){ $('chatLista').innerHTML = chatListaHTML(); }
+  else if (vista==='notif'){ render(); }
+  else { const b=$('badgeNotif'); if(b){ b.textContent=n; b.style.display=n?'inline-flex':'none'; } }
+}
+setInterval(tick, 2000);
+
+const params = new URLSearchParams(location.search);
+let papelAtual = params.has('adm') ? 'adm' : null;
+let admLib = false;
+const PERMISSOES = {
+  tecnico: ['ver','os.iniciar','os.concluir','checklist.toggle','materiais.add','fotos.add','obs.editar','assinatura','laudo.emitir'],
+};
+function papel(){ return papelAtual || 'adm'; }
+function tem(perm){
+  if (papel()==='tecnico') return PERMISSOES.tecnico.includes(perm);
+  return admLib && PERMISSOES.tecnico.includes(perm);
+}
+function podeEditar(){ return tem('os.concluir'); }
+function bannerVer(){
+  const s = db.solicitacao;
+  let corpo;
+  if (admLib){
+    corpo = `<div class="text-[12px] font-bold text-[#065f46]">✓ Permissão do técnico ativa nesta visita — edição liberada</div>`;
+  } else if (s && s.status==='pendente'){
+    corpo = `<div class="text-[12px] font-bold text-[#92400e]">⏳ Pedido enviado — aguardando o técnico permitir no app dele</div>`;
+  } else {
+    corpo = `<div class="text-[12px] font-bold text-[#92400e]">👁 Acesso do escritório — somente visualização</div>
+      <button class="btn full mt-2" onclick="pedirPermissao()">📩 Solicitar permissão ao técnico para editar</button>`;
+  }
+  return `<div class="card p-3 mb-3" style="border-color:#f59e0b">${corpo}</div>`;
+}
+function semEdit(perm){
+  if (tem(perm)) return false;
+  toast(papel()==='adm' && !admLib ? '🏢 Somente visualização — peça permissão ao técnico' : 'Sem permissão para esta ação');
+  return true;
+}
+function pedirPermissao(){
+  if (admLib) return;
+  if (db.solicitacao && db.solicitacao.status==='pendente'){ toast('Pedido já enviado — aguardando o técnico'); return; }
+  db.solicitacao = { status:'pendente', quando: new Date().toLocaleString('pt-BR') };
+  save(); render(); toast('📩 Pedido enviado — o técnico precisa permitir no app dele');
+}
+function permitir(){
+  db.solicitacao = { status:'autorizada', quando: new Date().toLocaleString('pt-BR') };
+  save(); render(); toast('✓ Permissão enviada ao escritório');
+}
+function negar(){
+  db.solicitacao = { status:'negada', quando: new Date().toLocaleString('pt-BR') };
+  save(); render(); toast('Pedido do escritório negado');
+}
+function encerrarPermissao(){ admLib = false; render(); toast('Permissão encerrada — volta a somente visualização'); }
+function checkPerm(){
+  const s = (load()||{}).solicitacao;
+  if (!s) return;
+  if (papel()==='adm' && !admLib && s.status==='autorizada'){
+    db.solicitacao = null; save(); admLib = true; render(); toast('✓ O técnico permitiu a edição');
+  } else if (papel()==='adm' && s.status==='negada'){
+    db.solicitacao = null; save(); render(); toast('O técnico negou o pedido');
+  }
+}
+document.addEventListener('click', ()=>{ if (papel()==='adm') checkPerm(); });
+document.addEventListener('visibilitychange', ()=>{ if (papel()==='adm') checkPerm(); });
+let tecId = null;
+let osId = null;
+let desenho = false, ctx = null, assinou = false;
+let modoPmoc = false;
+
+function chipPapel(){
+  const t = papel();
+  if (t==='tecnico'){
+    return `<button onclick="sair()" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-ok">👨‍🔧 Técnico — edição liberada · ✕ sair</button>`;
+  }
+  if (admLib){
+    return `<button onclick="encerrarPermissao()" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-alerta">🏢 ADM — permissão do técnico ativa · ✕ encerrar</button>`;
+  }
+  return `<div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-alerta">🏢 ADM — somente visualização</div>`;
+}
+function render(){
+  checkPerm();
+  if (modoPmoc && osId){ vista='pmoc'; vPmoc(); }
+  else {
+    const app = $('app');
+    if (!papelAtual){ vista='selecao'; vSelecao(); }
+    else if (papelAtual==='adm' && !tecId){ vista='admesc'; vAdmEscolha(); }
+    else if (!osId){
+      if (modoVista==='notif'){ vista='notif'; vNotif(); }
+      else if (modoVista==='chat'){ vista='chat'; vChat(); }
+      else if (modoVista==='nova'){ vista='nova'; vNovaOs(); }
+      else { vista='agenda'; vAgenda(); }
+    }
+    else { vista='os'; vExecucao(); }
+  }
+  $('app').innerHTML += chipPapel();
+}
+function vSelecao(){
+  $('app').innerHTML = `
+  <div class="card p-6 text-center">
+    <div class="text-[34px]">📱</div>
+    <h1 class="font-sora font-extrabold text-[18px] mt-2">App de Campo</h1>
+    <p class="text-[13px] text-[#78716c] mt-1 mb-5">Quem está em campo hoje?</p>
+    <div class="grid grid-cols-2 gap-2">
+      ${db.tecnicos.map(t=>`<button class="card p-3 text-center" onclick="entrar('${t.id}')">
+        <div class="text-[22px] leading-none">👷</div>
+        <div class="font-sora font-bold text-[12.5px] mt-1.5">${t.nome}</div>
+        <div class="text-[10.5px] text-[#a8a29e] mt-0.5">${t.esp}</div>
+      </button>`).join('')}
+    </div>
+    <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
+  </div>`;
+}
+function vAdmEscolha(){
+  $('app').innerHTML = `
+  <div class="card p-6 text-center">
+    <div class="text-[34px]">🏢</div>
+    <h1 class="font-sora font-extrabold text-[18px] mt-2">Visualização do escritório</h1>
+    <p class="text-[13px] text-[#78716c] mt-1 mb-5">Escolha o técnico para ver a agenda — somente leitura. Para editar, toque em “📩 Solicitar permissão”.</p>
+    ${db.tecnicos.map(t=>`<button class="btn ghost full mt-2" onclick="verAgenda('${t.id}')">👁 ${t.nome} — ${t.esp}</button>`).join('')}
+    <button class="btn ghost sm mt-4" onclick="sair()">← Voltar</button>
+  </div>`;
+}
+function entrar(id){ if(!id) return; papelAtual='tecnico'; tecId=id; osId=null; modoVista='normal'; render(); }
+function verEscritorio(){ papelAtual='adm'; tecId=null; osId=null; render(); }
+function verAgenda(id){ if(!id) return; papelAtual='adm'; tecId=id; osId=null; modoVista='normal'; render(); }
+
+function vAgenda(){
+  const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
+  const t = db.tecnicos.find(x=>x.id===tecId);
+  const pedido = (papel()==='tecnico' && db.solicitacao && db.solicitacao.status==='pendente') ? `
+  <div class="card p-4 mb-3" style="border-color:#f59e0b">
+    <div class="text-[12px] font-bold text-[#92400e]">🏢 O escritório pediu permissão para editar neste app.</div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn full" onclick="permitir()">✓ Permitir</button>
+      <button class="btn ghost full" onclick="negar()">✕ Negar</button>
+    </div>
+  </div>` : '';
+  $('app').innerHTML = `
+  ${papel()==='adm'?bannerVer():''}
+  <div class="flex items-center justify-between mb-4">
+    <div><div class="font-sora font-extrabold text-[17px]">${papel()==='tecnico'?'Olá, '+t.nome.split(' ')[0]+' 👋':'👁 Agenda de '+t.nome.split(' ')[0]}</div>
+    <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na agenda</div></div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button class="btn ghost sm" onclick="verNotif()" style="position:relative" title="Notificações">🔔<span id="badgeNotif" style="${naoLidas()?'':'display:none'};position:absolute;top:-6px;right:-7px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;border-radius:9999px;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 3px">${naoLidas()}</span></button>
+      <button class="btn ghost sm" onclick="verChat()" title="Chat da equipe">💬</button>
+      <button class="btn ghost sm" onclick="sair()">Trocar</button>
+    </div>
+  </div>
+  ${pedido}
+  ${papel()==='tecnico'?`<button class="btn full mb-4" onclick="verNovaOs()">+ Abrir OS no campo</button>`:''}
+  ${minhas.length? minhas.map(o=>{    const c = cliente(o.clienteId);
+    return `<div class="card p-4 mb-3" onclick="abrirOS('${o.id}')">
+      <div class="flex items-center justify-between gap-2">
+        <div class="font-sora font-bold text-[14px]">OS ${o.num} · ${c.nome}</div>
+        <span class="badge ${o.status==='em campo'?'b-em':'b-agendada'}">${o.status}</span>
+      </div>
+      <div class="text-[12px] text-[#78716c] mt-1">${TIPO_LBL[o.tipo]}${o.pmoc?' · PMOC':''} · ${o.data?o.data.split('-').reverse().join('/'):'sem data'}</div>
+      <div class="text-[12px] text-[#57534e] mt-1">📍 ${c.endereco}</div>
+      <div class="text-[12px] text-[#a8a29e] mt-0.5 truncate">${o.desc}</div>
+      <button class="btn full mt-3">${o.status==='em campo'?'Continuar serviço ▶':'Abrir serviço ▶'}</button>
+    </div>`;
+  }).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhum serviço na sua agenda ainda.<br>O escritório manda os seus serviços — eles aparecem aqui.</div>`}`;
+}
+
+function abrirOS(id){ osId=id; assinou=false; modoPmoc=false; modoVista='normal'; render(); }
+function sair(){ osId=null; modoVista='normal'; if (papel()==='tecnico'){ papelAtual=null; tecId=null; } else { tecId=null; } render(); }
+
+function vExecucao(){
+  const o = db.ordens.find(x=>x.id===osId);
+  const c = cliente(o.clienteId);
+  if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
+  const ro = !podeEditar();
+  const todas = o.checklist.every(x=>x.done);
+  const faltam = o.checklist.filter(x=>!x.done).length;
+  $('app').innerHTML = `
+  ${ro?bannerVer():''}
+  <button class="btn ghost sm mb-3" onclick="osId=null;render()">← Minha agenda</button>
+  <div class="card p-4 mb-3">
+    <div class="flex items-center justify-between gap-2">
+      <div class="font-sora font-extrabold text-[16px]">OS ${o.num}</div>
+      <span class="badge ${o.status==='em campo'?'b-em':'b-agendada'}">${o.status}</span>
+    </div>
+    <div class="text-[13px] font-semibold mt-1">${c.nome}</div>
+    <div class="text-[12px] text-[#78716c]">📍 ${c.endereco} · ☎ ${c.fone}</div>
+    <div class="text-[12px] text-[#57534e] mt-1">${TIPO_LBL[o.tipo]}${o.pmoc?' · <b>PMOC</b>':''} — ${o.desc}</div>
+    ${o.inicio?`<div class="text-[11px] text-[#a8a29e] mt-1">Início: ${o.inicio.replace('T',' ')}</div>`:''}
+  </div>
+
+  ${!ro&&o.status==='agendada'?`<button class="btn full mb-4" onclick="iniciar()">▶ Iniciar serviço agora</button>`:''}
+
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-3">✅ Checklist ${faltam?`<span class="text-[#a8a29e] text-[11px]">(${faltam} pendentes)</span>`:'<span class="badge b-ok">completo</span>'}</div>
+    ${o.checklist.map((x,i)=>`<div class="chk ${x.done?'done':''}" ${ro?'':`onclick="toggleChk(${i})"`}><span class="box">${x.done?'✓':''}</span>${x.t}</div>`).join('')}
+  </div>
+
+  ${o.pmoc?`
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-1">📄 Laudo PMOC ${o.laudo?'<span class="badge b-ok">emitido ✓</span>':'<span class="badge b-aberta">pendente</span>'}</div>
+    <div class="text-[11.5px] text-[#78716c] mb-3">${o.laudo? 'Emitido em '+o.laudo.gerado.split('-').reverse().join('/')+' — pode reimprimir quando quiser.' : 'Serviço preventiva exige laudo PMOC (Lei 13.589/2018). Gere antes de concluir.'}</div>
+    ${ro ? (o.laudo?`<button class="btn full ghost" onclick="verLaudo()">📄 Ver / reimprimir laudo</button>`:`<div class="text-[11.5px] text-[#a8a29e]">👁 Visualização — a emissão fica com o técnico em campo.</div>`) : `<button class="btn full ${o.laudo?'ghost':''}" onclick="${o.laudo?'verLaudo()':'modoPmoc=true;render()'}">${o.laudo?'📄 Ver / reimprimir laudo':'📄 Gerar laudo PMOC'}</button>`}
+  </div>`:''}
+
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-2">🧰 Materiais usados</div>
+    ${o.materiais.length? o.materiais.map((m,i)=>`<div class="flex items-center justify-between py-1.5 border-b border-[#f3f1ea] last:border-0 text-[12.5px]"><span>${m.nome} × ${m.qtd}</span><b>${money(m.qtd*m.valor)}</b></div>`).join('') : '<div class="text-[12px] text-[#a8a29e] mb-2">Nenhum material ainda.</div>'}
+    ${ro?'':`<div class="flex gap-2 mt-3">
+      <select class="sel" id="matSel">${db.estoque.map(i=>`<option value="${i.id}">${i.nome} (${i.qtd} ${i.un})</option>`).join('')}</select>
+      <input class="sel !w-[70px] shrink-0" id="matQtd" type="number" min="1" value="1">
+      <button class="btn sm shrink-0" onclick="addMat()">+</button>
+    </div>`}
+  </div>
+
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-2">📸 Fotos do serviço</div>
+    ${ro?'':'<input type="file" accept="image/*" multiple class="text-[12px]" onchange="addFotos(this)">'}
+    <div class="text-[11px] text-[#a8a29e] mt-1">${o.fotos.length? o.fotos.length+' foto(s): '+o.fotos.join(', ') : (ro?'👁 Visualização.':'Antes e depois do serviço (protótipo: registra o nome do arquivo).')}</div>
+  </div>
+
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-2">📝 Observações do técnico</div>
+    <textarea class="sel" rows="3" ${ro?'disabled':''} placeholder="Ex.: cliente relatou ruído na condensadora — revisar na próxima visita" oninput="setObs(this.value)">${o.obs||''}</textarea>
+    <div class="text-[11px] text-[#a8a29e] mt-1">${ro?'👁 Visualização — somente leitura.':'Salva sozinho no aparelho e vai junto com a OS para o escritório.'}</div>
+  </div>
+
+  <div class="card p-4 mb-4">
+    <div class="font-sora font-bold text-[13.5px] mb-2">✍️ Assinatura do cliente</div>
+    ${ro?'<div class="text-center text-[12px] text-[#a8a29e] py-8 border border-dashed border-[#e0dcd3] rounded-xl">👁 Visualização da assinatura</div>':'<canvas id="assinatura" width="500" height="200"></canvas>'}
+    ${ro?'':`<div class="flex gap-2 mt-2">
+      <button class="btn ghost sm" onclick="limparAss()">Limpar</button>
+      <span class="text-[11px] text-[#78716c] self-center">${o.assinatura?'<span class="badge b-ok">assinada ✓</span>':'peça para o cliente assinar na tela'}</span>
+    </div>`}
+  </div>
+
+  ${!ro&&o.status==='em campo'?`
+  <button class="btn full mb-2 ${todas&&o.assinatura?'':'ghost'}" onclick="concluir()">
+    ${todas&&o.assinatura?'✓ Concluir serviço':'Concluir ('+(faltam?faltam+' checklist pendente(s)':'')+(!o.assinatura?(faltam?' · ':'')+'falta assinatura':'')+')'}
+  </button>`:''}
+  <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, o escritório recebe o serviço na hora, tudo completo e assinado.</div>`;
+
+  if(podeEditar()) initCanvas(o);
+}
+
+function iniciar(){
+  if(semEdit('os.iniciar')) return;
+  const o = db.ordens.find(x=>x.id===osId);
+  o.status='em campo'; o.inicio = new Date().toISOString().slice(0,16);
+  if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
+  save(); render(); toast('Serviço iniciado ⏱');
+}
+function toggleChk(i){
+  if(semEdit('checklist.toggle')) return;
+  const o = db.ordens.find(x=>x.id===osId);
+  o.checklist[i].done = !o.checklist[i].done;
+  save(); render();
+}
+function addMat(){
+  if(semEdit('materiais.add')) return;
+  const o = db.ordens.find(x=>x.id===osId);
+  const item = db.estoque.find(i=>i.id===$('matSel').value);
+  const q = parseInt($('matQtd').value)||1;
+  if (q > item.qtd){ toast('Estoque insuficiente: só '+item.qtd+' '+item.un); return; }
+  item.qtd -= q;
+  o.materiais.push({nome:item.nome,qtd:q,valor:item.valor});
+  save(); render(); toast(item.nome+' × '+q+' dado(s) baixa no estoque 🧰');
+}
+function addFotos(inp){
+  if(semEdit('fotos.add')){ inp.value=''; return; }
+  const o = db.ordens.find(x=>x.id===osId);
+  for (const f of inp.files) o.fotos.push(f.name);
+  save(); render(); toast(inp.files.length+' foto(s) anexada(s) 📸');
+}
+function setObs(v){
+  if(semEdit('obs.editar')) return;
+  const o = db.ordens.find(x=>x.id===osId);
+  o.obs = v; save();
+}
+function initCanvas(o){
+  const cv = $('assinatura'); if(!cv) return;
+  ctx = cv.getContext('2d');
+  ctx.lineWidth = 2.4; ctx.lineCap='round'; ctx.strokeStyle='#1c1917';
+  const pos = e => { const r=cv.getBoundingClientRect(); return [(e.clientX||e.touches[0].clientX)-r.left, (e.clientY||e.touches[0].clientY)-r.top]; };
+  const start = e => { e.preventDefault(); desenho=true; ctx.beginPath(); ctx.moveTo(...pos(e)); };
+  const move = e => { if(!desenho) return; e.preventDefault(); assinou=true; ctx.lineTo(...pos(e)); ctx.stroke(); };
+  const end = () => desenho=false;
+  cv.addEventListener('mousedown',start); cv.addEventListener('mousemove',move);
+  cv.addEventListener('mouseup',end); cv.addEventListener('mouseleave',end);
+  cv.addEventListener('touchstart',start,{passive:false}); cv.addEventListener('touchmove',move,{passive:false}); cv.addEventListener('touchend',end);
+}
+function limparAss(){ if(semEdit('assinatura')) return; const cv=$('assinatura'); ctx && ctx.clearRect(0,0,cv.width,cv.height); assinou=false; toast('Assinatura apagada'); }
+function concluir(){
+  if(semEdit('os.concluir')) return;
+  const o = db.ordens.find(x=>x.id===osId);
+  const faltam = o.checklist.filter(x=>!x.done).length;
+  if (faltam){ toast('Complete o checklist antes de concluir ('+faltam+' pendente(s))'); return; }
+  if (!assinaturaValida()){ toast('Peça a assinatura do cliente na tela ✍️'); return; }
+  o.status='concluida'; o.fim = new Date().toISOString().slice(0,16); o.assinatura='ok';
+  notifica('adm', '✅ '+euNome()+' concluiu a OS '+o.num+' — '+cliente(o.clienteId).nome, 'os');
+  save(); osId=null; render(); toast('Serviço concluído e enviado ao escritório 💰');
+}
+function assinaturaValida(){ return assinou; }
+
+function atualizaNet(){
+  const el = $('statusNet'); if(!el) return;
+  const on = navigator.onLine;
+  el.textContent = on ? '● online' : '● offline — salva no aparelho';
+  el.classList.toggle('b-alerta', !on);
+}
+window.addEventListener('online', ()=>{ atualizaNet(); toast('Sinal voltou — tudo sincronizando 📶'); });
+window.addEventListener('offline', atualizaNet);
+atualizaNet();
+render();
+tickStamp();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/ar/sw.js').catch(()=>{});
+}
+/* ============ LAUDO PMOC (Lei 13.589/2018) ============ */
+function vPmoc(){
+  const o = db.ordens.find(x=>x.id===osId);
+  const c = cliente(o.clienteId);
+  const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const med = o.laudo? o.laudo.medicoes : eqs.map(e=>({eqId:e.id, ti:'', tr:'', produto:''}));
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="modoPmoc=false;render()">← Voltar para a OS</button>
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-1">📄 Laudo PMOC — OS ${o.num}</div>
+    <div class="text-[12px] text-[#78716c] mb-3">${db.empresa?.fantasia||'Sua empresa'} · CNPJ ${db.empresa?.cnpj||'não cadastrado'} · ${TIPO_LBL[o.tipo]}</div>
+    <div class="border-l-[3px] border-emerald-400 pl-3 mb-4 text-[12px] text-[#57534e] leading-relaxed">
+      <b>${db.empresa?.fantasia||'Empresa'}</b>${db.empresa?.razao?' — '+db.empresa.razao:''}<br>
+      CNPJ ${db.empresa?.cnpj||'não cadastrado'}<br>
+      <b>Responsável técnico:</b> ${db.empresa?.respNome||'não cadastrado'}${db.empresa?.respCrea?' — '+db.empresa.respCrea:''}${db.empresa?.respArt?' · ART '+db.empresa.respArt:''}<br>
+      ${db.empresa?.endereco||''} · ${db.empresa?.fone||''}
+      ${!db.empresa?.cnpj||!db.empresa?.respCrea?'<br><span class="text-amber-700 font-bold">⚠ Peça ao escritório para cadastrar a empresa e o responsável técnico na ADM (aba Dados da Empresa).</span>':''}
+    </div>
+    <div class="text-[12px] text-[#57534e] mb-4"><b>Executor em campo:</b> ${db.tecnicos.find(t=>t.id===tecId)?.nome||'—'} <span class="text-[#a8a29e]">(responsabilidade legal: responsável técnico da empresa)</span></div>
+    <div class="font-sora font-bold text-[13.5px] mb-2">🌡️ Medições por equipamento <span class="text-[10.5px] text-[#a8a29e] font-semibold">(ΔT ideal entre 8 e 14 °C)</span></div>
+    ${(eqs.length?eqs:[{id:'x1',tipo:'Unidade',btu:0,marca:'',serie:''}]).map((e,i)=>`
+      <div class="border border-[#e9e6df] rounded-xl p-3 mb-2">
+        <div class="text-[12px] font-bold mb-2">${e.tipo} ${e.btu?e.btu.toLocaleString('pt-BR')+' BTU':''} ${e.marca?'· '+e.marca:''} ${e.serie?'· s/n '+e.serie:''}</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input class="sel" id="pmTi${i}" type="number" step="0.1" placeholder="Temp. insuflamento °C" value="${med[i]?.ti??''}">
+          <input class="sel" id="pmTr${i}" type="number" step="0.1" placeholder="Temp. retorno °C" value="${med[i]?.tr??''}">
+        </div>
+        <input class="sel mt-2" id="pmPr${i}" placeholder="Produto químico aplicado (ex.: desinfetante alcalino)" value="${med[i]?.produto??''}">
+      </div>`).join('')}
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Observações</label>
+    <textarea class="sel mb-4" id="pmObs" rows="2" placeholder="Ex.: dreno desobstruído, sem vazamentos">${o.laudo?.obs||''}</textarea>
+    <button class="btn full" onclick="salvarLaudo()">✓ Emitir laudo PMOC</button>
+  </div>`;
+}
+function salvarLaudo(){
+  if(semEdit('laudo.emitir')) return;
+  const o = db.ordens.find(x=>x.id===osId);
+  if(!db.empresa?.cnpj || !db.empresa?.respCrea){ toast('O escritório precisa cadastrar a empresa e o responsável técnico na ADM'); return; }
+  const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const n = eqs.length||1;
+  const medicoes = [];
+  for(let i=0;i<n;i++){
+    medicoes.push({eqId:eqs[i]?.id||'', ti:$('pmTi'+i).value, tr:$('pmTr'+i).value, produto:$('pmPr'+i).value});
+  }
+  o.laudo = { gerado:hoje(), cnpj:db.empresa.cnpj, resp:{nome:db.empresa.respNome, crea:db.empresa.respCrea, art:db.empresa.respArt}, executor:db.tecnicos.find(t=>t.id===tecId)?.nome||'', medicoes, obs:$('pmObs').value.trim() };
+  const chk = o.checklist.find(x=>x.t.toLowerCase().includes('pmoc')||x.t.toLowerCase().includes('laudo'));
+  if (chk) chk.done = true;
+  save(); modoPmoc=false; render(); toast('Laudo PMOC emitido ✓ — já pode imprimir');
+}
+function laudoHTML(o){
+  const c = cliente(o.clienteId);
+  const t = db.tecnicos.find(x=>x.id===o.tecId)||{nome:''};
+  const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const L = o.laudo;
+  const rows = (eqs.length?eqs:[{tipo:'Unidade',btu:0,marca:'',serie:''}]).map((e,i)=>{
+    const m = L.medicoes[i]||{};
+    const dt = (m.tr!==''&&m.ti!==''&&!isNaN(m.tr)&&!isNaN(m.ti)) ? (parseFloat(m.tr)-parseFloat(m.ti)).toFixed(1)+' °C' : '—';
+    return `<tr><td>${e.tipo}${e.btu?' '+e.btu.toLocaleString('pt-BR')+' BTU':''}</td><td>${e.marca||'—'}</td><td>${e.serie||'—'}</td><td>${m.ti||'—'}</td><td>${m.tr||'—'}</td><td>${dt}</td><td>${m.produto||'—'}</td></tr>`;
+  }).join('');
+  const E = db.empresa||{};
+  return `
+  <h1>PMOC — Plano de Manutenção, Operação e Controle</h1>
+  <div>Comprovante mensal de manutenção — Lei Federal nº 13.589/2018 (art. 3º) · Sistema de Climatização</div>
+  <h2>1. Prestador de serviço</h2>
+  <table><tr><th>Empresa</th><th>CNPJ</th><th>Contato</th><th>Responsável técnico</th><th>CREA</th><th>ART</th></tr>
+  <tr><td>${E.fantasia||''}${E.razao?'<br><span style="font-size:10px">'+E.razao+'</span>':''}</td><td>${L.cnpj}</td><td>${E.fone||'—'}<br><span style="font-size:10px">${E.endereco||''}</span></td><td>${L.resp?.nome||E.respNome||'—'}</td><td>${L.resp?.crea||E.respCrea||'—'}</td><td>${L.resp?.art||E.respArt||'—'}</td></tr></table>
+  <div style="margin-top:6px">Executor em campo: <b>${L.executor||t.nome}</b></div>
+  <h2>2. Cliente / local</h2>
+  <table><tr><th>Cliente</th><th>Endereço</th><th>Telefone</th><th>Data do serviço</th></tr>
+  <tr><td>${c.nome}</td><td>${c.endereco}</td><td>${c.fone}</td><td>${o.gerado||L.gerado} ${o.inicio?'· início '+o.inicio.slice(11,16):''}</td></tr></table>
+  <h2>3. Equipamentos atendidos e medições</h2>
+  <table><tr><th>Equipamento</th><th>Marca</th><th>Série</th><th>T. insufl. (°C)</th><th>T. retorno (°C)</th><th>ΔT</th><th>Produto aplicado</th></tr>${rows}</table>
+  <h2>4. Serviço executado</h2>
+  <div>${o.desc}</div>
+  ${L.obs?`<h2>5. Observações</h2><div>${L.obs}</div>`:''}
+  <h2>6. Responsabilidade</h2>
+  <div>Declaro que os serviços acima foram executados conforme o Plano de Manutenção, Operação e Controle do sistema de climatização, nos termos da Lei nº 13.589/2018.</div>
+  <div style="margin-top:34px;display:flex;gap:40px">
+    <div style="flex:1;border-top:1px solid #333;padding-top:4px">Responsável técnico — ${L.resp?.nome||''}<br>${L.resp?.crea||''}${L.resp?.art?' · ART '+L.resp.art:''}</div>
+    <div style="flex:1;border-top:1px solid #333;padding-top:4px">Cliente — ${c.nome}${o.assinatura?' (assinado no serviço)':''}</div>
+  </div>`;
+}
+function verLaudo(){
+  const o = db.ordens.find(x=>x.id===osId);
+  if(!o.laudo){ toast('Gere o laudo primeiro'); return; }
+  $('laudoPrint').innerHTML = laudoHTML(o);
+  modoPmoc=false;
+  $('app').innerHTML = `<button class="btn ghost sm mb-3" onclick="osId=null;modoPmoc=false;render()">← Minha agenda</button>
+  <div class="card p-5">${laudoHTML(o)}</div>
+  <button class="btn full mb-4" onclick="window.print()">🖨️ Imprimir / salvar PDF</button>`;
+}
+</script>
+<div id="laudoPrint"></div>
+</body>
+</html>

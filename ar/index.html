@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uniger Clima — ADM Interna</title>
+<meta name="robots" content="noindex">
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{background:#f8f7f4 !important;color:#1c1917;margin:0;padding:0}
+body{font-family:Inter,sans-serif;-webkit-tap-highlight-color:transparent}
+.font-sora{font-family:Sora,sans-serif}
+.card{background:#fff;border:1px solid #e9e6df;border-radius:16px}
+.kpi{background:#fff;border:1px solid #e9e6df;border-radius:16px;padding:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:none;border-radius:999px;padding:10px 20px;font-weight:700;font-size:13px;background:linear-gradient(135deg,#b45309,#d97706);color:#fff;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:#fff;border:1px solid #e0dcd3;color:#1c1917}
+.btn.sm{padding:6px 14px;font-size:12px}
+.navitem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#57534e;cursor:pointer;border:1px solid transparent;background:none;transition:all .15s}
+.navitem:hover{background:#f1efe9;color:#1c1917}
+.modcard{border:1px solid #eceae4;border-radius:16px;background:#fff;padding:16px 8px;text-align:center;cursor:pointer;transition:all .15s}
+.modcard:hover{border-color:#d97706;box-shadow:0 2px 10px rgba(217,119,6,.12)}
+.modcard:active{transform:scale(.98)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:#a8a29e;font-size:10.5px;text-transform:uppercase;letter-spacing:.5px;padding:8px 10px;border-bottom:1px solid #eceae4;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid #f3f1ea;vertical-align:top}
+tr:hover td{background:#fafaf8}
+.badge{display:inline-block;font-size:10px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.b-aberta{background:#fef3c7;color:#92400e}.b-agendada{background:#dbeafe;color:#1e40af}.b-em{background:#fce7f3;color:#9d174d}.b-concluida{background:#d1fae5;color:#065f46}.b-faturada{background:#e5e7eb;color:#374151}.b-aberto{background:#fef3c7;color:#92400e}.b-pago{background:#d1fae5;color:#065f46}.b-ok{background:#d1fae5;color:#065f46}.b-alerta{background:#fee2e2;color:#991b1b}
+#mwrap{position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
+#mwrap.show{display:flex}
+#modal{background:#fff;border:1px solid #e9e6df;border-radius:20px;max-width:520px;width:100%;padding:26px;max-height:90vh;overflow:auto}
+#modal h3{font-family:Sora;font-size:17px;margin-bottom:12px}
+#modal label{display:block;font-size:10.5px;font-weight:800;color:#a8a29e;text-transform:uppercase;letter-spacing:.5px;margin:10px 0 4px}
+#modal input,#modal select,#modal textarea{width:100%;padding:11px 13px;border:1px solid #e0dcd3;border-radius:10px;font-size:13.5px;background:#fafaf8;color:#1c1917;outline:none}
+#modal input:focus,#modal select:focus,#modal textarea:focus{border-color:#d97706}
+.x{cursor:pointer;color:#78716c;font-size:20px;background:none;border:none;float:right;line-height:1}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-10px);background:#059669;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="flex flex-col h-screen">
+  <header class="shrink-0 bg-white border-b border-[#e9e6df] px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button id="btnHome" class="shrink-0 w-9 h-9 rounded-xl border border-[#eceae4] bg-white text-[15px] items-center justify-center hover:border-amber-500" style="display:none" onclick="go('dash')" title="Início">📊</button>
+      <div class="font-sora font-extrabold text-[16px] shrink-0">Clima<span class="text-amber-600">Tec</span></div>
+      <span class="text-[#d6d1c7] font-bold shrink-0">/</span>
+      <div class="font-sora font-bold text-[14px] truncate" id="titulo">Dashboard</div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span class="hidden md:inline text-[10.5px] font-bold text-amber-700 bg-amber-100 rounded-full px-2.5 py-1">Uniger · R$ 9,99 + 1%</span>
+      <button class="btn ghost sm" onclick="verNotifAdm()" style="position:relative" title="Notificações">🔔<span id="badgeAdm" style="${nAdm()?'':'display:none'};position:absolute;top:-6px;right:-7px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;border-radius:9999px;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 3px">${nAdm()}</span></button>
+      <button class="btn sm" id="btnTopo">+ Nova OS</button>
+    </div>
+  </header>
+  <div id="view" class="flex-1 overflow-y-auto p-4 sm:p-6"></div>
+</div>
+
+<div id="mwrap" onclick="if(event.target===this)closeModal()"><div id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ DADOS (compartilhados com o app de campo) ============ */
+const DB = 'uniger_clima_v1';
+function load(){ try{ return JSON.parse(localStorage.getItem(DB)); }catch(e){ return null; } }
+function save(){ localStorage.setItem(DB, JSON.stringify(db)); }
+function uid(p){ return p + Math.random().toString(36).slice(2,8); }
+function money(n){ return 'R$ ' + (n||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2}); }
+function hoje(){ return new Date().toISOString().slice(0,10); }
+
+function seed(){
+  const c1=uid('c'),c2=uid('c'),c3=uid('c'),c4=uid('c');
+  const t1=uid('t'),t2=uid('t'),t3=uid('t');
+  const d = {
+    clientes:[
+      {id:c1,nome:'Clínica VidaMais',fone:'(41) 99888-1010',endereco:'Av. das Torres, 500 — Curitiba',tipo:'Clínica'},
+      {id:c2,nome:'Restaurante Sabor & Cia',fone:'(41) 99777-2020',endereco:'R. XV de Novembro, 1200 — Curitiba',tipo:'Restaurante'},
+      {id:c3,nome:'Escritório Contábil Prado',fone:'(41) 99666-3030',endereco:'R. Comendador Araújo, 731 — Curitiba',tipo:'Escritório'},
+      {id:c4,nome:'Mercado Bom Preço',fone:'(41) 99555-4040',endereco:'Av. República Argentina, 2000 — Curitiba',tipo:'Varejo'},
+    ],
+    tecnicos:[
+      {id:t1,nome:'Carlos Mendes',fone:'(41) 99999-1111',esp:'Instalação'},
+      {id:t2,nome:'Diego Ferreira',fone:'(41) 99999-2222',esp:'Manutenção/PMOC'},
+      {id:t3,nome:'Ana Souza',fone:'(41) 99999-3333',esp:'Corretiva'},
+    ],
+    equipamentos:[
+      {id:uid('e'),clienteId:c1,tipo:'Split Hi-Wall',btu:12000,marca:'Fujitsu',serie:'FU-88213',filtros:2,instalado:'2023-02-14'},
+      {id:uid('e'),clienteId:c1,tipo:'Split Cassete',btu:24000,marca:'LG',serie:'LG-44190',filtros:4,instalado:'2023-02-14'},
+      {id:uid('e'),clienteId:c2,tipo:'Split Hi-Wall',btu:9000,marca:'Samsung',serie:'SA-10073',filtros:2,instalado:'2022-11-03'},
+      {id:uid('e'),clienteId:c2,tipo:'Split Piso-Teto',btu:30000,marca:'Gree',serie:'GR-71220',filtros:4,instalado:'2022-11-03'},
+      {id:uid('e'),clienteId:c3,tipo:'Split Hi-Wall',btu:12000,marca:'Midea',serie:'MD-90311',filtros:2,instalado:'2024-05-20'},
+      {id:uid('e'),clienteId:c4,tipo:'VRF Multi-Split',btu:60000,marca:'Daikin',serie:'DK-33007',filtros:8,instalado:'2021-08-09'},
+    ],
+    ordens:[
+      {id:uid('o'),num:1001,clienteId:c1,equipIds:[],tipo:'preventiva',desc:'Manutenção preventiva trimestral — 2 unidades',tecId:t2,status:'agendada',data:hoje(),valor:360,checklist:[],materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:true},
+      {id:uid('o'),num:1002,clienteId:c2,equipIds:[],tipo:'corretiva',desc:'Piso-teto não gela — suspeita de vazamento',tecId:t3,status:'em campo',data:hoje(),valor:450,checklist:[{t:'Diagnosticar falha',done:true}],materiais:[],fotos:[],assinatura:'',inicio:new Date(Date.now()-3600e3).toISOString(),fim:'',pmoc:false},
+      {id:uid('o'),num:1003,clienteId:c3,equipIds:[],tipo:'instalacao',desc:'Instalação de split 12.000 BTUs sala de reunião',tecId:t1,status:'aberta',data:'',valor:850,checklist:[],materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:false},
+      {id:uid('o'),num:1004,clienteId:c4,equipIds:[],tipo:'preventiva',desc:'PMOC mensal VRF — 8 evaporadoras',tecId:t2,status:'concluida',data:'2026-12-08',valor:960,checklist:[{t:'Limpeza de filtros',done:true},{t:'Laudo PMOC',done:true}],materiais:[{nome:'Filtro VRF',qtd:2,valor:68}],fotos:['antes-1.jpg','depois-1.jpg'],assinatura:'ok',inicio:'2026-12-08T08:12',fim:'2026-12-08T12:40',pmoc:true},
+      {id:uid('o'),num:1005,clienteId:c1,equipIds:[],tipo:'instalacao',desc:'Instalação cassete 24.000 BTUs — sala de exames',tecId:t1,status:'faturada',data:'2026-12-05',valor:1250,checklist:[],materiais:[],fotos:[],assinatura:'ok',inicio:'',fim:'',pmoc:false},
+    ],
+    orcamentos:[
+      {id:uid('q'),clienteId:c3,desc:'Fornecimento e instalação de 3 splits 12.000 BTUs',valor:3450,status:'aberto'},
+      {id:uid('q'),clienteId:c4,desc:'Contrato PMOC anual VRF — 12 visitas',valor:8640,status:'aberto'},
+    ],
+    estoque:[
+      {id:uid('i'),nome:'Filtro Split Hi-Wall',un:'un',qtd:14,min:6,valor:12.5},
+      {id:uid('i'),nome:'Filtro VRF',un:'un',qtd:4,min:6,valor:34},
+      {id:uid('i'),nome:'Gás R-410A (kg)',un:'kg',qtd:9,min:4,valor:180},
+      {id:uid('i'),nome:'Gás R-22 (kg)',un:'kg',qtd:2,min:3,valor:240},
+      {id:uid('i'),nome:'Suporte galvanizado',un:'un',qtd:11,min:5,valor:38},
+      {id:uid('i'),nome:'Tubulação 1/4 + 3/8 (m)',un:'m',qtd:52,min:20,valor:29},
+      {id:uid('i'),nome:'Bomba de vácuo (óleo)',un:'lt',qtd:3,min:2,valor:45},
+      {id:uid('i'),nome:'Capacitor 35uF',un:'un',qtd:8,min:4,valor:32},
+    ],
+    financeiro:[
+      {id:uid('f'),osId:1004,desc:'OS 1004 — Mercado Bom Preço',valor:960,status:'aberto',data:'2026-12-08'},
+      {id:uid('f'),osId:1005,desc:'OS 1005 — Clínica VidaMais',valor:1250,status:'pago',data:'2026-12-06'},
+    ],
+    contratos:[
+      {id:uid('k'),clienteId:c1,plano:'trimestral',unidades:2,valor:360,ultima:'2026-09-15'},
+      {id:uid('k'),clienteId:c4,plano:'mensal',unidades:8,valor:960,ultima:'2026-12-08'},
+    ],
+    empresa:{
+      razao:'ClimaTec Serviços de Climatização LTDA',
+      fantasia:'ClimaTec',
+      cnpj:'12.345.678/0001-90',
+      fone:'(41) 3000-1000',
+      endereco:'R. dos Instaladores, 150 — Curitiba/PR',
+      email:'contato@climatec.com.br',
+      respNome:'Eng. João Prado',
+      respCrea:'CREA-PR 25.000',
+      respArt:'ART 2026/1234',
+    },
+  };
+  localStorage.setItem(DB, JSON.stringify(d));
+  return d;
+}
+
+let db = load() || seed();
+if (!db.notificacoes){ db.notificacoes = []; }
+if (!db.mensagens){ db.mensagens = []; }
+if (!db.empresa) db.empresa = seed().empresa;
+if (db.empresa && !('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; }
+
+let tab = 'dash';
+let osNum = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
+
+const TABS = [
+  ['dash','📊','Dashboard'],['clientes','👥','Clientes'],['equipamentos','🌀','Equipamentos'],
+  ['ordens','🔧','Ordens de Serviço'],['orcamentos','📄','Orçamentos'],
+  ['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],['chat','💬','Chat da Equipe'],['empresa','🏢','Dados da Empresa'],
+];
+const TITULOS = Object.fromEntries(TABS.map(t=>[t[0],t[2]]));
+const STATUS_CL = {aberta:'b-aberta',agendada:'b-agendada','em campo':'b-em',concluida:'b-concluida',faturada:'b-faturada'};
+const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
+const CHECKLISTS = {
+  instalacao:['Verificar ponto elétrico e tensão','Fixar suportes e base','Montar tubulação e dreno','Teste de vácuo e pressão','Comissionamento elétrico','Orientar o cliente'],
+  preventiva:['Limpar filtros','Limpar evaporador','Limpar condensadora e ventilação','Verificar pressão de gás','Checar conexões elétricas','Medir temperatura de insuflamento','Emitir laudo/PMOC'],
+  corretiva:['Diagnosticar falha','Verificar carga de gás','Checar capacitor e parte elétrica','Testar após reparo','Explicar ao cliente'],
+};
+
+const $ = id => document.getElementById(id);
+const cliente = id => db.clientes.find(c=>c.id===id) || {nome:'—'};
+const tecnico = id => db.tecnicos.find(t=>t.id===id) || {nome:'—'};
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+function closeModal(){ $('mwrap').classList.remove('show'); }
+function modal(html){ $('modal').innerHTML = '<button class="x" onclick="closeModal()">✕</button>'+html; $('mwrap').classList.add('show'); }
+
+function renderNav(){
+  $('btnHome').style.display = tab==='dash' ? 'none' : 'flex';
+  $('titulo').textContent = TITULOS[tab];
+  $('btnTopo').textContent = tab==='ordens'?'+ Nova OS':tab==='clientes'?'+ Novo cliente':tab==='orcamentos'?'+ Novo orçamento':tab==='equipe'?'+ Novo técnico':tab==='chat'?'':'Dashboard';
+  $('btnTopo').onclick = tab==='ordens'?novaOS:tab==='clientes'?novoCliente:tab==='orcamentos'?novoOrcamento:tab==='equipe'?novoTecnico:()=>{};
+}
+function go(t){ tab=t; renderNav(); render(); }
+function render(){
+  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,contratos:vContratos,equipe:vEquipe,chat:vChatAdm,empresa:vEmpresa}[tab];
+  $('view').innerHTML = v();
+}
+
+/* ============ NOTIFICAÇÕES & CHAT DA EQUIPE ============ */
+function notifica(tecN, texto, tipo){ db.notificacoes.push({id:uid('n'), tecId:tecN, texto, tipo:tipo||'info', ts:Date.now(), quando:new Date().toLocaleString('pt-BR'), lida:false}); }
+function nAdm(){ return db.notificacoes.filter(n=>n.tecId==='adm' && !n.lida).length; }
+function chatListaHTML(){
+  return db.mensagens.slice(-60).map(m=>{
+    const meu = m.papel==='adm';
+    return `<div style="display:flex;justify-content:${meu?'flex-end':'flex-start'}" class="mb-2">
+      <div style="max-width:75%;background:${meu?'#d97706':'#fff'};color:${meu?'#fff':'#1c1917'};border:1px solid ${meu?'#d97706':'#eceae4'}" class="rounded-2xl px-3.5 py-2.5">
+        ${meu?'':`<div class="text-[10.5px] font-bold ${m.papel==='adm'?'text-amber-700':'text-[#78716c]'}">${m.de}</div>`}
+        <div class="text-[13.5px] leading-snug">${m.texto}</div>
+        <div class="text-[9.5px] ${meu?'text-amber-100':'text-[#a8a29e]'} text-right mt-0.5">${m.quando}</div>
+      </div></div>`;
+  }).join('') || `<div class="text-center text-[13px] text-[#78716c] py-8">Nenhuma mensagem ainda. Converse com a equipe 👋</div>`;
+}
+function vChatAdm(){
+  return `<div class="font-sora font-extrabold text-[16px] mb-1">💬 Chat da Equipe</div>
+  <div class="text-[11.5px] text-[#a8a29e] mb-3">Escritório ↔ técnicos, todo mundo no mesmo canal — aparece na hora no app de campo.</div>
+  <div class="card p-4">
+    <div id="chatLista" class="mb-3" style="max-height:55vh;overflow-y:auto">${chatListaHTML()}</div>
+    <div class="flex gap-2">
+      <input id="msgTxt" class="sel flex-1" placeholder="Mensagem para a equipe…" onkeydown="if(event.key==='Enter')enviarMsgAdm()">
+      <button class="btn" onclick="enviarMsgAdm()">➤ Enviar</button>
+    </div>
+  </div>`;
+}
+function enviarMsgAdm(){
+  const v = $('msgTxt').value.trim(); if(!v) return;
+  db.mensagens.push({id:uid('m'), de:'🏢 Escritório', papel:'adm', tecId:null, texto:v, ts:Date.now(), quando:new Date().toLocaleString('pt-BR').slice(0,17)});
+  save(); render();
+  if ($('msgTxt').focus) $('msgTxt').focus();
+}
+function verNotifAdm(){
+  const lista = db.notificacoes.filter(n=>n.tecId==='adm').sort((a,b)=>b.ts-a.ts);
+  modal(`<h3>🔔 Notificações do escritório</h3>
+  ${lista.length? lista.map(n=>`<div class="card p-3 mb-2" style="${n.lida?'':'border-color:#f59e0b'}">
+    <div class="text-[13px] leading-snug">${n.texto}</div>
+    <div class="text-[10.5px] text-[#a8a29e] mt-1">${n.quando}</div>
+  </div>`).join('') : `<div class="text-center text-[13px] text-[#78716c] py-6">Nenhuma notificação por aqui. 🔕</div>`}
+  ${lista.some(n=>!n.lida)?`<div class="text-center mt-4"><button class="btn ghost" onclick="lerTodasAdm()">✓ marcar todas como lidas</button></div>`:''}`);
+}
+function lerTodasAdm(){ db.notificacoes.forEach(n=>{ if(n.tecId==='adm') n.lida=true; }); save(); closeModal(); renderNav(); toast('Notificações marcadas como lidas ✓'); }
+let lastTickAdm = -1;
+function tickAdm(){
+  const d = load(); if (!d) return;
+  const m = (d.mensagens||[]).length, n = (d.notificacoes||[]).filter(x=>x.tecId==='adm' && !x.lida).length;
+  if (m===lastTickAdm) return;
+  lastTickAdm = m; db = d;
+  if (tab==='chat' && $('chatLista')){ $('chatLista').innerHTML = chatListaHTML(); }
+  const b = $('badgeAdm');
+  if (b){ b.textContent=n; b.style.display=n?'inline-flex':'none'; }
+}
+setInterval(tickAdm, 2000);
+
+/* ============ VIEWS ============ */
+function vDash(){
+  const abertas = db.ordens.filter(o=>['aberta','agendada','em campo'].includes(o.status));
+  const hojeOs = db.ordens.filter(o=>o.data===hoje() && ['agendada','em campo'].includes(o.status));
+  const orcs = db.orcamentos.filter(q=>q.status==='aberto');
+  const prox = db.ordens.filter(o=>o.data && ['agendada','em campo'].includes(o.status)).sort((a,b)=>a.data.localeCompare(b.data)).slice(0,6);
+  const empOk = db.empresa && db.empresa.cnpj && db.empresa.respCrea;
+  const MODS = [
+    ['dash','📊','Dashboard', hojeOs.length+' agendada(s) hoje'],
+    ['clientes','👥','Clientes', db.clientes.length+' cadastrado(s)'],
+    ['equipamentos','🌀','Equipamentos', db.equipamentos.length+' registrado(s)'],
+    ['ordens','🔧','Ordens de Serviço', abertas.length+' em aberto'],
+    ['orcamentos','📄','Orçamentos', orcs.length+' em aberto'],
+    ['contratos','📋','Contratos & PMOC', db.contratos.length+' ativo(s)'],
+    ['equipe','👷','Equipe', db.tecnicos.length+' técnico(s)'],
+    ['empresa','🏢','Dados da Empresa', empOk?'✓ completa':'⚠ incompleta'],
+  ];
+  return `
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
+    ${MODS.map(([id,ic,nome,sub])=>`<button class="modcard" onclick="go('${id}')"><div class="text-[24px]">${ic}</div><div class="font-sora font-bold text-[12.5px] mt-1">${nome}</div><div class="text-[10.5px] font-semibold text-[#78716c] mt-0.5">${sub}</div></button>`).join('')}
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="card p-5">
+      <h3 class="font-sora font-bold text-[14px] mb-3">Próximas visitas</h3>
+      ${prox.length? prox.map(o=>`<div class="flex items-center justify-between gap-3 py-2 border-b border-[#f3f1ea] last:border-0">
+        <div class="min-w-0"><div class="text-[13px] font-semibold truncate">${o.num} · ${cliente(o.clienteId).nome}</div><div class="text-[11px] text-[#78716c] truncate">${TIPO_LBL[o.tipo]} · ${tecnico(o.tecId).nome}</div></div>
+        <div class="text-right shrink-0"><div class="text-[12px] font-bold">${o.data?o.data.slice(8,10)+'/'+o.data.slice(5,7):'—'}</div><span class="badge ${STATUS_CL[o.status]}">${o.status}</span></div>
+      </div>`).join('') : '<div class="text-[13px] text-[#78716c]">Nenhuma visita agendada.</div>'}
+    </div>
+    <div class="card p-5">
+      <h3 class="font-sora font-bold text-[14px] mb-3">Orçamentos aguardando resposta</h3>
+      ${orcs.length? orcs.map(q=>`<div class="flex items-center justify-between gap-3 py-2 border-b border-[#f3f1ea] last:border-0">
+        <div class="min-w-0"><div class="text-[13px] font-semibold truncate">${cliente(q.clienteId).nome}</div><div class="text-[11px] text-[#78716c] truncate">${q.desc}</div></div>
+        <div class="text-[12px] font-bold shrink-0">${money(q.valor)}</div>
+      </div>`).join('') : '<div class="text-[13px] text-[#78716c]">Nenhum orçamento pendente.</div>'}
+    </div>
+  </div>
+  <div class="flex flex-wrap gap-4 mt-6 text-[12px] font-bold">
+    <a class="text-[#78716c] hover:text-amber-700" href="/ar/tecnico.html?adm">📱 App de Campo (visualizar)</a>
+    <a class="text-[#78716c] hover:text-amber-700" href="/">← Site Uniger</a>
+  </div>`;
+}
+
+function vClientes(){
+  return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+  ${db.clientes.map(c=>{
+    const eq = db.equipamentos.filter(e=>e.clienteId===c.id).length;
+    const os = db.ordens.filter(o=>o.clienteId===c.id).length;
+    const kontrato = db.contratos.find(k=>k.clienteId===c.id);
+    return `<div class="card p-4">
+      <div class="flex items-start justify-between gap-2">
+        <div><div class="font-sora font-bold text-[14px]">${c.nome}</div>
+        <div class="text-[11.5px] text-[#78716c] mt-0.5">${c.tipo} · ${c.fone}</div>
+        <div class="text-[11.5px] text-[#a8a29e]">${c.endereco}</div></div>
+        ${kontrato?'<span class="badge b-ok">contrato '+kontrato.plano+'</span>':''}
+      </div>
+      <div class="flex gap-2 mt-3 text-[11px] font-semibold text-[#78716c]"><span class="badge bg-[#f5f4f0] text-[#57534e]">${eq} equipamentos</span><span class="badge bg-[#f5f4f0] text-[#57534e]">${os} OS</span></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function vEquip(){
+  return `<div class="card overflow-x-auto"><table>
+    <tr><th>Equipamento</th><th>Cliente</th><th>Série</th><th>Filtros</th><th>Instalado</th></tr>
+    ${db.equipamentos.map(e=>`<tr>
+      <td><b>${e.tipo}</b> <span class="text-[#a8a29e]">${e.btu.toLocaleString('pt-BR')} BTU · ${e.marca}</span></td>
+      <td>${cliente(e.clienteId).nome}</td><td class="text-[#78716c]">${e.serie}</td><td>${e.filtros}</td><td class="text-[#78716c]">${e.instalado.split('-').reverse().join('/')}</td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function vOrdens(){
+  const os = [...db.ordens].sort((a,b)=>b.num-a.num);
+  return `<div class="card overflow-x-auto"><table>
+    <tr><th>OS</th><th>Cliente</th><th>Tipo</th><th>Técnico</th><th>Data</th><th>Valor</th><th>Status</th><th></th></tr>
+    ${os.map(o=>`<tr>
+      <td><b>${o.num}</b>${o.pmoc?` <span class="badge ${o.laudo?'b-ok':'b-aberta'}">PMOC${o.laudo?' ✓ laudo':''}</span>`:''}</td>
+      <td>${cliente(o.clienteId).nome}<div class="text-[10.5px] text-[#a8a29e] truncate max-w-[220px]">${o.desc}</div></td>
+      <td>${TIPO_LBL[o.tipo]}</td><td>${tecnico(o.tecId).nome}</td>
+      <td class="text-[#78716c]">${o.data?o.data.split('-').reverse().join('/'):''}</td>
+      <td><b>${money(o.valor)}</b></td>
+      <td><span class="badge ${STATUS_CL[o.status]}">${o.status}</span>${o.assinatura?'<div class="text-[9.5px] text-emerald-600 font-bold">✓ assinada</div>':''}</td>
+      <td class="whitespace-nowrap">
+        ${o.obs?'<span class="badge bg-[#f5f4f0] text-[#57534e]" title="Tem observações do técnico">📝</span>':''}
+        <button class="btn ghost sm" onclick="verOS('${o.id}')">👁</button>
+        ${o.status==='aberta'?`<button class="btn ghost sm" onclick="agendar('${o.id}')">Agendar</button>`:''}
+        ${o.status==='agendada'?`<button class="btn ghost sm" onclick="mudar('${o.id}','em campo')">Em campo</button>`:''}
+        ${o.status==='em campo'?`<button class="btn sm" onclick="mudar('${o.id}','concluida')">Concluir</button>`:''}
+        ${o.status==='concluida'?`<button class="btn sm" onclick="faturar('${o.id}')">Faturar</button>`:''}
+        ${o.laudo?`<button class="btn ghost sm" onclick="verLaudoADM('${o.id}')">📄 Laudo</button>`:''}
+      </td>
+    </tr>`).join('')}
+  </table></div>`;
+}
+
+function vOrc(){
+  return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+  ${db.orcamentos.map(q=>`<div class="card p-4">
+    <div class="flex items-start justify-between gap-2">
+      <div><div class="font-sora font-bold text-[13.5px]">${cliente(q.clienteId).nome}</div>
+      <div class="text-[12px] text-[#78716c] mt-0.5">${q.desc}</div></div>
+      <span class="badge ${q.status==='aberto'?'b-aberto':q.status==='aprovado'?'b-ok':'b-alerta'}">${q.status}</span>
+    </div>
+    <div class="flex items-center justify-between mt-3">
+      <b class="font-sora text-[16px]">${money(q.valor)}</b>
+      ${q.status==='aberto'?`<div class="flex gap-2"><button class="btn sm" onclick="aprovar('${q.id}')">Aprovar → OS</button><button class="btn ghost sm" onclick="recusar('${q.id}')">Perdeu</button></div>`:''}
+    </div>
+  </div>`).join('')}</div>`;
+}
+
+function vContratos(){
+  return `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+  ${db.contratos.map(k=>`<div class="card p-4">
+    <div class="flex items-start justify-between gap-2">
+      <div><div class="font-sora font-bold text-[14px]">${cliente(k.clienteId).nome}</div>
+      <div class="text-[11.5px] text-[#78716c] mt-0.5">Plano ${k.plano} · ${k.unidades} unidades · ${money(k.valor)}/visita</div>
+      <div class="text-[11px] text-[#a8a29e] mt-1">Última preventiva: ${k.ultima.split('-').reverse().join('/')}</div></div>
+      <span class="badge b-ok">PMOC</span>
+    </div>
+    <button class="btn sm mt-3" onclick="gerarPreventiva('${k.id}')">🔧 Abrir OS preventiva</button>
+  </div>`).join('')}</div>`;
+}
+
+function vEquipe(){
+  return `<div class="text-[11.5px] text-[#a8a29e] mb-3">Cada técnico abre o app de campo (<a class="underline text-amber-700" href="/ar/tecnico.html">📱 hibrity.com/ar/tecnico</a>) e escolhe o próprio nome para entrar editando. Se o escritório abrir o app, só visualiza — e precisa pedir permissão ao técnico para editar.</div><div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+  ${db.tecnicos.map(t=>{
+    const n = db.ordens.filter(o=>o.tecId===t.id && ['agendada','em campo','aberta'].includes(o.status)).length;
+    return `<div class="card p-4">
+      <div class="font-sora font-bold text-[14px]">${t.nome}</div>
+      <div class="text-[11.5px] text-[#78716c] mt-0.5">${t.esp} · ${t.fone}</div>
+      <div class="mt-3"><span class="badge b-agendada">${n} OS na fila</span></div>
+    </div>`;
+  }).join('')}</div>`;
+}
+
+function vEmpresa(){
+  const e = db.empresa;
+  return `<div class="card p-5 max-w-[640px]">
+    <div class="font-sora font-bold text-[14px] mb-1">🏢 Dados da empresa</div>
+    <p class="text-[12px] text-[#78716c] mb-4">Esses dados saem carimbados automaticamente em todos os laudos PMOC e nas OS — o técnico não precisa digitar nada.</p>
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Razão social</label>
+    <input class="sel mb-2" id="ezRazao" value="${e.razao||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Nome fantasia</label>
+    <input class="sel mb-2" id="ezFantasia" value="${e.fantasia||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CNPJ</label>
+    <input class="sel mb-2" id="ezCnpj" placeholder="00.000.000/0000-00" value="${e.cnpj||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Responsável técnico — nome</label>
+    <input class="sel mb-2" id="ezRespNome" placeholder="Eng./Tec. responsável legal pela empresa" value="${e.respNome||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CREA do responsável técnico</label>
+    <input class="sel mb-2" id="ezRespCrea" value="${e.respCrea||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">ART do responsável técnico</label>
+    <input class="sel mb-2" id="ezRespArt" value="${e.respArt||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Telefone</label>
+    <input class="sel mb-2" id="ezFone" value="${e.fone||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Endereço</label>
+    <input class="sel mb-2" id="ezEnd" value="${e.endereco||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">E-mail</label>
+    <input class="sel mb-2" id="ezEmail" value="${e.email||''}">
+    <div class="text-[11px] text-[#a8a29e] mb-4">No app de campo, a ADM tem permissão só de visualização — quem edita em campo é o técnico, pelo link pessoal dele (aba 👷 Equipe).</div>
+    <button class="btn full" onclick="salvarEmpresa()">💾 Salvar dados da empresa</button>
+  </div>`;
+}
+function salvarEmpresa(){
+  db.empresa = { razao:$('ezRazao').value.trim(), fantasia:$('ezFantasia').value.trim(), cnpj:$('ezCnpj').value.trim(), respNome:$('ezRespNome').value.trim(), respCrea:$('ezRespCrea').value.trim(), respArt:$('ezRespArt').value.trim(), fone:$('ezFone').value.trim(), endereco:$('ezEnd').value.trim(), email:$('ezEmail').value.trim() };
+  save(); render(); toast('Dados da empresa salvos — já valem para todos os laudos e OS ✓');
+}
+
+/* ============ AÇÕES ============ */
+function mudar(id,st){ const o=db.ordens.find(x=>x.id===id); o.status=st; if(st==='concluida'&&!o.fim) o.fim=new Date().toISOString(); save(); render(); toast('OS '+o.num+' → '+st); }
+function verOS(id){
+  const o=db.ordens.find(x=>x.id===id);
+  const c=cliente(o.clienteId), t=tecnico(o.tecId);
+  const feitos=o.checklist.filter(x=>x.done).length, total=o.checklist.length;
+  const mat=o.materiais.reduce((s,m)=>s+m.qtd*m.valor,0);
+  modal(`<h3>OS ${o.num} — ${c.nome}</h3>
+    ${db.empresa?`<div class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider mb-2">${db.empresa.fantasia||''} · CNPJ ${db.empresa.cnpj||'—'} · ${db.empresa.fone||''}</div>`:''}
+    <div class="text-[12.5px] text-[#57534e] leading-relaxed">
+      <b>${TIPO_LBL[o.tipo]}</b>${o.pmoc?' · PMOC':''} · ${t.nome} · ${o.data?o.data.split('-').reverse().join('/'):'sem data'} · <b>${money(o.valor)}</b><br>
+      ${o.desc}<br>
+      <span class="badge ${STATUS_CL[o.status]}">${o.status}</span>
+      ${o.assinatura?' <span class="badge b-ok">assinada ✓</span>':''} ${o.laudo?' <span class="badge b-ok">laudo ✓</span>':''}
+      ${o.inicio?`<br><span class="text-[11px] text-[#a8a29e]">Início: ${o.inicio.replace('T',' ')}${o.fim?' · fim: '+o.fim.replace('T',' '):''}</span>`:''}
+    </div>
+    ${total?`<div class="text-[12px] mt-3"><b>Checklist:</b> ${feitos}/${total} ${feitos===total?'✅':''}</div>`:''}
+    ${o.materiais.length?`<div class="text-[12px] mt-2"><b>Materiais:</b> ${o.materiais.map(m=>m.nome+' × '+m.qtd).join(', ')} — ${money(mat)}</div>`:''}
+    ${o.fotos.length?`<div class="text-[12px] mt-2"><b>Fotos:</b> ${o.fotos.length} anexada(s) 📸</div>`:''}
+    ${o.obs?`<div class="mt-3 border-l-[3px] border-amber-400 pl-3 text-[12.5px] text-[#57534e]"><b>📝 Observações do técnico:</b><br>${o.obs}</div>`:''}
+    <div class="text-center mt-4"><button class="btn ghost sm" onclick="closeModal()">Fechar</button></div>`);
+}
+function verLaudoADM(id){
+  const o=db.ordens.find(x=>x.id===id);
+  const c=cliente(o.clienteId); const t=tecnico(o.tecId); const L=o.laudo;
+  const eqs=db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const rows=(eqs.length?eqs:[{tipo:'Unidade',btu:0,marca:'',serie:''}]).map((e,i)=>{
+    const m=L.medicoes[i]||{};
+    return `<tr><td>${e.tipo}${e.btu?' '+e.btu.toLocaleString('pt-BR')+' BTU':''}</td><td>${m.ti||'—'}</td><td>${m.tr||'—'}</td><td>${m.produto||'—'}</td></tr>`;
+  }).join('');
+  modal(`<h3>📄 Laudo PMOC — OS ${o.num}</h3>
+    <div class="text-[12.5px] text-[#57534e] leading-relaxed">
+      <b>${c.nome}</b> · ${c.endereco}<br>
+      Lei 13.589/2018 · emitido em ${L.gerado.split('-').reverse().join('/')}<br><br>
+      <b>Empresa:</b> ${db.empresa?.fantasia||'—'} — CNPJ ${L.cnpj}<br>
+      <b>Responsável técnico:</b> ${L.resp?.nome||db.empresa?.respNome||'—'} — ${(L.resp?.crea)||db.empresa?.respCrea||'—'}${(L.resp?.art)||db.empresa?.respArt?' · ART '+(L.resp?.art||db.empresa?.respArt):''}<br>
+      <b>Executor em campo:</b> ${t.nome}<br><br>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+        <tr><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">Equipamento</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">T. insufl.</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">T. retorno</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">Produto</th></tr>${rows}
+      </table>
+      ${L.obs?`<br><b>Obs.:</b> ${L.obs}`:''}<br><br>
+      <span class="text-[11px] text-[#a8a29e]">Assinado pelo cliente no serviço ✓ · versão imprimível no app do técnico.</span>
+    </div>`);
+}
+function faturar(id){
+  const o=db.ordens.find(x=>x.id===id);
+  o.status='faturada';
+  db.financeiro.push({id:uid('f'),osId:o.num,desc:'OS '+o.num+' — '+cliente(o.clienteId).nome,valor:o.valor,status:'aberto',data:hoje()});
+  save(); render(); toast('OS '+o.num+' faturada ✓');
+}
+function aprovar(id){
+  const q=db.orcamentos.find(x=>x.id===id); q.status='aprovado';
+  db.ordens.push({id:uid('o'),num:osNum++,clienteId:q.clienteId,equipIds:[],tipo:'instalacao',desc:q.desc,tecId:db.tecnicos[0].id,status:'aberta',data:'',valor:q.valor,checklist:CHECKLISTS.instalacao.map(t=>({t,done:false})),materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:false});
+  save(); render(); toast('Orçamento aprovado — OS '+osNum+' criada');
+}
+function recusar(id){ db.orcamentos.find(x=>x.id===id).status='recusado'; save(); render(); }
+function gerarPreventiva(kid){
+  const k=db.contratos.find(x=>x.id===kid);
+  db.ordens.push({id:uid('o'),num:osNum++,clienteId:k.clienteId,equipIds:[],tipo:'preventiva',desc:'Preventiva de contrato ('+k.plano+') — '+k.unidades+' unidades',tecId:db.tecnicos.find(t=>t.esp.includes('PMOC'))?.id||db.tecnicos[0].id,status:'aberta',data:'',valor:k.valor,checklist:CHECKLISTS.preventiva.map(t=>({t,done:false})),materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:true});
+  k.ultima=hoje(); save(); go('ordens'); toast('OS preventiva gerada do contrato ✓');
+}
+function novaOS(){
+  modal(`<h3> Nova Ordem de Serviço</h3>
+    <label>Cliente</label><select id="oCli">${db.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('')}</select>
+    <label>Tipo de serviço</label><select id="oTipo" onchange="$('oVal').value={instalacao:850,preventiva:360,corretiva:450}[this.value]||0"><option value="preventiva">Preventiva</option><option value="corretiva">Corretiva</option><option value="instalacao">Instalação</option></select>
+    <label>Descrição</label><textarea id="oDesc" rows="2" placeholder="Ex.: limpeza de 2 splits + laudo PMOC"></textarea>
+    <label>Técnico</label><select id="oTec">${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}</select>
+    <label>Data agendada</label><input id="oData" type="date" value="${hoje()}">
+    <label>Valor (R$)</label><input id="oVal" type="number" value="360">
+    <div class="text-center mt-5"><button class="btn" onclick="criarOS()">Abrir OS nº ${osNum}</button></div>`);
+}
+function criarOS(){
+  const tipo=$('oTipo').value;
+  db.ordens.push({id:uid('o'),num:osNum++,clienteId:$('oCli').value,equipIds:[],tipo,desc:$('oDesc').value||'—',tecId:$('oTec').value,status:'aberta',data:$('oData').value,valor:parseFloat($('oVal').value)||0,checklist:CHECKLISTS[tipo].map(t=>({t,done:false})),materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:tipo==='preventiva'});
+  if ($('oTec').value) notifica($('oTec').value, '🔧 Nova OS '+db.ordens[db.ordens.length-1].num+' — '+cliente(db.ordens[db.ordens.length-1].clienteId).nome, 'os');
+  save(); closeModal(); render(); toast('OS aberta e checklist gerado ✓');
+}
+function agendar(id){
+  const o=db.ordens.find(x=>x.id===id);
+  modal(`<h3>Agendar OS ${o.num}</h3>
+    <label>Técnico</label><select id="aTec">${db.tecnicos.map(t=>`<option value="${t.id}" ${t.id===o.tecId?'selected':''}>${t.nome} — ${t.esp}</option>`).join('')}</select>
+    <label>Data</label><input id="aData" type="date" value="${hoje()}">
+    <div class="text-center mt-5"><button class="btn" onclick="confirmarAgendar('${id}')">Agendar</button></div>`);
+}
+function confirmarAgendar(id){
+  const o=db.ordens.find(x=>x.id===id);
+  const reagend = o.data || o.status!=='aberta';
+  o.tecId=$('aTec').value; o.data=$('aData').value; o.status='agendada';
+  notifica(o.tecId, (reagend?'📅 Reagendada: ':'📅 Nova OS agendada: ')+'OS '+o.num+' — '+cliente(o.clienteId).nome+' para '+o.data.split('-').reverse().join('/'), 'os');
+  save(); closeModal(); render(); toast('OS '+o.num+' agendada — aparece no app do técnico 📱');
+}
+function novoCliente(){
+  modal(`<h3>Novo Cliente</h3>
+    <label>Nome</label><input id="cNome" placeholder="Ex.: Padaria Pão Bom">
+    <label>Telefone</label><input id="cFone" placeholder="(41) 9..."> 
+    <label>Endereço</label><input id="cEnd" placeholder="Rua, nº — cidade">
+    <label>Tipo</label><input id="cTipo" placeholder="Restaurante, clínica, escritório…">
+    <div class="text-center mt-5"><button class="btn" onclick="criarCliente()">Salvar</button></div>`);
+}
+function criarCliente(){
+  const n=$('cNome').value.trim(); if(!n){toast('Digite o nome');return;}
+  db.clientes.push({id:uid('c'),nome:n,fone:$('cFone').value,endereco:$('cEnd').value,tipo:$('cTipo').value||'—'});
+  save(); closeModal(); render(); toast('Cliente cadastrado ✓');
+}
+function novoOrcamento(){
+  modal(`<h3>Novo Orçamento</h3>
+    <label>Cliente</label><select id="qCli">${db.clientes.map(c=>`<option value="${c.id}">${c.nome}</option>`).join('')}</select>
+    <label>Descrição</label><textarea id="qDesc" rows="2" placeholder="Ex.: fornecimento e instalação de 3 splits"></textarea>
+    <label>Valor (R$)</label><input id="qVal" type="number" placeholder="0,00">
+    <div class="text-center mt-5"><button class="btn" onclick="criarOrcamento()">Salvar orçamento</button></div>`);
+}
+function criarOrcamento(){
+  const v=parseFloat($('qVal').value)||0;
+  db.orcamentos.push({id:uid('q'),clienteId:$('qCli').value,desc:$('qDesc').value||'—',valor:v,status:'aberto'});
+  save(); closeModal(); render(); toast('Orçamento criado ✓');
+}
+function novoTecnico(){
+  modal(`<h3>Novo Técnico</h3>
+    <label>Nome</label><input id="tNome">
+    <label>Telefone</label><input id="tFone" placeholder="(41) 9...">
+    <label>Especialidade</label><input id="tEsp" placeholder="Instalação, PMOC, corretiva…">
+    <div class="text-center mt-5"><button class="btn" onclick="criarTecnico()">Salvar</button></div>`);
+}
+function criarTecnico(){
+  const n=$('tNome').value.trim(); if(!n){toast('Digite o nome');return;}
+  db.tecnicos.push({id:uid('t'),nome:n,fone:$('tFone').value,esp:$('tEsp').value||'Geral',});
+  save(); closeModal(); render(); toast('Técnico cadastrado — já pode usar o app de campo 📱');
+}
+
+renderNav(); render();
+</script>
+</body>
+</html>
