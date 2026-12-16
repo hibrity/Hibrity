@@ -142,6 +142,42 @@ function chatListaHTML(){
 }
 function verNotif(){ modoVista='notif'; render(); }
 function verChat(){ modoVista='chat'; render(); }
+function verNovaOs(){ modoVista='nova'; render(); }
+function vNovaOs(){
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="voltar()">← Voltar</button>
+  <div class="font-sora font-extrabold text-[17px] mb-1">🆕 Abrir OS no campo</div>
+  <div class="text-[11.5px] text-[#a8a29e] mb-4">Cliente pediu um serviço na hora? Abra a OS você mesmo — o escritório é avisado na hora.</div>
+  <div class="card p-4">
+    <label>Cliente</label>
+    <select class="sel" id="nCli">
+      <option value="">Escolher cliente…</option>
+      ${db.clientes.map(c=>`<option value="${c.id}">${c.nome} — ${c.endereco}</option>`).join('')}
+    </select>
+    <label>Tipo de serviço</label>
+    <select class="sel" id="nTipo">
+      <option value="corretiva">Corretiva</option>
+      <option value="instalacao">Instalação</option>
+      <option value="preventiva">Preventiva</option>
+    </select>
+    <label>Data</label>
+    <input class="sel" id="nData" type="date" value="${hoje()}">
+    <label>O que precisa ser feito</label>
+    <input class="sel" id="nDesc" placeholder="Ex.: Split não gelando — sala">
+    <div class="text-center mt-5"><button class="btn" onclick="salvarOsTec()">Abrir e começar serviço ▶</button></div>
+  </div>`;
+}
+function salvarOsTec(){
+  const cliId = $('nCli').value;
+  if (!cliId){ toast('Escolha o cliente'); return; }
+  const tipo = $('nTipo').value;
+  const num = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
+  const o = {id:uid('o'), num, clienteId:cliId, equipIds:[], tipo, desc:$('nDesc').value||'—', tecId, status:'em campo', data:$('nData').value||hoje(), valor:0, checklist:CHECKLISTS[tipo].map(t=>({t,done:false})), materiais:[], fotos:[], assinatura:'', inicio:new Date().toISOString().slice(0,16), fim:'', pmoc:tipo==='preventiva'};
+  db.ordens.push(o);
+  notifica('adm', '🆕 '+euNome()+' abriu a OS '+num+' no campo — '+cliente(cliId).nome, 'os');
+  save(); modoVista='normal'; osId=o.id; assinou=false; modoPmoc=false; render();
+  toast('OS '+num+' aberta — bom trabalho 🔧');
+}
 function voltar(){ modoVista='normal'; render(); }
 function lerTodas(){ db.notificacoes.forEach(n=>{ if(n.tecId===alvoNotif()) n.lida=true; }); save(); render(); toast('Notificações marcadas como lidas ✓'); }
 function vNotif(){
@@ -269,6 +305,7 @@ function render(){
     else if (!osId){
       if (modoVista==='notif'){ vista='notif'; vNotif(); }
       else if (modoVista==='chat'){ vista='chat'; vChat(); }
+      else if (modoVista==='nova'){ vista='nova'; vNovaOs(); }
       else { vista='agenda'; vAgenda(); }
     }
     else { vista='os'; vExecucao(); }
@@ -328,6 +365,7 @@ function vAgenda(){
     </div>
   </div>
   ${pedido}
+  ${papel()==='tecnico'?`<button class="btn full mb-4" onclick="verNovaOs()">+ Abrir OS no campo</button>`:''}
   ${minhas.length? minhas.map(o=>{    const c = cliente(o.clienteId);
     return `<div class="card p-4 mb-3" onclick="abrirOS('${o.id}')">
       <div class="flex items-center justify-between gap-2">
