@@ -100,7 +100,6 @@ function seed(){
       respNome:'Eng. João Prado',
       respCrea:'CREA-PR 25.000',
       respArt:'ART 2026/1234',
-      senhaApp:'uniger123',
     },
   };
   return d;
@@ -111,7 +110,6 @@ let db = load();
 if (!db || !db.ordens){ db = seed(); save(); }
 if (!db.empresa){ db.empresa = {razao:'', fantasia:'', cnpj:'', fone:'', endereco:'', email:'', respNome:'', respCrea:'', respArt:''}; save(); }
 if (!('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; save(); }
-if (!('senhaApp' in db.empresa)){ db.empresa.senhaApp='uniger123'; save(); }
 
 const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
 const CHECKLISTS = {
@@ -128,26 +126,25 @@ let ADM_VIEW = params.has('adm');
 const BIND = 'uniger_tec_dev';
 let devTec = null;
 try { devTec = JSON.parse(localStorage.getItem(BIND)||'null'); } catch(e){ devTec = null; }
-let admLib = false;
 if (params.get('tec')){
   const tt = db.tecnicos.find(t=>t.nome===params.get('tec'));
   if (tt){ devTec = {id:tt.id}; try{ localStorage.setItem(BIND, JSON.stringify(devTec)); }catch(e){} }
 }
-function podeEditar(){ return !ADM_VIEW && (admLib || (!!devTec && devTec.id===tecId)); }
+const PERMISSOES = {
+  tecnico: ['ver','os.iniciar','os.concluir','checklist.toggle','materiais.add','fotos.add','obs.editar','assinatura','laudo.emitir'],
+  adm: ['ver'],
+};
+function papel(){ return (!ADM_VIEW && !!devTec && devTec.id===tecId) ? 'tecnico' : 'adm'; }
+function tem(perm){ return PERMISSOES[papel()].includes(perm); }
+function podeEditar(){ return tem('os.concluir'); }
 function bannerVer(){
-  const msg = ADM_VIEW ? 'Modo visualização — somente leitura' : 'Visualização — entre para editar';
-  return `<div class="card p-3 mb-3 flex items-center justify-between gap-2" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 ${msg}</div><button class="btn sm shrink-0" onclick="pedirAcesso()">🔑 Liberar edição</button></div>`;
+  const msg = papel()==='adm' ? 'Acesso da ADM — somente visualização, sem permissão de edição em campo' : 'Visualização — abra pelo seu link pessoal para editar';
+  return `<div class="card p-3 mb-3" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 ${msg}</div></div>`;
 }
-function semEdit(){
-  if (ADM_VIEW){ toast('👁 Visualização — só com a senha da empresa'); return true; }
-  if (!podeEditar()){ toast('Entre pelo seu link pessoal ou libere com a senha para editar'); return true; }
-  return false;
-}
-function pedirAcesso(){
-  const s = prompt('Senha de edição do app (definida na ADM, aba Dados da Empresa):');
-  if (s===null) return;
-  if (s === (db.empresa.senhaApp||'uniger123')){ ADM_VIEW=false; admLib=true; render(); toast('Edição liberada nesta visita ✓'); }
-  else toast('Senha incorreta ✕');
+function semEdit(perm){
+  if (tem(perm)) return false;
+  toast(papel()==='adm' ? '🏢 Acesso da ADM — somente visualização, sem edição em campo' : 'Sem permissão para esta ação');
+  return true;
 }
 let tecId = params.get('tec') ? (db.tecnicos.find(t=>t.nome===params.get('tec'))||{}).id : null;
 let osId = null;
@@ -180,7 +177,7 @@ function vAgenda(){
   const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   const t = db.tecnicos.find(x=>x.id===tecId);
   $('app').innerHTML = `
-  ${!podeEditar()?bannerVer():''}
+  ${papel()!=='tecnico'?bannerVer():''}
   <div class="flex items-center justify-between mb-4">
     <div><div class="font-sora font-extrabold text-[17px]">Olá, ${t.nome.split(' ')[0]} 👋</div>
     <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na sua agenda</div></div>
@@ -207,7 +204,7 @@ function vExecucao(){
   const o = db.ordens.find(x=>x.id===osId);
   const c = cliente(o.clienteId);
   if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
-  const ro = !podeEditar();
+  const ro = papel()!=='tecnico';
   const todas = o.checklist.every(x=>x.done);
   const faltam = o.checklist.filter(x=>!x.done).length;
   $('app').innerHTML = `
@@ -275,24 +272,24 @@ function vExecucao(){
   </button>`:''}
   <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, o escritório recebe o serviço na hora, tudo completo e assinado.</div>`;
 
-  if(podeEditar()) initCanvas(o);
+  if(papel()==='tecnico') initCanvas(o);
 }
 
 function iniciar(){
-  if(semEdit()) return;
+  if(semEdit('os.iniciar')) return;
   const o = db.ordens.find(x=>x.id===osId);
   o.status='em campo'; o.inicio = new Date().toISOString().slice(0,16);
   if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
   save(); render(); toast('Serviço iniciado ⏱');
 }
 function toggleChk(i){
-  if(semEdit()) return;
+  if(semEdit('checklist.toggle')) return;
   const o = db.ordens.find(x=>x.id===osId);
   o.checklist[i].done = !o.checklist[i].done;
   save(); render();
 }
 function addMat(){
-  if(semEdit()) return;
+  if(semEdit('materiais.add')) return;
   const o = db.ordens.find(x=>x.id===osId);
   const item = db.estoque.find(i=>i.id===$('matSel').value);
   const q = parseInt($('matQtd').value)||1;
@@ -302,13 +299,13 @@ function addMat(){
   save(); render(); toast(item.nome+' × '+q+' dado(s) baixa no estoque 🧰');
 }
 function addFotos(inp){
-  if(semEdit()){ inp.value=''; return; }
+  if(semEdit('fotos.add')){ inp.value=''; return; }
   const o = db.ordens.find(x=>x.id===osId);
   for (const f of inp.files) o.fotos.push(f.name);
   save(); render(); toast(inp.files.length+' foto(s) anexada(s) 📸');
 }
 function setObs(v){
-  if(semEdit()) return;
+  if(semEdit('obs.editar')) return;
   const o = db.ordens.find(x=>x.id===osId);
   o.obs = v; save();
 }
@@ -324,9 +321,9 @@ function initCanvas(o){
   cv.addEventListener('mouseup',end); cv.addEventListener('mouseleave',end);
   cv.addEventListener('touchstart',start,{passive:false}); cv.addEventListener('touchmove',move,{passive:false}); cv.addEventListener('touchend',end);
 }
-function limparAss(){ const cv=$('assinatura'); ctx && ctx.clearRect(0,0,cv.width,cv.height); assinou=false; toast('Assinatura apagada'); }
+function limparAss(){ if(semEdit('assinatura')) return; const cv=$('assinatura'); ctx && ctx.clearRect(0,0,cv.width,cv.height); assinou=false; toast('Assinatura apagada'); }
 function concluir(){
-  if(semEdit()) return;
+  if(semEdit('os.concluir')) return;
   const o = db.ordens.find(x=>x.id===osId);
   const faltam = o.checklist.filter(x=>!x.done).length;
   if (faltam){ toast('Complete o checklist antes de concluir ('+faltam+' pendente(s))'); return; }
@@ -384,7 +381,7 @@ function vPmoc(){
   </div>`;
 }
 function salvarLaudo(){
-  if(semEdit()) return;
+  if(semEdit('laudo.emitir')) return;
   const o = db.ordens.find(x=>x.id===osId);
   if(!db.empresa?.cnpj || !db.empresa?.respCrea){ toast('O escritório precisa cadastrar a empresa e o responsável técnico na ADM'); return; }
   const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
