@@ -101,6 +101,7 @@ function seed(){
       respCrea:'CREA-PR 25.000',
       respArt:'ART 2026/1234',
       senhaApp:'uniger123',
+      libAdm:'senha',
     },
   };
   return d;
@@ -112,6 +113,7 @@ if (!db || !db.ordens){ db = seed(); save(); }
 if (!db.empresa){ db.empresa = {razao:'', fantasia:'', cnpj:'', fone:'', endereco:'', email:'', respNome:'', respCrea:'', respArt:''}; save(); }
 if (!('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; save(); }
 if (!('senhaApp' in db.empresa)){ db.empresa.senhaApp='uniger123'; save(); }
+if (!('libAdm' in db.empresa)){ db.empresa.libAdm='senha'; save(); }
 
 const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
 const CHECKLISTS = {
@@ -125,13 +127,30 @@ function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show');
 
 const params = new URLSearchParams(location.search);
 let ADM_VIEW = params.has('adm');
-const BANNER_VER = `<div class="card p-3 mb-3 flex items-center justify-between gap-2" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 Modo visualização — somente leitura</div><button class="btn sm shrink-0" onclick="pedirSenha()">🔑 Liberar edição</button></div>`;
-function soVer(){ if(ADM_VIEW){ toast('👁 Visualização — toque em 🔑 Liberar edição para alterar'); return true; } return false; }
-function pedirSenha(){
-  const s = prompt('Senha de edição do app (definida na ADM, aba Dados da Empresa):');
-  if (s===null) return;
-  if (s === (db.empresa.senhaApp||'uniger123')){ ADM_VIEW=false; render(); toast('Edição liberada ✓'); }
-  else toast('Senha incorreta ✕');
+let mostrandoCod = false;
+function codAdm(){
+  const base = hoje()+'|'+(db.empresa.senhaApp||'uniger123');
+  let h = 0;
+  for (let i=0;i<base.length;i++){ h = (h*31 + base.charCodeAt(i))>>>0; }
+  return String(h%1000000).padStart(6,'0');
+}
+function bannerVer(){
+  const tecnico = (db.empresa.libAdm||'senha')==='tecnico';
+  return `<div class="card p-3 mb-3 flex items-center justify-between gap-2" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 ${tecnico?'Modo visualização — peça o código ao técnico':'Modo visualização — somente leitura'}</div><button class="btn sm shrink-0" onclick="pedirAcesso()">${tecnico?'📲 Inserir código':'🔑 Liberar edição'}</button></div>`;
+}
+function soVer(){ if(ADM_VIEW){ toast('👁 Visualização — libere a edição para alterar'); return true; } return false; }
+function pedirAcesso(){
+  if ((db.empresa.libAdm||'senha')==='tecnico'){
+    const c = prompt('Digite o código de 6 dígitos que o técnico gerou no app dele:');
+    if (c===null) return;
+    if (c.trim() === codAdm()){ ADM_VIEW=false; render(); toast('Permissão concedida pelo técnico ✓'); }
+    else toast('Código inválido ou expirado ✕');
+  } else {
+    const s = prompt('Senha de edição do app (definida na ADM, aba Dados da Empresa):');
+    if (s===null) return;
+    if (s === (db.empresa.senhaApp||'uniger123')){ ADM_VIEW=false; render(); toast('Edição liberada ✓'); }
+    else toast('Senha incorreta ✕');
+  }
 }
 let tecId = params.get('tec') ? (db.tecnicos.find(t=>t.nome===params.get('tec'))||{}).id : null;
 let osId = null;
@@ -164,12 +183,17 @@ function vAgenda(){
   const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   const t = db.tecnicos.find(x=>x.id===tecId);
   $('app').innerHTML = `
-  ${ADM_VIEW?BANNER_VER:''}
+  ${ADM_VIEW?bannerVer():''}
   <div class="flex items-center justify-between mb-4">
     <div><div class="font-sora font-extrabold text-[17px]">Olá, ${t.nome.split(' ')[0]} 👋</div>
     <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na sua agenda</div></div>
     <button class="btn ghost sm" onclick="sair()">Trocar</button>
   </div>
+  ${(db.empresa.libAdm==='tecnico')&&!ADM_VIEW?`<div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-1">🔓 Liberar acesso do escritório</div>
+    <div class="text-[11.5px] text-[#78716c] mb-2">Se o escritório pediu permissão para editar algo no seu lugar, gere o código e passe por telefone ou WhatsApp.</div>
+    ${mostrandoCod?`<div class="text-center"><div class="font-sora font-extrabold text-[28px] tracking-[6px] text-amber-700">${codAdm()}</div><div class="text-[10.5px] text-[#a8a29e] mt-1">Válido só até meia-noite de hoje.</div><button class="btn ghost sm mt-2" onclick="mostrandoCod=false;render()">Ocultar</button></div>`:`<button class="btn full" onclick="mostrandoCod=true;render()">Gerar código de liberação</button>`}
+  </div>`:''}
   ${minhas.length? minhas.map(o=>{    const c = cliente(o.clienteId);
     return `<div class="card p-4 mb-3" onclick="abrirOS('${o.id}')">
       <div class="flex items-center justify-between gap-2">
@@ -195,7 +219,7 @@ function vExecucao(){
   const todas = o.checklist.every(x=>x.done);
   const faltam = o.checklist.filter(x=>!x.done).length;
   $('app').innerHTML = `
-  ${ro?BANNER_VER:''}
+  ${ro?bannerVer():''}
   <button class="btn ghost sm mb-3" onclick="osId=null;render()">← Minha agenda</button>
   <div class="card p-4 mb-3">
     <div class="flex items-center justify-between gap-2">
