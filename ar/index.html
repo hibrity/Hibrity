@@ -150,8 +150,8 @@ let osNum = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
 
 const TABS = [
   ['dash','📊','Dashboard'],['clientes','👥','Clientes'],['equipamentos','🌀','Equipamentos'],
-  ['ordens','🔧','Ordens de Serviço'],['orcamentos','📄','Orçamentos'],['estoque','📦','Estoque'],
-  ['financeiro','💰','Financeiro'],['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],['empresa','🏢','Dados da Empresa'],
+  ['ordens','🔧','Ordens de Serviço'],['orcamentos','📄','Orçamentos'],
+  ['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],['empresa','🏢','Dados da Empresa'],
 ];
 const TITULOS = Object.fromEntries(TABS.map(t=>[t[0],t[2]]));
 const STATUS_CL = {aberta:'b-aberta',agendada:'b-agendada','em campo':'b-em',concluida:'b-concluida',faturada:'b-faturada'};
@@ -179,7 +179,7 @@ function renderNav(){
 }
 function go(t){ tab=t; renderNav(); render(); }
 function render(){
-  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,estoque:vEstoque,financeiro:vFin,contratos:vContratos,equipe:vEquipe,empresa:vEmpresa}[tab];
+  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,contratos:vContratos,equipe:vEquipe,empresa:vEmpresa}[tab];
   $('view').innerHTML = v();
 }
 
@@ -187,16 +187,15 @@ function render(){
 function vDash(){
   const abertas = db.ordens.filter(o=>['aberta','agendada','em campo'].includes(o.status));
   const hojeOs = db.ordens.filter(o=>o.data===hoje() && ['agendada','em campo'].includes(o.status));
-  const aberto = db.financeiro.filter(f=>f.status==='aberto').reduce((s,f)=>s+f.valor,0);
-  const pagoMes = db.financeiro.filter(f=>f.status==='pago' && (f.data||'').slice(0,7)===hoje().slice(0,7)).reduce((s,f)=>s+f.valor,0);
-  const baixo = db.estoque.filter(i=>i.qtd < i.min);
+  const orcs = db.orcamentos.filter(q=>q.status==='aberto');
+  const contr = db.contratos.length;
   const prox = db.ordens.filter(o=>o.data && ['agendada','em campo'].includes(o.status)).sort((a,b)=>a.data.localeCompare(b.data)).slice(0,6);
   return `
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
     <div class="kpi"><div class="font-sora font-extrabold text-[24px]">${abertas.length}</div><div class="text-[11px] text-[#78716c] font-semibold">OS em aberto</div></div>
     <div class="kpi"><div class="font-sora font-extrabold text-[24px]">${hojeOs.length}</div><div class="text-[11px] text-[#78716c] font-semibold">agendadas para hoje</div></div>
-    <div class="kpi"><div class="font-sora font-extrabold text-[24px] text-amber-600">${money(aberto)}</div><div class="text-[11px] text-[#78716c] font-semibold">a receber</div></div>
-    <div class="kpi"><div class="font-sora font-extrabold text-[24px] text-emerald-600">${money(pagoMes)}</div><div class="text-[11px] text-[#78716c] font-semibold">recebido no mês</div></div>
+    <div class="kpi"><div class="font-sora font-extrabold text-[24px] text-amber-600">${orcs.length}</div><div class="text-[11px] text-[#78716c] font-semibold">orçamentos em aberto</div></div>
+    <div class="kpi"><div class="font-sora font-extrabold text-[24px] text-emerald-600">${contr}</div><div class="text-[11px] text-[#78716c] font-semibold">contratos ativos</div></div>
   </div>
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
     <div class="card p-5">
@@ -207,8 +206,11 @@ function vDash(){
       </div>`).join('') : '<div class="text-[13px] text-[#78716c]">Nenhuma visita agendada.</div>'}
     </div>
     <div class="card p-5">
-      <h3 class="font-sora font-bold text-[14px] mb-3">⚠️ Estoque abaixo do mínimo</h3>
-      ${baixo.length? baixo.map(i=>`<div class="flex items-center justify-between py-2 border-b border-[#f3f1ea] last:border-0"><div class="text-[13px] font-semibold">${i.nome}</div><span class="badge b-alerta">${i.qtd} ${i.un} · mín ${i.min}</span></div>`).join('') : '<div class="text-[13px] text-[#78716c]">Estoque saudável ✅</div>'}
+      <h3 class="font-sora font-bold text-[14px] mb-3">Orçamentos aguardando resposta</h3>
+      ${orcs.length? orcs.map(q=>`<div class="flex items-center justify-between gap-3 py-2 border-b border-[#f3f1ea] last:border-0">
+        <div class="min-w-0"><div class="text-[13px] font-semibold truncate">${cliente(q.clienteId).nome}</div><div class="text-[11px] text-[#78716c] truncate">${q.desc}</div></div>
+        <div class="text-[12px] font-bold shrink-0">${money(q.valor)}</div>
+      </div>`).join('') : '<div class="text-[13px] text-[#78716c]">Nenhum orçamento pendente.</div>'}
     </div>
   </div>`;
 }
@@ -278,35 +280,6 @@ function vOrc(){
       ${q.status==='aberto'?`<div class="flex gap-2"><button class="btn sm" onclick="aprovar('${q.id}')">Aprovar → OS</button><button class="btn ghost sm" onclick="recusar('${q.id}')">Perdeu</button></div>`:''}
     </div>
   </div>`).join('')}</div>`;
-}
-
-function vEstoque(){
-  return `<div class="card overflow-x-auto"><table>
-    <tr><th>Item</th><th>Qtd</th><th>Mínimo</th><th>Valor un.</th><th>Situação</th><th>Movimentar</th></tr>
-    ${db.estoque.map(i=>`<tr>
-      <td><b>${i.nome}</b></td><td>${i.qtd} ${i.un}</td><td class="text-[#78716c]">${i.min}</td><td>${money(i.valor)}</td>
-      <td><span class="badge ${i.qtd<i.min?'b-alerta':'b-ok'}">${i.qtd<i.min?'abaixo do mínimo':'ok'}</span></td>
-      <td class="whitespace-nowrap"><button class="btn ghost sm" onclick="mov('${i.id}',1)">+ Entrada</button> <button class="btn ghost sm" onclick="mov('${i.id}',-1)">− Saída</button></td>
-    </tr>`).join('')}
-  </table></div>`;
-}
-
-function vFin(){
-  const aberto = db.financeiro.filter(f=>f.status==='aberto');
-  const pago = db.financeiro.filter(f=>f.status==='pago');
-  return `
-  <div class="grid grid-cols-2 gap-3 mb-5">
-    <div class="kpi"><div class="font-sora font-extrabold text-[22px] text-amber-600">${money(aberto.reduce((s,f)=>s+f.valor,0))}</div><div class="text-[11px] text-[#78716c] font-semibold">a receber (${aberto.length})</div></div>
-    <div class="kpi"><div class="font-sora font-extrabold text-[22px] text-emerald-600">${money(pago.reduce((s,f)=>s+f.valor,0))}</div><div class="text-[11px] text-[#78716c] font-semibold">recebido</div></div>
-  </div>
-  <div class="card overflow-x-auto"><table>
-    <tr><th>Lançamento</th><th>Data</th><th>Valor</th><th>Status</th><th></th></tr>
-    ${db.financeiro.map(f=>`<tr>
-      <td>${f.desc}</td><td class="text-[#78716c]">${(f.data||'').split('-').reverse().join('/')}</td><td><b>${money(f.valor)}</b></td>
-      <td><span class="badge ${f.status==='pago'?'b-pago':'b-aberto'}">${f.status}</span></td>
-      <td>${f.status==='aberto'?`<button class="btn sm" onclick="receber('${f.id}')">Receber ✓</button>`:''}</td>
-    </tr>`).join('')}
-  </table></div>`;
 }
 
 function vContratos(){
@@ -414,27 +387,14 @@ function faturar(id){
   const o=db.ordens.find(x=>x.id===id);
   o.status='faturada';
   db.financeiro.push({id:uid('f'),osId:o.num,desc:'OS '+o.num+' — '+cliente(o.clienteId).nome,valor:o.valor,status:'aberto',data:hoje()});
-  save(); render(); toast('OS '+o.num+' faturada — lançada no financeiro 💰');
+  save(); render(); toast('OS '+o.num+' faturada ✓');
 }
-function receber(id){ const f=db.financeiro.find(x=>x.id===id); f.status='pago'; f.data=hoje(); save(); render(); toast('Recebimento registrado ✓'); }
 function aprovar(id){
   const q=db.orcamentos.find(x=>x.id===id); q.status='aprovado';
   db.ordens.push({id:uid('o'),num:osNum++,clienteId:q.clienteId,equipIds:[],tipo:'instalacao',desc:q.desc,tecId:db.tecnicos[0].id,status:'aberta',data:'',valor:q.valor,checklist:CHECKLISTS.instalacao.map(t=>({t,done:false})),materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:false});
   save(); render(); toast('Orçamento aprovado — OS '+osNum+' criada');
 }
 function recusar(id){ db.orcamentos.find(x=>x.id===id).status='recusado'; save(); render(); }
-function mov(id,s){
-  const i=db.estoque.find(x=>x.id===id);
-  modal(`<h3>${s>0?'Entrada':'Saída'} — ${i.nome}</h3>
-    <label>Quantidade (${i.un})</label><input id="mQtd" type="number" min="1" value="1">
-    <div class="text-center mt-5"><button class="btn" onclick="confirmarMov('${id}',${s})">Confirmar</button></div>`);
-}
-function confirmarMov(id,s){
-  const i=db.estoque.find(x=>x.id===id);
-  const q=parseInt($('mQtd').value)||0;
-  i.qtd = Math.max(0, i.qtd + s*q);
-  save(); closeModal(); render(); toast(`${s>0?'Entrada':'Saída'} de ${q} ${i.un} — ${i.nome}`);
-}
 function gerarPreventiva(kid){
   const k=db.contratos.find(x=>x.id===kid);
   db.ordens.push({id:uid('o'),num:osNum++,clienteId:k.clienteId,equipIds:[],tipo:'preventiva',desc:'Preventiva de contrato ('+k.plano+') — '+k.unidades+' unidades',tecId:db.tecnicos.find(t=>t.esp.includes('PMOC'))?.id||db.tecnicos[0].id,status:'aberta',data:'',valor:k.valor,checklist:CHECKLISTS.preventiva.map(t=>({t,done:false})),materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:true});
