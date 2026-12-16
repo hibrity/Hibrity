@@ -233,7 +233,7 @@ function vOrdens(){
   return `<div class="card overflow-x-auto"><table>
     <tr><th>OS</th><th>Cliente</th><th>Tipo</th><th>Técnico</th><th>Data</th><th>Valor</th><th>Status</th><th></th></tr>
     ${os.map(o=>`<tr>
-      <td><b>${o.num}</b>${o.pmoc?' <span class="badge b-ok">PMOC</span>':''}</td>
+      <td><b>${o.num}</b>${o.pmoc?` <span class="badge ${o.laudo?'b-ok':'b-aberta'}">PMOC${o.laudo?' ✓ laudo':''}</span>`:''}</td>
       <td>${cliente(o.clienteId).nome}<div class="text-[10.5px] text-[#a8a29e] truncate max-w-[220px]">${o.desc}</div></td>
       <td>${TIPO_LBL[o.tipo]}</td><td>${tecnico(o.tecId).nome}</td>
       <td class="text-[#78716c]">${o.data?o.data.split('-').reverse().join('/'):''}</td>
@@ -244,6 +244,7 @@ function vOrdens(){
         ${o.status==='agendada'?`<button class="btn ghost sm" onclick="mudar('${o.id}','em campo')">Em campo</button>`:''}
         ${o.status==='em campo'?`<button class="btn sm" onclick="mudar('${o.id}','concluida')">Concluir</button>`:''}
         ${o.status==='concluida'?`<button class="btn sm" onclick="faturar('${o.id}')">Faturar</button>`:''}
+        ${o.laudo?`<button class="btn ghost sm" onclick="verLaudoADM('${o.id}')">📄 Laudo</button>`:''}
       </td>
     </tr>`).join('')}
   </table></div>`;
@@ -321,6 +322,27 @@ function vEquipe(){
 
 /* ============ AÇÕES ============ */
 function mudar(id,st){ const o=db.ordens.find(x=>x.id===id); o.status=st; if(st==='concluida'&&!o.fim) o.fim=new Date().toISOString(); save(); render(); toast('OS '+o.num+' → '+st); }
+function verLaudoADM(id){
+  const o=db.ordens.find(x=>x.id===id);
+  const c=cliente(o.clienteId); const t=tecnico(o.tecId); const L=o.laudo;
+  const eqs=db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const rows=(eqs.length?eqs:[{tipo:'Unidade',btu:0,marca:'',serie:''}]).map((e,i)=>{
+    const m=L.medicoes[i]||{};
+    return `<tr><td>${e.tipo}${e.btu?' '+e.btu.toLocaleString('pt-BR')+' BTU':''}</td><td>${m.ti||'—'}</td><td>${m.tr||'—'}</td><td>${m.produto||'—'}</td></tr>`;
+  }).join('');
+  modal(`<h3>📄 Laudo PMOC — OS ${o.num}</h3>
+    <div class="text-[12.5px] text-[#57534e] leading-relaxed">
+      <b>${c.nome}</b> · ${c.endereco}<br>
+      Lei 13.589/2018 · emitido em ${L.gerado.split('-').reverse().join('/')}<br><br>
+      <b>Empresa:</b> ClimaTec — CNPJ ${L.cnpj}<br>
+      <b>Técnico responsável:</b> ${t.nome} — CREA ${L.crea}${L.art?' · ART '+L.art:''}<br><br>
+      <table style="width:100%;border-collapse:collapse;font-size:11.5px">
+        <tr><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">Equipamento</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">T. insufl.</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">T. retorno</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">Produto</th></tr>${rows}
+      </table>
+      ${L.obs?`<br><b>Obs.:</b> ${L.obs}`:''}<br><br>
+      <span class="text-[11px] text-[#a8a29e]">Assinado pelo cliente no serviço ✓ · versão imprimível no app do técnico.</span>
+    </div>`);
+}
 function faturar(id){
   const o=db.ordens.find(x=>x.id===id);
   o.status='faturada';

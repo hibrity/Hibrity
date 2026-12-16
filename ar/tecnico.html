@@ -33,6 +33,16 @@ select,input,textarea{font-family:Inter,sans-serif}
 .sel:focus{border-color:#d97706}
 .toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-10px);background:#059669;color:#fff;padding:10px 20px;border-radius:999px;font-size:13px;font-weight:600;z-index:300;opacity:0;transition:all .3s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+#laudoPrint{display:none}
+@media print{
+  body{background:#fff !important}
+  body>*{display:none !important}
+  #laudoPrint{display:block !important;position:static;padding:24px;font-size:12px;color:#111}
+  #laudoPrint table{width:100%;border-collapse:collapse;font-size:11px;margin:8px 0}
+  #laudoPrint td,#laudoPrint th{border:1px solid #999;padding:5px 8px;text-align:left}
+  #laudoPrint h1{font-size:17px;margin:0 0 2px}
+  #laudoPrint h2{font-size:13px;margin:14px 0 4px}
+}
 </style>
 </head>
 <body class="min-h-screen">
@@ -102,8 +112,10 @@ const params = new URLSearchParams(location.search);
 let tecId = params.get('tec') ? (db.tecnicos.find(t=>t.nome===params.get('tec'))||{}).id : null;
 let osId = null;
 let desenho = false, ctx = null, assinou = false;
+let modoPmoc = false;
 
 function render(){
+  if (modoPmoc && osId){ vPmoc(); return; }
   const app = $('app');
   if (!tecId){
     app.innerHTML = `
@@ -147,7 +159,7 @@ function vAgenda(){
   }).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhum serviço na sua agenda ainda.<br>O escritório manda os seus serviços — eles aparecem aqui.</div>`}`;
 }
 
-function abrirOS(id){ osId=id; assinou=false; render(); }
+function abrirOS(id){ osId=id; assinou=false; modoPmoc=false; render(); }
 function sair(){ tecId=null; osId=null; render(); }
 
 function vExecucao(){
@@ -175,6 +187,13 @@ function vExecucao(){
     <div class="font-sora font-bold text-[13.5px] mb-3">✅ Checklist ${faltam?`<span class="text-[#a8a29e] text-[11px]">(${faltam} pendentes)</span>`:'<span class="badge b-ok">completo</span>'}</div>
     ${o.checklist.map((x,i)=>`<div class="chk ${x.done?'done':''}" onclick="toggleChk(${i})"><span class="box">${x.done?'✓':''}</span>${x.t}</div>`).join('')}
   </div>
+
+  ${o.pmoc?`
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-1">📄 Laudo PMOC ${o.laudo?'<span class="badge b-ok">emitido ✓</span>':'<span class="badge b-aberta">pendente</span>'}</div>
+    <div class="text-[11.5px] text-[#78716c] mb-3">${o.laudo? 'Emitido em '+o.laudo.gerado.split('-').reverse().join('/')+' — pode reimprimir quando quiser.' : 'Serviço preventiva exige laudo PMOC (Lei 13.589/2018). Gere antes de concluir.'}</div>
+    <button class="btn full ${o.laudo?'ghost':''}" onclick="${o.laudo?'verLaudo()':'modoPmoc=true;render()'}">${o.laudo?'📄 Ver / reimprimir laudo':'📄 Gerar laudo PMOC'}</button>
+  </div>`:''}
 
   <div class="card p-4 mb-3">
     <div class="font-sora font-bold text-[13.5px] mb-2">🧰 Materiais usados</div>
@@ -271,6 +290,97 @@ render();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/ar/sw.js').catch(()=>{});
 }
+/* ============ LAUDO PMOC (Lei 13.589/2018) ============ */
+function cfgPmoc(){ try{ return JSON.parse(localStorage.getItem('uniger_pmoc_'+tecId))||{}; }catch(e){ return {}; } }
+function vPmoc(){
+  const o = db.ordens.find(x=>x.id===osId);
+  const c = cliente(o.clienteId);
+  const cfg = cfgPmoc();
+  const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const med = o.laudo? o.laudo.medicoes : eqs.map(e=>({eqId:e.id, ti:'', tr:'', produto:''}));
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="modoPmoc=false;render()">← Voltar para a OS</button>
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-extrabold text-[16px] mb-1">📄 Laudo PMOC — OS ${o.num}</div>
+    <div class="text-[12px] text-[#78716c] mb-3">${c.nome} · ${TIPO_LBL[o.tipo]}${o.pmoc?' · PMOC':''}</div>
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Empresa (CNPJ)</label>
+    <input class="sel mb-2" id="pmCnpj" placeholder="00.000.000/0000-00" value="${o.laudo?.cnpj||cfg.cnpj||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Técnico responsável — CREA</label>
+    <input class="sel mb-2" id="pmCrea" placeholder="CREA 0000000000" value="${o.laudo?.crea||cfg.crea||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">ART / responsável técnico (opcional)</label>
+    <input class="sel mb-4" id="pmArt" placeholder="ART nº" value="${o.laudo?.art||cfg.art||''}">
+    <div class="font-sora font-bold text-[13.5px] mb-2">🌡️ Medições por equipamento <span class="text-[10.5px] text-[#a8a29e] font-semibold">(ΔT ideal entre 8 e 14 °C)</span></div>
+    ${(eqs.length?eqs:[{id:'x1',tipo:'Unidade',btu:0,marca:'',serie:''}]).map((e,i)=>`
+      <div class="border border-[#e9e6df] rounded-xl p-3 mb-2">
+        <div class="text-[12px] font-bold mb-2">${e.tipo} ${e.btu?e.btu.toLocaleString('pt-BR')+' BTU':''} ${e.marca?'· '+e.marca:''} ${e.serie?'· s/n '+e.serie:''}</div>
+        <div class="grid grid-cols-2 gap-2">
+          <input class="sel" id="pmTi${i}" type="number" step="0.1" placeholder="Temp. insuflamento °C" value="${med[i]?.ti??''}">
+          <input class="sel" id="pmTr${i}" type="number" step="0.1" placeholder="Temp. retorno °C" value="${med[i]?.tr??''}">
+        </div>
+        <input class="sel mt-2" id="pmPr${i}" placeholder="Produto químico aplicado (ex.: desinfetante alcalino)" value="${med[i]?.produto??''}">
+      </div>`).join('')}
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Observações</label>
+    <textarea class="sel mb-4" id="pmObs" rows="2" placeholder="Ex.: dreno desobstruído, sem vazamentos">${o.laudo?.obs||''}</textarea>
+    <button class="btn full" onclick="salvarLaudo()">✓ Emitir laudo PMOC</button>
+  </div>`;
+}
+function salvarLaudo(){
+  const o = db.ordens.find(x=>x.id===osId);
+  const cnpj=$('pmCnpj').value.trim(), crea=$('pmCrea').value.trim();
+  if(!cnpj||!crea){ toast('Preencha o CNPJ da empresa e o CREA do técnico'); return; }
+  const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const n = eqs.length||1;
+  const medicoes = [];
+  for(let i=0;i<n;i++){
+    medicoes.push({eqId:eqs[i]?.id||'', ti:$('pmTi'+i).value, tr:$('pmTr'+i).value, produto:$('pmPr'+i).value});
+  }
+  o.laudo = { gerado:hoje(), cnpj, crea, art:$('pmArt').value.trim(), medicoes, obs:$('pmObs').value.trim() };
+  localStorage.setItem('uniger_pmoc_'+tecId, JSON.stringify({cnpj,crea,art:o.laudo.art}));
+  const chk = o.checklist.find(x=>x.t.toLowerCase().includes('pmoc')||x.t.toLowerCase().includes('laudo'));
+  if (chk) chk.done = true;
+  save(); modoPmoc=false; render(); toast('Laudo PMOC emitido ✓ — já pode imprimir');
+}
+function laudoHTML(o){
+  const c = cliente(o.clienteId);
+  const t = db.tecnicos.find(x=>x.id===o.tecId)||{nome:''};
+  const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);
+  const L = o.laudo;
+  const rows = (eqs.length?eqs:[{tipo:'Unidade',btu:0,marca:'',serie:''}]).map((e,i)=>{
+    const m = L.medicoes[i]||{};
+    const dt = (m.tr!==''&&m.ti!==''&&!isNaN(m.tr)&&!isNaN(m.ti)) ? (parseFloat(m.tr)-parseFloat(m.ti)).toFixed(1)+' °C' : '—';
+    return `<tr><td>${e.tipo}${e.btu?' '+e.btu.toLocaleString('pt-BR')+' BTU':''}</td><td>${e.marca||'—'}</td><td>${e.serie||'—'}</td><td>${m.ti||'—'}</td><td>${m.tr||'—'}</td><td>${dt}</td><td>${m.produto||'—'}</td></tr>`;
+  }).join('');
+  return `
+  <h1>PMOC — Plano de Manutenção, Operação e Controle</h1>
+  <div>Comprovante mensal de manutenção — Lei Federal nº 13.589/2018 (art. 3º) · Sistema de Climatização</div>
+  <h2>1. Prestador de serviço</h2>
+  <table><tr><th>Empresa</th><th>CNPJ</th><th>Técnico responsável</th><th>CREA</th><th>ART</th></tr>
+  <tr><td>ClimaTec Ar-condicionado</td><td>${L.cnpj}</td><td>${t.nome}</td><td>${L.crea}</td><td>${L.art||'—'}</td></tr></table>
+  <h2>2. Cliente / local</h2>
+  <table><tr><th>Cliente</th><th>Endereço</th><th>Telefone</th><th>Data do serviço</th></tr>
+  <tr><td>${c.nome}</td><td>${c.endereco}</td><td>${c.fone}</td><td>${o.gerado||L.gerado} ${o.inicio?'· início '+o.inicio.slice(11,16):''}</td></tr></table>
+  <h2>3. Equipamentos atendidos e medições</h2>
+  <table><tr><th>Equipamento</th><th>Marca</th><th>Série</th><th>T. insufl. (°C)</th><th>T. retorno (°C)</th><th>ΔT</th><th>Produto aplicado</th></tr>${rows}</table>
+  <h2>4. Serviço executado</h2>
+  <div>${o.desc}</div>
+  ${L.obs?`<h2>5. Observações</h2><div>${L.obs}</div>`:''}
+  <h2>6. Responsabilidade</h2>
+  <div>Declaro que os serviços acima foram executados conforme o Plano de Manutenção, Operação e Controle do sistema de climatização, nos termos da Lei nº 13.589/2018.</div>
+  <div style="margin-top:34px;display:flex;gap:40px">
+    <div style="flex:1;border-top:1px solid #333;padding-top:4px">Técnico responsável — ${t.nome}<br>CREA ${L.crea}</div>
+    <div style="flex:1;border-top:1px solid #333;padding-top:4px">Cliente — ${c.nome}${o.assinatura?' (assinado no serviço)':''}</div>
+  </div>`;
+}
+function verLaudo(){
+  const o = db.ordens.find(x=>x.id===osId);
+  if(!o.laudo){ toast('Gere o laudo primeiro'); return; }
+  $('laudoPrint').innerHTML = laudoHTML(o);
+  modoPmoc=false;
+  $('app').innerHTML = `<button class="btn ghost sm mb-3" onclick="osId=null;modoPmoc=false;render()">← Minha agenda</button>
+  <div class="card p-5">${laudoHTML(o)}</div>
+  <button class="btn full mb-4" onclick="window.print()">🖨️ Imprimir / salvar PDF</button>`;
+}
 </script>
+<div id="laudoPrint"></div>
 </body>
 </html>
