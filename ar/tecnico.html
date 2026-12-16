@@ -39,14 +39,14 @@ select,input,textarea{font-family:Inter,sans-serif}
 
 <header class="bg-white border-b border-[#e9e6df] px-4 h-14 flex items-center justify-between sticky top-0 z-40">
   <div class="font-sora font-extrabold text-[16px]">Clima<span class="text-amber-600">Tec</span> <span class="text-[10px] font-bold text-[#a8a29e] uppercase tracking-wider ml-1">campo</span></div>
-  <a class="text-[12px] font-bold text-amber-600" href="/ar/">🏠 ADM interna</a>
+  <span class="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-full px-2.5 py-1" id="statusNet">● online</span>
 </header>
 
 <div id="app" class="max-w-[560px] mx-auto p-4 pb-24"></div>
 <div class="toast" id="toast"></div>
 
 <script>
-/* ============ MESMOS DADOS DA ADM INTERNA (mesma origem) ============ */
+/* ============ DADOS DO APP (persistem no aparelho) ============ */
 const DB = 'uniger_clima_v1';
 function load(){ try{ return JSON.parse(localStorage.getItem(DB)); }catch(e){ return null; } }
 function save(){ localStorage.setItem(DB, JSON.stringify(db)); }
@@ -115,7 +115,7 @@ function render(){
         <option value="">Escolher técnico…</option>
         ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
       </select>
-      <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com a ADM quando o sinal volta.</div>
+      <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
     </div>`;
     return;
   }
@@ -133,8 +133,7 @@ function vAgenda(){
     <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na sua agenda</div></div>
     <button class="btn ghost sm" onclick="sair()">Trocar</button>
   </div>
-  ${minhas.length? minhas.map(o=>{
-    const c = cliente(o.clienteId);
+  ${minhas.length? minhas.map(o=>{    const c = cliente(o.clienteId);
     return `<div class="card p-4 mb-3" onclick="abrirOS('${o.id}')">
       <div class="flex items-center justify-between gap-2">
         <div class="font-sora font-bold text-[14px]">OS ${o.num} · ${c.nome}</div>
@@ -145,7 +144,7 @@ function vAgenda(){
       <div class="text-[12px] text-[#a8a29e] mt-0.5 truncate">${o.desc}</div>
       <button class="btn full mt-3">${o.status==='em campo'?'Continuar serviço ▶':'Abrir serviço ▶'}</button>
     </div>`;
-  }).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhum serviço na sua agenda ainda.<br>A ADM agenda pela tela de Ordens de Serviço.</div>`}`;
+  }).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhum serviço na sua agenda ainda.<br>O escritório manda os seus serviços — eles aparecem aqui.</div>`}`;
 }
 
 function abrirOS(id){ osId=id; assinou=false; render(); }
@@ -206,7 +205,7 @@ function vExecucao(){
   <button class="btn full mb-2 ${todas&&o.assinatura?'':'ghost'}" onclick="concluir()">
     ${todas&&o.assinatura?'✓ Concluir serviço':'Concluir ('+(faltam?faltam+' checklist pendente(s)':'')+(!o.assinatura?(faltam?' · ':'')+'falta assinatura':'')+')'}
   </button>`:''}
-  <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, a OS vira concluída na ADM e o valor entra no financeiro.</div>`;
+  <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, o escritório recebe o serviço na hora, tudo completo e assinado.</div>`;
 
   initCanvas(o);
 }
@@ -255,10 +254,19 @@ function concluir(){
   if (faltam){ toast('Complete o checklist antes de concluir ('+faltam+' pendente(s))'); return; }
   if (!assinaturaValida()){ toast('Peça a assinatura do cliente na tela ✍️'); return; }
   o.status='concluida'; o.fim = new Date().toISOString().slice(0,16); o.assinatura='ok';
-  save(); osId=null; render(); toast('OS concluída! Valor enviado para a ADM 💰');
+  save(); osId=null; render(); toast('Serviço concluído e enviado ao escritório 💰');
 }
 function assinaturaValida(){ return assinou; }
 
+function atualizaNet(){
+  const el = $('statusNet'); if(!el) return;
+  const on = navigator.onLine;
+  el.textContent = on ? '● online' : '● offline — salva no aparelho';
+  el.classList.toggle('b-alerta', !on);
+}
+window.addEventListener('online', ()=>{ atualizaNet(); toast('Sinal voltou — tudo sincronizando 📶'); });
+window.addEventListener('offline', atualizaNet);
+atualizaNet();
 render();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/ar/sw.js').catch(()=>{});
