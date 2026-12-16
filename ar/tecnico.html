@@ -68,7 +68,7 @@ function seed(){
   const t1=uid('t'),t2=uid('t'),t3=uid('t');
   const d = {
     clientes:[{id:c1,nome:'Clínica VidaMais',fone:'(41) 99888-1010',endereco:'Av. das Torres, 500 — Curitiba',tipo:'Clínica'},{id:c2,nome:'Restaurante Sabor & Cia',fone:'(41) 99777-2020',endereco:'R. XV de Novembro, 1200 — Curitiba',tipo:'Restaurante'},{id:c3,nome:'Escritório Contábil Prado',fone:'(41) 99666-3030',endereco:'R. Comendador Araújo, 731 — Curitiba',tipo:'Escritório'},{id:c4,nome:'Mercado Bom Preço',fone:'(41) 99555-4040',endereco:'Av. República Argentina, 2000 — Curitiba',tipo:'Varejo'}],
-    tecnicos:[{id:t1,nome:'Carlos Mendes',fone:'(41) 99999-1111',esp:'Instalação',pin:'1234'},{id:t2,nome:'Diego Ferreira',fone:'(41) 99999-2222',esp:'Manutenção/PMOC',pin:'2345'},{id:t3,nome:'Ana Souza',fone:'(41) 99999-3333',esp:'Corretiva',pin:'3456'}],
+    tecnicos:[{id:t1,nome:'Carlos Mendes',fone:'(41) 99999-1111',esp:'Instalação'},{id:t2,nome:'Diego Ferreira',fone:'(41) 99999-2222',esp:'Manutenção/PMOC'},{id:t3,nome:'Ana Souza',fone:'(41) 99999-3333',esp:'Corretiva'}],
     equipamentos:[{id:uid('e'),clienteId:c1,tipo:'Split Hi-Wall',btu:12000,marca:'Fujitsu',serie:'FU-88213',filtros:2,instalado:'2023-02-14'},{id:uid('e'),clienteId:c1,tipo:'Split Cassete',btu:24000,marca:'LG',serie:'LG-44190',filtros:4,instalado:'2023-02-14'},{id:uid('e'),clienteId:c2,tipo:'Split Hi-Wall',btu:9000,marca:'Samsung',serie:'SA-10073',filtros:2,instalado:'2022-11-03'},{id:uid('e'),clienteId:c2,tipo:'Split Piso-Teto',btu:30000,marca:'Gree',serie:'GR-71220',filtros:4,instalado:'2022-11-03'},{id:uid('e'),clienteId:c3,tipo:'Split Hi-Wall',btu:12000,marca:'Midea',serie:'MD-90311',filtros:2,instalado:'2024-05-20'},{id:uid('e'),clienteId:c4,tipo:'VRF Multi-Split',btu:60000,marca:'Daikin',serie:'DK-33007',filtros:8,instalado:'2021-08-09'}],
     ordens:[
       {id:uid('o'),num:1001,clienteId:c1,equipIds:[],tipo:'preventiva',desc:'Manutenção preventiva trimestral — 2 unidades',tecId:t2,status:'agendada',data:hoje(),valor:360,checklist:[],materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:true},
@@ -114,7 +114,6 @@ if (!db.empresa){ db.empresa = {razao:'', fantasia:'', cnpj:'', fone:'', enderec
 if (!('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; save(); }
 if (!('senhaApp' in db.empresa)){ db.empresa.senhaApp='uniger123'; save(); }
 if (!('libAdm' in db.empresa)){ db.empresa.libAdm='senha'; save(); }
-if (db.tecnicos.some(t=>!('pin' in t))){ db.tecnicos.forEach(t=>{ t.pin=t.pin||'1234'; }); save(); }
 
 const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
 const CHECKLISTS = {
@@ -136,38 +135,23 @@ function codAdm(){
   return String(h%1000000).padStart(6,'0');
 }
 function bannerVer(){
-  if (!ADM_VIEW){
-    return `<div class="card p-3 mb-3 flex items-center justify-between gap-2" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 Visualização — entre com o PIN para editar</div><button class="btn sm shrink-0" onclick="pedirPin()">🔑 Entrar com PIN</button></div>`;
-  }
   const tecnico = (db.empresa.libAdm||'senha')==='tecnico';
   return `<div class="card p-3 mb-3 flex items-center justify-between gap-2" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 ${tecnico?'Modo visualização — peça o código ao técnico':'Modo visualização — somente leitura'}</div><button class="btn sm shrink-0" onclick="pedirAcesso()">${tecnico?'📲 Inserir código':'🔑 Liberar edição'}</button></div>`;
 }
-function pedirPin(){
-  const t = db.tecnicos.find(x=>x.id===tecId);
-  if (!t) return;
-  const p = prompt('PIN do técnico '+t.nome+':');
-  if (p===null) return;
-  if (p === (t.pin||'1234')){
-    devTec = {id:tecId};
-    try{ localStorage.setItem(DEVKEY, JSON.stringify(devTec)); }catch(e){}
-    render(); toast('Aparelho vinculado a '+t.nome.split(' ')[0]+' ✓');
-  } else toast('PIN incorreto ✕');
-}
 function semEdit(){
-  if (ADM_VIEW){ toast('👁 Visualização — libere a edição para alterar'); return true; }
-  if (!podeEditar()){ toast('Entre com o PIN do técnico para editar'); return true; }
+  if (ADM_VIEW){ toast('👁 Visualização — só com senha ou código do técnico'); return true; }
   return false;
 }
 function pedirAcesso(){
   if ((db.empresa.libAdm||'senha')==='tecnico'){
     const c = prompt('Digite o código de 6 dígitos que o técnico gerou no app dele:');
     if (c===null) return;
-    if (c.trim() === codAdm()){ ADM_VIEW=false; admLib=true; render(); toast('Permissão concedida pelo técnico ✓'); }
+    if (c.trim() === codAdm()){ ADM_VIEW=false; render(); toast('Permissão concedida pelo técnico ✓'); }
     else toast('Código inválido ou expirado ✕');
   } else {
     const s = prompt('Senha de edição do app (definida na ADM, aba Dados da Empresa):');
     if (s===null) return;
-    if (s === (db.empresa.senhaApp||'uniger123')){ ADM_VIEW=false; admLib=true; render(); toast('Edição liberada ✓'); }
+    if (s === (db.empresa.senhaApp||'uniger123')){ ADM_VIEW=false; render(); toast('Edição liberada ✓'); }
     else toast('Senha incorreta ✕');
   }
 }
@@ -175,11 +159,6 @@ let tecId = params.get('tec') ? (db.tecnicos.find(t=>t.nome===params.get('tec'))
 let osId = null;
 let desenho = false, ctx = null, assinou = false;
 let modoPmoc = false;
-const DEVKEY = 'uniger_tec_dev';
-let devTec = null;
-try { devTec = JSON.parse(localStorage.getItem(DEVKEY)||'null'); } catch(e){ devTec = null; }
-let admLib = false;
-function podeEditar(){ return !ADM_VIEW && (admLib || (!!devTec && devTec.id===tecId)); }
 
 function render(){
   if (modoPmoc && osId){ vPmoc(); return; }
@@ -201,18 +180,13 @@ function render(){
   if (!osId){ vAgenda(); return; }
   vExecucao();
 }
-function entrar(id){
-  if(!id) return;
-  tecId=id; osId=null; assinou=false; modoPmoc=false;
-  render();
-  if (!ADM_VIEW && !podeEditar()) pedirPin();
-}
+function entrar(id){ if(!id) return; tecId=id; osId=null; render(); }
 
 function vAgenda(){
   const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   const t = db.tecnicos.find(x=>x.id===tecId);
   $('app').innerHTML = `
-  ${!podeEditar()?bannerVer():''}
+  ${ADM_VIEW?bannerVer():''}
   <div class="flex items-center justify-between mb-4">
     <div><div class="font-sora font-extrabold text-[17px]">Olá, ${t.nome.split(' ')[0]} 👋</div>
     <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na sua agenda</div></div>
@@ -238,17 +212,13 @@ function vAgenda(){
 }
 
 function abrirOS(id){ osId=id; assinou=false; modoPmoc=false; render(); }
-function sair(){
-  tecId=null; osId=null; devTec=null;
-  try{ localStorage.removeItem(DEVKEY); }catch(e){}
-  render();
-}
+function sair(){ tecId=null; osId=null; render(); }
 
 function vExecucao(){
   const o = db.ordens.find(x=>x.id===osId);
   const c = cliente(o.clienteId);
   if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
-  const ro = !podeEditar();
+  const ro = ADM_VIEW;
   const todas = o.checklist.every(x=>x.done);
   const faltam = o.checklist.filter(x=>!x.done).length;
   $('app').innerHTML = `
@@ -316,7 +286,7 @@ function vExecucao(){
   </button>`:''}
   <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, o escritório recebe o serviço na hora, tudo completo e assinado.</div>`;
 
-  if(podeEditar()) initCanvas(o);
+  if(!ADM_VIEW) initCanvas(o);
 }
 
 function iniciar(){
