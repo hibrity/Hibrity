@@ -210,10 +210,13 @@ function vSelecao(){
     <div class="text-[34px]">📱</div>
     <h1 class="font-sora font-extrabold text-[18px] mt-2">App de Campo</h1>
     <p class="text-[13px] text-[#78716c] mt-1 mb-5">Quem está em campo hoje?</p>
-    <select class="sel" id="selTec" onchange="entrar(this.value)">
-      <option value="">Escolher técnico…</option>
-      ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
-    </select>
+    <div class="grid grid-cols-2 gap-2 mb-2">
+      ${db.tecnicos.map(t=>`<button class="card p-3 text-center" onclick="entrar('${t.id}')">
+        <div class="text-[22px] leading-none">👷</div>
+        <div class="font-sora font-bold text-[12.5px] mt-1.5">${t.nome}</div>
+        <div class="text-[10.5px] text-[#a8a29e] mt-0.5">${t.esp}</div>
+      </button>`).join('')}
+    </div>
     <button class="btn ghost full mt-4" onclick="verEscritorio()">👁 Ver apenas (escritório)</button>
     <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">O escritório entra aqui só para <b>ver</b> — para editar, precisa da permissão do técnico. 📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
   </div>`;
