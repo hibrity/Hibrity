@@ -110,6 +110,8 @@ let db = load();
 if (!db || !db.ordens){ db = seed(); save(); }
 if (!db.empresa){ db.empresa = {razao:'', fantasia:'', cnpj:'', fone:'', endereco:'', email:'', respNome:'', respCrea:'', respArt:''}; save(); }
 if (!('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; save(); }
+if (!db.notificacoes){ db.notificacoes = []; save(); }
+if (!db.mensagens){ db.mensagens = []; save(); }
 
 const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
 const CHECKLISTS = {
@@ -120,6 +122,71 @@ const CHECKLISTS = {
 const $ = id => document.getElementById(id);
 const cliente = id => db.clientes.find(c=>c.id===id) || {nome:'—',endereco:'',fone:''};
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+
+/* ============ NOTIFICAÇÕES & CHAT DA EQUIPE ============ */
+function notifica(tecN, texto, tipo){ db.notificacoes.push({id:uid('n'), tecId:tecN, texto, tipo:tipo||'info', ts:Date.now(), quando:new Date().toLocaleString('pt-BR'), lida:false}); }
+function alvoNotif(){ return papel()==='tecnico' ? tecId : 'adm'; }
+function euNome(){ const t = db.tecnicos.find(x=>x.id===tecId); return (papel()==='tecnico' && t) ? t.nome : '🏢 Escritório'; }
+function naoLidas(){ return db.notificacoes.filter(n=>!n.lida && n.tecId===alvoNotif()).length; }
+function chatListaHTML(){
+  const euTec = papel()==='tecnico';
+  return db.mensagens.slice(-60).map(m=>{
+    const meu = euTec ? (m.papel==='tec' && m.tecId===tecId) : m.papel==='adm';
+    return `<div style="display:flex;justify-content:${meu?'flex-end':'flex-start'}" class="mb-2">
+      <div style="max-width:82%;background:${meu?'#d97706':'#fff'};color:${meu?'#fff':'#1c1917'};border:1px solid ${meu?'#d97706':'#eceae4'}" class="rounded-2xl px-3.5 py-2.5">
+        ${meu?'':`<div class="text-[10.5px] font-bold ${m.papel==='adm'?'text-amber-700':'text-[#78716c]'}">${m.de}</div>`}
+        <div class="text-[13.5px] leading-snug">${m.texto}</div>
+        <div class="text-[9.5px] ${meu?'text-amber-100':'text-[#a8a29e]'} text-right mt-0.5">${m.quando}</div>
+      </div></div>`;
+  }).join('') || `<div class="text-center text-[13px] text-[#78716c] py-8">Nenhuma mensagem ainda. Diga um oi 👋</div>`;
+}
+function verNotif(){ modoVista='notif'; render(); }
+function verChat(){ modoVista='chat'; render(); }
+function voltar(){ modoVista='normal'; render(); }
+function lerTodas(){ db.notificacoes.forEach(n=>{ if(n.tecId===alvoNotif()) n.lida=true; }); save(); render(); toast('Notificações marcadas como lidas ✓'); }
+function vNotif(){
+  const lista = db.notificacoes.filter(n=>n.tecId===alvoNotif()).sort((a,b)=>b.ts-a.ts);
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="voltar()">← Voltar</button>
+  <div class="flex items-center justify-between mb-3">
+    <div class="font-sora font-extrabold text-[17px]">🔔 Notificações</div>
+    ${lista.some(n=>!n.lida)?`<button class="btn ghost sm" onclick="lerTodas()">✓ ler todas</button>`:''}
+  </div>
+  ${lista.length? lista.map(n=>`<div class="card p-3.5 mb-2" style="${n.lida?'':'border-color:#f59e0b'}">
+    <div class="text-[13px] leading-snug">${n.texto}</div>
+    <div class="text-[10.5px] text-[#a8a29e] mt-1">${n.quando}</div>
+  </div>`).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhuma notificação por aqui. 🔕</div>`}`;
+}
+function vChat(){
+  $('app').innerHTML = `
+  <button class="btn ghost sm mb-3" onclick="voltar()">← Voltar</button>
+  <div class="font-sora font-extrabold text-[17px] mb-1">💬 Chat da Equipe</div>
+  <div class="text-[11.5px] text-[#a8a29e] mb-3">Escritório ↔ técnicos, todo mundo no mesmo canal.</div>
+  <div id="chatLista" class="mb-3">${chatListaHTML()}</div>
+  <div class="flex gap-2" style="position:sticky;bottom:52px">
+    <input id="msgTxt" class="sel flex-1" placeholder="Mensagem…" onkeydown="if(event.key==='Enter')enviarMsg()">
+    <button class="btn" onclick="enviarMsg()">➤</button>
+  </div>`;
+}
+function enviarMsg(){
+  const v = $('msgTxt').value.trim(); if(!v) return;
+  db.mensagens.push({id:uid('m'), de:euNome(), papel:papel()==='tecnico'?'tec':'adm', tecId:papel()==='tecnico'?tecId:null, texto:v, ts:Date.now(), quando:new Date().toLocaleString('pt-BR').slice(0,17)});
+  save(); render();
+  if ($('msgTxt').focus) $('msgTxt').focus();
+}
+let vista = 'selecao', modoVista = 'normal', lastTick = {n:-1, m:-1};
+function tickStamp(){ lastTick = {n:naoLidas(), m:db.mensagens.length}; }
+function tick(){
+  const d = load(); if (!d) return;
+  const n = (d.notificacoes||[]).filter(x=>!x.lida && x.tecId===alvoNotif()).length;
+  const m = (d.mensagens||[]).length;
+  if (n===lastTick.n && m===lastTick.m) return;
+  db = d; tickStamp();
+  if (vista==='chat' && $('chatLista')){ $('chatLista').innerHTML = chatListaHTML(); }
+  else if (vista==='notif'){ render(); }
+  else { const b=$('badgeNotif'); if(b){ b.textContent=n; b.style.display=n?'inline-flex':'none'; } }
+}
+setInterval(tick, 2000);
 
 const params = new URLSearchParams(location.search);
 let papelAtual = params.has('adm') ? 'adm' : null;
@@ -194,13 +261,17 @@ function chipPapel(){
 }
 function render(){
   checkPerm();
-  if (modoPmoc && osId){ vPmoc(); }
+  if (modoPmoc && osId){ vista='pmoc'; vPmoc(); }
   else {
     const app = $('app');
-    if (!papelAtual){ vSelecao(); }
-    else if (papelAtual==='adm' && !tecId){ vAdmEscolha(); }
-    else if (!osId){ vAgenda(); }
-    else { vExecucao(); }
+    if (!papelAtual){ vista='selecao'; vSelecao(); }
+    else if (papelAtual==='adm' && !tecId){ vista='admesc'; vAdmEscolha(); }
+    else if (!osId){
+      if (modoVista==='notif'){ vista='notif'; vNotif(); }
+      else if (modoVista==='chat'){ vista='chat'; vChat(); }
+      else { vista='agenda'; vAgenda(); }
+    }
+    else { vista='os'; vExecucao(); }
   }
   $('app').innerHTML += chipPapel();
 }
@@ -230,9 +301,9 @@ function vAdmEscolha(){
     <button class="btn ghost sm mt-4" onclick="sair()">← Voltar</button>
   </div>`;
 }
-function entrar(id){ if(!id) return; papelAtual='tecnico'; tecId=id; osId=null; render(); }
+function entrar(id){ if(!id) return; papelAtual='tecnico'; tecId=id; osId=null; modoVista='normal'; render(); }
 function verEscritorio(){ papelAtual='adm'; tecId=null; osId=null; render(); }
-function verAgenda(id){ if(!id) return; papelAtual='adm'; tecId=id; osId=null; render(); }
+function verAgenda(id){ if(!id) return; papelAtual='adm'; tecId=id; osId=null; modoVista='normal'; render(); }
 
 function vAgenda(){
   const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
@@ -250,7 +321,11 @@ function vAgenda(){
   <div class="flex items-center justify-between mb-4">
     <div><div class="font-sora font-extrabold text-[17px]">${papel()==='tecnico'?'Olá, '+t.nome.split(' ')[0]+' 👋':'👁 Agenda de '+t.nome.split(' ')[0]}</div>
     <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na agenda</div></div>
-    <button class="btn ghost sm" onclick="sair()">Trocar</button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button class="btn ghost sm" onclick="verNotif()" style="position:relative" title="Notificações">🔔<span id="badgeNotif" style="${naoLidas()?'':'display:none'};position:absolute;top:-6px;right:-7px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;border-radius:9999px;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 3px">${naoLidas()}</span></button>
+      <button class="btn ghost sm" onclick="verChat()" title="Chat da equipe">💬</button>
+      <button class="btn ghost sm" onclick="sair()">Trocar</button>
+    </div>
   </div>
   ${pedido}
   ${minhas.length? minhas.map(o=>{    const c = cliente(o.clienteId);
@@ -267,8 +342,8 @@ function vAgenda(){
   }).join('') : `<div class="card p-8 text-center text-[13px] text-[#78716c]">Nenhum serviço na sua agenda ainda.<br>O escritório manda os seus serviços — eles aparecem aqui.</div>`}`;
 }
 
-function abrirOS(id){ osId=id; assinou=false; modoPmoc=false; render(); }
-function sair(){ osId=null; if (papel()==='tecnico'){ papelAtual=null; tecId=null; } else { tecId=null; } render(); }
+function abrirOS(id){ osId=id; assinou=false; modoPmoc=false; modoVista='normal'; render(); }
+function sair(){ osId=null; modoVista='normal'; if (papel()==='tecnico'){ papelAtual=null; tecId=null; } else { tecId=null; } render(); }
 
 function vExecucao(){
   const o = db.ordens.find(x=>x.id===osId);
@@ -399,6 +474,7 @@ function concluir(){
   if (faltam){ toast('Complete o checklist antes de concluir ('+faltam+' pendente(s))'); return; }
   if (!assinaturaValida()){ toast('Peça a assinatura do cliente na tela ✍️'); return; }
   o.status='concluida'; o.fim = new Date().toISOString().slice(0,16); o.assinatura='ok';
+  notifica('adm', '✅ '+euNome()+' concluiu a OS '+o.num+' — '+cliente(o.clienteId).nome, 'os');
   save(); osId=null; render(); toast('Serviço concluído e enviado ao escritório 💰');
 }
 function assinaturaValida(){ return assinou; }
@@ -413,6 +489,7 @@ window.addEventListener('online', ()=>{ atualizaNet(); toast('Sinal voltou — t
 window.addEventListener('offline', atualizaNet);
 atualizaNet();
 render();
+tickStamp();
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/ar/sw.js').catch(()=>{});
 }

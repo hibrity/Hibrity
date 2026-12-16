@@ -51,6 +51,7 @@ tr:hover td{background:#fafaf8}
     </div>
     <div class="flex items-center gap-2 shrink-0">
       <span class="hidden md:inline text-[10.5px] font-bold text-amber-700 bg-amber-100 rounded-full px-2.5 py-1">Uniger · R$ 9,99 + 1%</span>
+      <button class="btn ghost sm" onclick="verNotifAdm()" style="position:relative" title="Notificações">🔔<span id="badgeAdm" style="${nAdm()?'':'display:none'};position:absolute;top:-6px;right:-7px;background:#dc2626;color:#fff;font-size:10px;font-weight:800;border-radius:9999px;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 3px">${nAdm()}</span></button>
       <button class="btn sm" id="btnTopo">+ Nova OS</button>
     </div>
   </header>
@@ -138,6 +139,8 @@ function seed(){
 }
 
 let db = load() || seed();
+if (!db.notificacoes){ db.notificacoes = []; }
+if (!db.mensagens){ db.mensagens = []; }
 if (!db.empresa) db.empresa = seed().empresa;
 if (db.empresa && !('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; }
 
@@ -147,7 +150,7 @@ let osNum = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
 const TABS = [
   ['dash','📊','Dashboard'],['clientes','👥','Clientes'],['equipamentos','🌀','Equipamentos'],
   ['ordens','🔧','Ordens de Serviço'],['orcamentos','📄','Orçamentos'],
-  ['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],['empresa','🏢','Dados da Empresa'],
+  ['contratos','📋','Contratos & PMOC'],['equipe','👷','Equipe'],['chat','💬','Chat da Equipe'],['empresa','🏢','Dados da Empresa'],
 ];
 const TITULOS = Object.fromEntries(TABS.map(t=>[t[0],t[2]]));
 const STATUS_CL = {aberta:'b-aberta',agendada:'b-agendada','em campo':'b-em',concluida:'b-concluida',faturada:'b-faturada'};
@@ -169,14 +172,67 @@ function modal(html){ $('modal').innerHTML = '<button class="x" onclick="closeMo
 function renderNav(){
   $('btnHome').style.display = tab==='dash' ? 'none' : 'flex';
   $('titulo').textContent = TITULOS[tab];
-  $('btnTopo').textContent = tab==='ordens'?'+ Nova OS':tab==='clientes'?'+ Novo cliente':tab==='orcamentos'?'+ Novo orçamento':tab==='equipe'?'+ Novo técnico':'Dashboard';
+  $('btnTopo').textContent = tab==='ordens'?'+ Nova OS':tab==='clientes'?'+ Novo cliente':tab==='orcamentos'?'+ Novo orçamento':tab==='equipe'?'+ Novo técnico':tab==='chat'?'':'Dashboard';
   $('btnTopo').onclick = tab==='ordens'?novaOS:tab==='clientes'?novoCliente:tab==='orcamentos'?novoOrcamento:tab==='equipe'?novoTecnico:()=>{};
 }
 function go(t){ tab=t; renderNav(); render(); }
 function render(){
-  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,contratos:vContratos,equipe:vEquipe,empresa:vEmpresa}[tab];
+  const v = {dash:vDash,clientes:vClientes,equipamentos:vEquip,ordens:vOrdens,orcamentos:vOrc,contratos:vContratos,equipe:vEquipe,chat:vChatAdm,empresa:vEmpresa}[tab];
   $('view').innerHTML = v();
 }
+
+/* ============ NOTIFICAÇÕES & CHAT DA EQUIPE ============ */
+function notifica(tecN, texto, tipo){ db.notificacoes.push({id:uid('n'), tecId:tecN, texto, tipo:tipo||'info', ts:Date.now(), quando:new Date().toLocaleString('pt-BR'), lida:false}); }
+function nAdm(){ return db.notificacoes.filter(n=>n.tecId==='adm' && !n.lida).length; }
+function chatListaHTML(){
+  return db.mensagens.slice(-60).map(m=>{
+    const meu = m.papel==='adm';
+    return `<div style="display:flex;justify-content:${meu?'flex-end':'flex-start'}" class="mb-2">
+      <div style="max-width:75%;background:${meu?'#d97706':'#fff'};color:${meu?'#fff':'#1c1917'};border:1px solid ${meu?'#d97706':'#eceae4'}" class="rounded-2xl px-3.5 py-2.5">
+        ${meu?'':`<div class="text-[10.5px] font-bold ${m.papel==='adm'?'text-amber-700':'text-[#78716c]'}">${m.de}</div>`}
+        <div class="text-[13.5px] leading-snug">${m.texto}</div>
+        <div class="text-[9.5px] ${meu?'text-amber-100':'text-[#a8a29e]'} text-right mt-0.5">${m.quando}</div>
+      </div></div>`;
+  }).join('') || `<div class="text-center text-[13px] text-[#78716c] py-8">Nenhuma mensagem ainda. Converse com a equipe 👋</div>`;
+}
+function vChatAdm(){
+  return `<div class="font-sora font-extrabold text-[16px] mb-1">💬 Chat da Equipe</div>
+  <div class="text-[11.5px] text-[#a8a29e] mb-3">Escritório ↔ técnicos, todo mundo no mesmo canal — aparece na hora no app de campo.</div>
+  <div class="card p-4">
+    <div id="chatLista" class="mb-3" style="max-height:55vh;overflow-y:auto">${chatListaHTML()}</div>
+    <div class="flex gap-2">
+      <input id="msgTxt" class="sel flex-1" placeholder="Mensagem para a equipe…" onkeydown="if(event.key==='Enter')enviarMsgAdm()">
+      <button class="btn" onclick="enviarMsgAdm()">➤ Enviar</button>
+    </div>
+  </div>`;
+}
+function enviarMsgAdm(){
+  const v = $('msgTxt').value.trim(); if(!v) return;
+  db.mensagens.push({id:uid('m'), de:'🏢 Escritório', papel:'adm', tecId:null, texto:v, ts:Date.now(), quando:new Date().toLocaleString('pt-BR').slice(0,17)});
+  save(); render();
+  if ($('msgTxt').focus) $('msgTxt').focus();
+}
+function verNotifAdm(){
+  const lista = db.notificacoes.filter(n=>n.tecId==='adm').sort((a,b)=>b.ts-a.ts);
+  modal(`<h3>🔔 Notificações do escritório</h3>
+  ${lista.length? lista.map(n=>`<div class="card p-3 mb-2" style="${n.lida?'':'border-color:#f59e0b'}">
+    <div class="text-[13px] leading-snug">${n.texto}</div>
+    <div class="text-[10.5px] text-[#a8a29e] mt-1">${n.quando}</div>
+  </div>`).join('') : `<div class="text-center text-[13px] text-[#78716c] py-6">Nenhuma notificação por aqui. 🔕</div>`}
+  ${lista.some(n=>!n.lida)?`<div class="text-center mt-4"><button class="btn ghost" onclick="lerTodasAdm()">✓ marcar todas como lidas</button></div>`:''}`);
+}
+function lerTodasAdm(){ db.notificacoes.forEach(n=>{ if(n.tecId==='adm') n.lida=true; }); save(); closeModal(); renderNav(); toast('Notificações marcadas como lidas ✓'); }
+let lastTickAdm = -1;
+function tickAdm(){
+  const d = load(); if (!d) return;
+  const m = (d.mensagens||[]).length, n = (d.notificacoes||[]).filter(x=>x.tecId==='adm' && !x.lida).length;
+  if (m===lastTickAdm) return;
+  lastTickAdm = m; db = d;
+  if (tab==='chat' && $('chatLista')){ $('chatLista').innerHTML = chatListaHTML(); }
+  const b = $('badgeAdm');
+  if (b){ b.textContent=n; b.style.display=n?'inline-flex':'none'; }
+}
+setInterval(tickAdm, 2000);
 
 /* ============ VIEWS ============ */
 function vDash(){
@@ -419,6 +475,7 @@ function novaOS(){
 function criarOS(){
   const tipo=$('oTipo').value;
   db.ordens.push({id:uid('o'),num:osNum++,clienteId:$('oCli').value,equipIds:[],tipo,desc:$('oDesc').value||'—',tecId:$('oTec').value,status:'aberta',data:$('oData').value,valor:parseFloat($('oVal').value)||0,checklist:CHECKLISTS[tipo].map(t=>({t,done:false})),materiais:[],fotos:[],assinatura:'',inicio:'',fim:'',pmoc:tipo==='preventiva'});
+  if ($('oTec').value) notifica($('oTec').value, '🔧 Nova OS '+db.ordens[db.ordens.length-1].num+' — '+cliente(db.ordens[db.ordens.length-1].clienteId).nome, 'os');
   save(); closeModal(); render(); toast('OS aberta e checklist gerado ✓');
 }
 function agendar(id){
@@ -430,7 +487,9 @@ function agendar(id){
 }
 function confirmarAgendar(id){
   const o=db.ordens.find(x=>x.id===id);
+  const reagend = o.data || o.status!=='aberta';
   o.tecId=$('aTec').value; o.data=$('aData').value; o.status='agendada';
+  notifica(o.tecId, (reagend?'📅 Reagendada: ':'📅 Nova OS agendada: ')+'OS '+o.num+' — '+cliente(o.clienteId).nome+' para '+o.data.split('-').reverse().join('/'), 'os');
   save(); closeModal(); render(); toast('OS '+o.num+' agendada — aparece no app do técnico 📱');
 }
 function novoCliente(){
