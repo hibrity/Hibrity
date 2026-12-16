@@ -151,25 +151,31 @@ let osId = null;
 let desenho = false, ctx = null, assinou = false;
 let modoPmoc = false;
 
+function chipPapel(){
+  const t = papel();
+  return `<div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge ${t==='tecnico'?'b-ok':'b-alerta'}">${t==='tecnico'?'👨‍🔧 Técnico — edição liberada':'🏢 ADM — somente visualização'}</div>`;
+}
 function render(){
-  if (modoPmoc && osId){ vPmoc(); return; }
-  const app = $('app');
-  if (!tecId){
-    app.innerHTML = `
-    <div class="card p-6 text-center">
-      <div class="text-[34px]">📱</div>
-      <h1 class="font-sora font-extrabold text-[18px] mt-2">App de Campo</h1>
-      <p class="text-[13px] text-[#78716c] mt-1 mb-5">Quem está em campo hoje?</p>
-      <select class="sel" id="selTec" onchange="entrar(this.value)">
-        <option value="">Escolher técnico…</option>
-        ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
-      </select>
-      <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
-    </div>`;
-    return;
+  if (modoPmoc && osId){ vPmoc(); }
+  else {
+    const app = $('app');
+    if (!tecId){
+      app.innerHTML = `
+      <div class="card p-6 text-center">
+        <div class="text-[34px]">📱</div>
+        <h1 class="font-sora font-extrabold text-[18px] mt-2">App de Campo</h1>
+        <p class="text-[13px] text-[#78716c] mt-1 mb-5">Quem está em campo hoje?</p>
+        <select class="sel" id="selTec" onchange="entrar(this.value)">
+          <option value="">Escolher técnico…</option>
+          ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
+        </select>
+        <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
+      </div>`;
+    }
+    else if (!osId){ vAgenda(); }
+    else { vExecucao(); }
   }
-  if (!osId){ vAgenda(); return; }
-  vExecucao();
+  $('app').innerHTML += chipPapel();
 }
 function entrar(id){ if(!id) return; tecId=id; osId=null; render(); }
 
