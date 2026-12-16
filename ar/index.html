@@ -240,6 +240,8 @@ function vOrdens(){
       <td><b>${money(o.valor)}</b></td>
       <td><span class="badge ${STATUS_CL[o.status]}">${o.status}</span>${o.assinatura?'<div class="text-[9.5px] text-emerald-600 font-bold">✓ assinada</div>':''}</td>
       <td class="whitespace-nowrap">
+        ${o.obs?'<span class="badge bg-[#f5f4f0] text-[#57534e]" title="Tem observações do técnico">📝</span>':''}
+        <button class="btn ghost sm" onclick="verOS('${o.id}')">👁</button>
         ${o.status==='aberta'?`<button class="btn ghost sm" onclick="agendar('${o.id}')">Agendar</button>`:''}
         ${o.status==='agendada'?`<button class="btn ghost sm" onclick="mudar('${o.id}','em campo')">Em campo</button>`:''}
         ${o.status==='em campo'?`<button class="btn sm" onclick="mudar('${o.id}','concluida')">Concluir</button>`:''}
@@ -322,6 +324,25 @@ function vEquipe(){
 
 /* ============ AÇÕES ============ */
 function mudar(id,st){ const o=db.ordens.find(x=>x.id===id); o.status=st; if(st==='concluida'&&!o.fim) o.fim=new Date().toISOString(); save(); render(); toast('OS '+o.num+' → '+st); }
+function verOS(id){
+  const o=db.ordens.find(x=>x.id===id);
+  const c=cliente(o.clienteId), t=tecnico(o.tecId);
+  const feitos=o.checklist.filter(x=>x.done).length, total=o.checklist.length;
+  const mat=o.materiais.reduce((s,m)=>s+m.qtd*m.valor,0);
+  modal(`<h3>OS ${o.num} — ${c.nome}</h3>
+    <div class="text-[12.5px] text-[#57534e] leading-relaxed">
+      <b>${TIPO_LBL[o.tipo]}</b>${o.pmoc?' · PMOC':''} · ${t.nome} · ${o.data?o.data.split('-').reverse().join('/'):'sem data'} · <b>${money(o.valor)}</b><br>
+      ${o.desc}<br>
+      <span class="badge ${STATUS_CL[o.status]}">${o.status}</span>
+      ${o.assinatura?' <span class="badge b-ok">assinada ✓</span>':''} ${o.laudo?' <span class="badge b-ok">laudo ✓</span>':''}
+      ${o.inicio?`<br><span class="text-[11px] text-[#a8a29e]">Início: ${o.inicio.replace('T',' ')}${o.fim?' · fim: '+o.fim.replace('T',' '):''}</span>`:''}
+    </div>
+    ${total?`<div class="text-[12px] mt-3"><b>Checklist:</b> ${feitos}/${total} ${feitos===total?'✅':''}</div>`:''}
+    ${o.materiais.length?`<div class="text-[12px] mt-2"><b>Materiais:</b> ${o.materiais.map(m=>m.nome+' × '+m.qtd).join(', ')} — ${money(mat)}</div>`:''}
+    ${o.fotos.length?`<div class="text-[12px] mt-2"><b>Fotos:</b> ${o.fotos.length} anexada(s) 📸</div>`:''}
+    ${o.obs?`<div class="mt-3 border-l-[3px] border-amber-400 pl-3 text-[12.5px] text-[#57534e]"><b>📝 Observações do técnico:</b><br>${o.obs}</div>`:''}
+    <div class="text-center mt-4"><button class="btn ghost sm" onclick="closeModal()">Fechar</button></div>`);
+}
 function verLaudoADM(id){
   const o=db.ordens.find(x=>x.id===id);
   const c=cliente(o.clienteId); const t=tecnico(o.tecId); const L=o.laudo;

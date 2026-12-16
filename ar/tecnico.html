@@ -211,6 +211,12 @@ function vExecucao(){
     <div class="text-[11px] text-[#a8a29e] mt-1">${o.fotos.length? o.fotos.length+' foto(s): '+o.fotos.join(', ') : 'Antes e depois do serviço (protótipo: registra o nome do arquivo).'}</div>
   </div>
 
+  <div class="card p-4 mb-3">
+    <div class="font-sora font-bold text-[13.5px] mb-2">📝 Observações do técnico</div>
+    <textarea class="sel" rows="3" placeholder="Ex.: cliente relatou ruído na condensadora — revisar na próxima visita" oninput="setObs(this.value)">${o.obs||''}</textarea>
+    <div class="text-[11px] text-[#a8a29e] mt-1">Salva sozinho no aparelho e vai junto com a OS para o escritório.</div>
+  </div>
+
   <div class="card p-4 mb-4">
     <div class="font-sora font-bold text-[13.5px] mb-2">✍️ Assinatura do cliente</div>
     <canvas id="assinatura" width="500" height="200"></canvas>
@@ -253,6 +259,10 @@ function addFotos(inp){
   const o = db.ordens.find(x=>x.id===osId);
   for (const f of inp.files) o.fotos.push(f.name);
   save(); render(); toast(inp.files.length+' foto(s) anexada(s) 📸');
+}
+function setObs(v){
+  const o = db.ordens.find(x=>x.id===osId);
+  o.obs = v; save();
 }
 function initCanvas(o){
   const cv = $('assinatura'); if(!cv) return;
