@@ -197,8 +197,8 @@ function render(){
   if (modoPmoc && osId){ vPmoc(); }
   else {
     const app = $('app');
-    if (papel()==='adm' && !tecId){ vAdmEscolha(); }
-    else if (!tecId){ vSelecao(); }
+    if (!papelAtual){ vSelecao(); }
+    else if (papelAtual==='adm' && !tecId){ vAdmEscolha(); }
     else if (!osId){ vAgenda(); }
     else { vExecucao(); }
   }
