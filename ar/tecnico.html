@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Uniger Clima — App de Campo</title>
 <meta name="robots" content="noindex">
+<link rel="manifest" href="/ar/manifest.json">
+<meta name="theme-color" content="#d97706">
+<link rel="icon" href="/ar/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/ar/icon.svg">
 <script src="https://cdn.tailwindcss.com"></script>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +115,7 @@ function render(){
         <option value="">Escolher técnico…</option>
         ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
       </select>
+      <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com a ADM quando o sinal volta.</div>
     </div>`;
     return;
   }
@@ -255,6 +260,9 @@ function concluir(){
 function assinaturaValida(){ return assinou; }
 
 render();
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/ar/sw.js').catch(()=>{});
+}
 </script>
 </body>
 </html>
