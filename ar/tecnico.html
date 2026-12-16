@@ -100,6 +100,7 @@ function seed(){
       respNome:'Eng. João Prado',
       respCrea:'CREA-PR 25.000',
       respArt:'ART 2026/1234',
+      senhaApp:'uniger123',
     },
   };
   return d;
@@ -110,6 +111,7 @@ let db = load();
 if (!db || !db.ordens){ db = seed(); save(); }
 if (!db.empresa){ db.empresa = {razao:'', fantasia:'', cnpj:'', fone:'', endereco:'', email:'', respNome:'', respCrea:'', respArt:''}; save(); }
 if (!('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; save(); }
+if (!('senhaApp' in db.empresa)){ db.empresa.senhaApp='uniger123'; save(); }
 
 const TIPO_LBL = {instalacao:'Instalação',preventiva:'Preventiva',corretiva:'Corretiva'};
 const CHECKLISTS = {
@@ -122,6 +124,15 @@ const cliente = id => db.clientes.find(c=>c.id===id) || {nome:'—',endereco:'',
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
 
 const params = new URLSearchParams(location.search);
+let ADM_VIEW = params.has('adm');
+const BANNER_VER = `<div class="card p-3 mb-3 flex items-center justify-between gap-2" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 Modo visualização — somente leitura</div><button class="btn sm shrink-0" onclick="pedirSenha()">🔑 Liberar edição</button></div>`;
+function soVer(){ if(ADM_VIEW){ toast('👁 Visualização — toque em 🔑 Liberar edição para alterar'); return true; } return false; }
+function pedirSenha(){
+  const s = prompt('Senha de edição do app (definida na ADM, aba Dados da Empresa):');
+  if (s===null) return;
+  if (s === (db.empresa.senhaApp||'uniger123')){ ADM_VIEW=false; render(); toast('Edição liberada ✓'); }
+  else toast('Senha incorreta ✕');
+}
 let tecId = params.get('tec') ? (db.tecnicos.find(t=>t.nome===params.get('tec'))||{}).id : null;
 let osId = null;
 let desenho = false, ctx = null, assinou = false;
@@ -153,6 +164,7 @@ function vAgenda(){
   const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   const t = db.tecnicos.find(x=>x.id===tecId);
   $('app').innerHTML = `
+  ${ADM_VIEW?BANNER_VER:''}
   <div class="flex items-center justify-between mb-4">
     <div><div class="font-sora font-extrabold text-[17px]">Olá, ${t.nome.split(' ')[0]} 👋</div>
     <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na sua agenda</div></div>
@@ -179,9 +191,11 @@ function vExecucao(){
   const o = db.ordens.find(x=>x.id===osId);
   const c = cliente(o.clienteId);
   if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
+  const ro = ADM_VIEW;
   const todas = o.checklist.every(x=>x.done);
   const faltam = o.checklist.filter(x=>!x.done).length;
   $('app').innerHTML = `
+  ${ro?BANNER_VER:''}
   <button class="btn ghost sm mb-3" onclick="osId=null;render()">← Minha agenda</button>
   <div class="card p-4 mb-3">
     <div class="flex items-center justify-between gap-2">
@@ -194,72 +208,75 @@ function vExecucao(){
     ${o.inicio?`<div class="text-[11px] text-[#a8a29e] mt-1">Início: ${o.inicio.replace('T',' ')}</div>`:''}
   </div>
 
-  ${o.status==='agendada'?`<button class="btn full mb-4" onclick="iniciar()">▶ Iniciar serviço agora</button>`:''}
+  ${!ro&&o.status==='agendada'?`<button class="btn full mb-4" onclick="iniciar()">▶ Iniciar serviço agora</button>`:''}
 
   <div class="card p-4 mb-3">
     <div class="font-sora font-bold text-[13.5px] mb-3">✅ Checklist ${faltam?`<span class="text-[#a8a29e] text-[11px]">(${faltam} pendentes)</span>`:'<span class="badge b-ok">completo</span>'}</div>
-    ${o.checklist.map((x,i)=>`<div class="chk ${x.done?'done':''}" onclick="toggleChk(${i})"><span class="box">${x.done?'✓':''}</span>${x.t}</div>`).join('')}
+    ${o.checklist.map((x,i)=>`<div class="chk ${x.done?'done':''}" ${ro?'':`onclick="toggleChk(${i})"`}><span class="box">${x.done?'✓':''}</span>${x.t}</div>`).join('')}
   </div>
 
   ${o.pmoc?`
   <div class="card p-4 mb-3">
     <div class="font-sora font-bold text-[13.5px] mb-1">📄 Laudo PMOC ${o.laudo?'<span class="badge b-ok">emitido ✓</span>':'<span class="badge b-aberta">pendente</span>'}</div>
     <div class="text-[11.5px] text-[#78716c] mb-3">${o.laudo? 'Emitido em '+o.laudo.gerado.split('-').reverse().join('/')+' — pode reimprimir quando quiser.' : 'Serviço preventiva exige laudo PMOC (Lei 13.589/2018). Gere antes de concluir.'}</div>
-    <button class="btn full ${o.laudo?'ghost':''}" onclick="${o.laudo?'verLaudo()':'modoPmoc=true;render()'}">${o.laudo?'📄 Ver / reimprimir laudo':'📄 Gerar laudo PMOC'}</button>
+    ${ro ? (o.laudo?`<button class="btn full ghost" onclick="verLaudo()">📄 Ver / reimprimir laudo</button>`:`<div class="text-[11.5px] text-[#a8a29e]">👁 Visualização — a emissão fica com o técnico em campo.</div>`) : `<button class="btn full ${o.laudo?'ghost':''}" onclick="${o.laudo?'verLaudo()':'modoPmoc=true;render()'}">${o.laudo?'📄 Ver / reimprimir laudo':'📄 Gerar laudo PMOC'}</button>`}
   </div>`:''}
 
   <div class="card p-4 mb-3">
     <div class="font-sora font-bold text-[13.5px] mb-2">🧰 Materiais usados</div>
     ${o.materiais.length? o.materiais.map((m,i)=>`<div class="flex items-center justify-between py-1.5 border-b border-[#f3f1ea] last:border-0 text-[12.5px]"><span>${m.nome} × ${m.qtd}</span><b>${money(m.qtd*m.valor)}</b></div>`).join('') : '<div class="text-[12px] text-[#a8a29e] mb-2">Nenhum material ainda.</div>'}
-    <div class="flex gap-2 mt-3">
+    ${ro?'':`<div class="flex gap-2 mt-3">
       <select class="sel" id="matSel">${db.estoque.map(i=>`<option value="${i.id}">${i.nome} (${i.qtd} ${i.un})</option>`).join('')}</select>
       <input class="sel !w-[70px] shrink-0" id="matQtd" type="number" min="1" value="1">
       <button class="btn sm shrink-0" onclick="addMat()">+</button>
-    </div>
+    </div>`}
   </div>
 
   <div class="card p-4 mb-3">
     <div class="font-sora font-bold text-[13.5px] mb-2">📸 Fotos do serviço</div>
-    <input type="file" accept="image/*" multiple class="text-[12px]" onchange="addFotos(this)">
-    <div class="text-[11px] text-[#a8a29e] mt-1">${o.fotos.length? o.fotos.length+' foto(s): '+o.fotos.join(', ') : 'Antes e depois do serviço (protótipo: registra o nome do arquivo).'}</div>
+    ${ro?'':'<input type="file" accept="image/*" multiple class="text-[12px]" onchange="addFotos(this)">'}
+    <div class="text-[11px] text-[#a8a29e] mt-1">${o.fotos.length? o.fotos.length+' foto(s): '+o.fotos.join(', ') : (ro?'👁 Visualização.':'Antes e depois do serviço (protótipo: registra o nome do arquivo).')}</div>
   </div>
 
   <div class="card p-4 mb-3">
     <div class="font-sora font-bold text-[13.5px] mb-2">📝 Observações do técnico</div>
-    <textarea class="sel" rows="3" placeholder="Ex.: cliente relatou ruído na condensadora — revisar na próxima visita" oninput="setObs(this.value)">${o.obs||''}</textarea>
-    <div class="text-[11px] text-[#a8a29e] mt-1">Salva sozinho no aparelho e vai junto com a OS para o escritório.</div>
+    <textarea class="sel" rows="3" ${ro?'disabled':''} placeholder="Ex.: cliente relatou ruído na condensadora — revisar na próxima visita" oninput="setObs(this.value)">${o.obs||''}</textarea>
+    <div class="text-[11px] text-[#a8a29e] mt-1">${ro?'👁 Visualização — somente leitura.':'Salva sozinho no aparelho e vai junto com a OS para o escritório.'}</div>
   </div>
 
   <div class="card p-4 mb-4">
     <div class="font-sora font-bold text-[13.5px] mb-2">✍️ Assinatura do cliente</div>
-    <canvas id="assinatura" width="500" height="200"></canvas>
-    <div class="flex gap-2 mt-2">
+    ${ro?'<div class="text-center text-[12px] text-[#a8a29e] py-8 border border-dashed border-[#e0dcd3] rounded-xl">👁 Visualização da assinatura</div>':'<canvas id="assinatura" width="500" height="200"></canvas>'}
+    ${ro?'':`<div class="flex gap-2 mt-2">
       <button class="btn ghost sm" onclick="limparAss()">Limpar</button>
       <span class="text-[11px] text-[#78716c] self-center">${o.assinatura?'<span class="badge b-ok">assinada ✓</span>':'peça para o cliente assinar na tela'}</span>
-    </div>
+    </div>`}
   </div>
 
-  ${o.status==='em campo'?`
+  ${!ro&&o.status==='em campo'?`
   <button class="btn full mb-2 ${todas&&o.assinatura?'':'ghost'}" onclick="concluir()">
     ${todas&&o.assinatura?'✓ Concluir serviço':'Concluir ('+(faltam?faltam+' checklist pendente(s)':'')+(!o.assinatura?(faltam?' · ':'')+'falta assinatura':'')+')'}
   </button>`:''}
   <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, o escritório recebe o serviço na hora, tudo completo e assinado.</div>`;
 
-  initCanvas(o);
+  if(!ADM_VIEW) initCanvas(o);
 }
 
 function iniciar(){
+  if(soVer()) return;
   const o = db.ordens.find(x=>x.id===osId);
   o.status='em campo'; o.inicio = new Date().toISOString().slice(0,16);
   if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
   save(); render(); toast('Serviço iniciado ⏱');
 }
 function toggleChk(i){
+  if(soVer()) return;
   const o = db.ordens.find(x=>x.id===osId);
   o.checklist[i].done = !o.checklist[i].done;
   save(); render();
 }
 function addMat(){
+  if(soVer()) return;
   const o = db.ordens.find(x=>x.id===osId);
   const item = db.estoque.find(i=>i.id===$('matSel').value);
   const q = parseInt($('matQtd').value)||1;
@@ -269,11 +286,13 @@ function addMat(){
   save(); render(); toast(item.nome+' × '+q+' dado(s) baixa no estoque 🧰');
 }
 function addFotos(inp){
+  if(soVer()){ inp.value=''; return; }
   const o = db.ordens.find(x=>x.id===osId);
   for (const f of inp.files) o.fotos.push(f.name);
   save(); render(); toast(inp.files.length+' foto(s) anexada(s) 📸');
 }
 function setObs(v){
+  if(soVer()) return;
   const o = db.ordens.find(x=>x.id===osId);
   o.obs = v; save();
 }
@@ -291,6 +310,7 @@ function initCanvas(o){
 }
 function limparAss(){ const cv=$('assinatura'); ctx && ctx.clearRect(0,0,cv.width,cv.height); assinou=false; toast('Assinatura apagada'); }
 function concluir(){
+  if(soVer()) return;
   const o = db.ordens.find(x=>x.id===osId);
   const faltam = o.checklist.filter(x=>!x.done).length;
   if (faltam){ toast('Complete o checklist antes de concluir ('+faltam+' pendente(s))'); return; }
@@ -348,6 +368,7 @@ function vPmoc(){
   </div>`;
 }
 function salvarLaudo(){
+  if(soVer()) return;
   const o = db.ordens.find(x=>x.id===osId);
   if(!db.empresa?.cnpj || !db.empresa?.respCrea){ toast('O escritório precisa cadastrar a empresa e o responsável técnico na ADM'); return; }
   const eqs = db.equipamentos.filter(e=>e.clienteId===o.clienteId);

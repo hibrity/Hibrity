@@ -131,6 +131,7 @@ function seed(){
       respNome:'Eng. João Prado',
       respCrea:'CREA-PR 25.000',
       respArt:'ART 2026/1234',
+      senhaApp:'uniger123',
     },
   };
   localStorage.setItem(DB, JSON.stringify(d));
@@ -140,6 +141,7 @@ function seed(){
 let db = load() || seed();
 if (!db.empresa) db.empresa = seed().empresa;
 if (db.empresa && !('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; }
+if (db.empresa && !('senhaApp' in db.empresa)){ db.empresa.senhaApp='uniger123'; }
 let tab = 'dash';
 let osNum = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
 
@@ -215,7 +217,7 @@ function vDash(){
     </div>
   </div>
   <div class="flex flex-wrap gap-4 mt-6 text-[12px] font-bold">
-    <a class="text-[#78716c] hover:text-amber-700" href="/ar/tecnico.html">📱 App de Campo</a>
+    <a class="text-[#78716c] hover:text-amber-700" href="/ar/tecnico.html?adm">📱 App de Campo (visualizar)</a>
     <a class="text-[#78716c] hover:text-amber-700" href="/">← Site Uniger</a>
   </div>`;
 }
@@ -335,12 +337,15 @@ function vEmpresa(){
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Endereço</label>
     <input class="sel mb-2" id="ezEnd" value="${e.endereco||''}">
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">E-mail</label>
-    <input class="sel mb-4" id="ezEmail" value="${e.email||''}">
+    <input class="sel mb-2" id="ezEmail" value="${e.email||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Senha de edição do app de campo</label>
+    <input class="sel mb-2" id="ezSenhaApp" value="${e.senhaApp||''}">
+    <div class="text-[11px] text-[#a8a29e] mb-4">Quem abre o app pelo Dashboard vê tudo, mas só consegue alterar algo digitando esta senha.</div>
     <button class="btn full" onclick="salvarEmpresa()">💾 Salvar dados da empresa</button>
   </div>`;
 }
 function salvarEmpresa(){
-  db.empresa = { razao:$('ezRazao').value.trim(), fantasia:$('ezFantasia').value.trim(), cnpj:$('ezCnpj').value.trim(), respNome:$('ezRespNome').value.trim(), respCrea:$('ezRespCrea').value.trim(), respArt:$('ezRespArt').value.trim(), fone:$('ezFone').value.trim(), endereco:$('ezEnd').value.trim(), email:$('ezEmail').value.trim() };
+  db.empresa = { razao:$('ezRazao').value.trim(), fantasia:$('ezFantasia').value.trim(), cnpj:$('ezCnpj').value.trim(), respNome:$('ezRespNome').value.trim(), respCrea:$('ezRespCrea').value.trim(), respArt:$('ezRespArt').value.trim(), fone:$('ezFone').value.trim(), endereco:$('ezEnd').value.trim(), email:$('ezEmail').value.trim(), senhaApp:$('ezSenhaApp').value.trim()||'uniger123' };
   save(); render(); toast('Dados da empresa salvos — já valem para todos os laudos e OS ✓');
 }
 
