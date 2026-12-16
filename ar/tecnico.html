@@ -153,7 +153,17 @@ let modoPmoc = false;
 
 function chipPapel(){
   const t = papel();
-  return `<div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge ${t==='tecnico'?'b-ok':'b-alerta'}">${t==='tecnico'?'👨‍🔧 Técnico — edição liberada':'🏢 ADM — somente visualização'}</div>`;
+  if (t==='tecnico'){
+    return `<button onclick="desvincular()" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-ok">👨‍🔧 Técnico — edição liberada · ✕ sair</button>`;
+  }
+  return `<div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-alerta">🏢 ADM — somente visualização</div>`;
+}
+function desvincular(){
+  if (!confirm('Sair do modo técnico neste aparelho? O app volta para visualização.')) return;
+  devTec = null;
+  try{ localStorage.removeItem(BIND); }catch(e){}
+  tecId = null; osId = null;
+  render(); toast('Aparelho desvinculado — modo visualização');
 }
 function render(){
   if (modoPmoc && osId){ vPmoc(); }

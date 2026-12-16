@@ -309,7 +309,7 @@ function vEquipe(){
       <div class="font-sora font-bold text-[14px]">${t.nome}</div>
       <div class="text-[11.5px] text-[#78716c] mt-0.5">${t.esp} · ${t.fone}</div>
       <div class="flex items-center justify-between mt-3"><span class="badge b-agendada">${n} OS na fila</span>
-      <a class="text-[12px] font-bold text-amber-600" href="/ar/tecnico.html?tec=${encodeURIComponent(t.nome)}">📱 abrir app de campo →</a></div>
+      <button class="text-[12px] font-bold text-amber-600" onclick="copiarLinkTec('${t.nome}')">🔗 copiar link do técnico</button></div>
     </div>`;
   }).join('')}</div>`;
 }
@@ -465,6 +465,12 @@ function novoTecnico(){
     <label>Telefone</label><input id="tFone" placeholder="(41) 9...">
     <label>Especialidade</label><input id="tEsp" placeholder="Instalação, PMOC, corretiva…">
     <div class="text-center mt-5"><button class="btn" onclick="criarTecnico()">Salvar</button></div>`);
+}
+function copiarLinkTec(nome){
+  const url = location.origin + '/ar/tecnico.html?tec=' + encodeURIComponent(nome);
+  const aviso = () => toast('Link copiado — envie por WhatsApp para '+nome.split(' ')[0]+' ✓');
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(aviso).catch(()=>prompt('Copie o link do técnico:', url)); }
+  else prompt('Copie o link do técnico:', url);
 }
 function criarTecnico(){
   const n=$('tNome').value.trim(); if(!n){toast('Digite o nome');return;}
