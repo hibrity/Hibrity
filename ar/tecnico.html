@@ -122,31 +122,62 @@ const cliente = id => db.clientes.find(c=>c.id===id) || {nome:'—',endereco:'',
 function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
 
 const params = new URLSearchParams(location.search);
-let ADM_VIEW = params.has('adm');
-const BIND = 'uniger_tec_dev';
-let devTec = null;
-try { devTec = JSON.parse(localStorage.getItem(BIND)||'null'); } catch(e){ devTec = null; }
-if (params.get('tec')){
-  const tt = db.tecnicos.find(t=>t.nome===params.get('tec'));
-  if (tt){ devTec = {id:tt.id}; try{ localStorage.setItem(BIND, JSON.stringify(devTec)); }catch(e){} }
-}
+let papelAtual = params.has('adm') ? 'adm' : null;
+let admLib = false;
 const PERMISSOES = {
   tecnico: ['ver','os.iniciar','os.concluir','checklist.toggle','materiais.add','fotos.add','obs.editar','assinatura','laudo.emitir'],
-  adm: ['ver'],
 };
-function papel(){ return (!ADM_VIEW && !!devTec && devTec.id===tecId) ? 'tecnico' : 'adm'; }
-function tem(perm){ return PERMISSOES[papel()].includes(perm); }
+function papel(){ return papelAtual || 'adm'; }
+function tem(perm){
+  if (papel()==='tecnico') return PERMISSOES.tecnico.includes(perm);
+  return admLib && PERMISSOES.tecnico.includes(perm);
+}
 function podeEditar(){ return tem('os.concluir'); }
 function bannerVer(){
-  const msg = papel()==='adm' ? 'Acesso da ADM — somente visualização, sem permissão de edição em campo' : 'Visualização — abra pelo seu link pessoal para editar';
-  return `<div class="card p-3 mb-3" style="border-color:#f59e0b"><div class="text-[12px] font-bold text-[#92400e]">👁 ${msg}</div></div>`;
+  const s = db.solicitacao;
+  let corpo;
+  if (admLib){
+    corpo = `<div class="text-[12px] font-bold text-[#065f46]">✓ Permissão do técnico ativa nesta visita — edição liberada</div>`;
+  } else if (s && s.status==='pendente'){
+    corpo = `<div class="text-[12px] font-bold text-[#92400e]">⏳ Pedido enviado — aguardando o técnico permitir no app dele</div>`;
+  } else {
+    corpo = `<div class="text-[12px] font-bold text-[#92400e]">👁 Acesso do escritório — somente visualização</div>
+      <button class="btn full mt-2" onclick="pedirPermissao()">📩 Solicitar permissão ao técnico para editar</button>`;
+  }
+  return `<div class="card p-3 mb-3" style="border-color:#f59e0b">${corpo}</div>`;
 }
 function semEdit(perm){
   if (tem(perm)) return false;
-  toast(papel()==='adm' ? '🏢 Acesso da ADM — somente visualização, sem edição em campo' : 'Sem permissão para esta ação');
+  toast(papel()==='adm' && !admLib ? '🏢 Somente visualização — peça permissão ao técnico' : 'Sem permissão para esta ação');
   return true;
 }
-let tecId = params.get('tec') ? (db.tecnicos.find(t=>t.nome===params.get('tec'))||{}).id : null;
+function pedirPermissao(){
+  if (admLib) return;
+  if (db.solicitacao && db.solicitacao.status==='pendente'){ toast('Pedido já enviado — aguardando o técnico'); return; }
+  db.solicitacao = { status:'pendente', quando: new Date().toLocaleString('pt-BR') };
+  save(); render(); toast('📩 Pedido enviado — o técnico precisa permitir no app dele');
+}
+function permitir(){
+  db.solicitacao = { status:'autorizada', quando: new Date().toLocaleString('pt-BR') };
+  save(); render(); toast('✓ Permissão enviada ao escritório');
+}
+function negar(){
+  db.solicitacao = { status:'negada', quando: new Date().toLocaleString('pt-BR') };
+  save(); render(); toast('Pedido do escritório negado');
+}
+function encerrarPermissao(){ admLib = false; render(); toast('Permissão encerrada — volta a somente visualização'); }
+function checkPerm(){
+  const s = (load()||{}).solicitacao;
+  if (!s) return;
+  if (papel()==='adm' && !admLib && s.status==='autorizada'){
+    db.solicitacao = null; save(); admLib = true; render(); toast('✓ O técnico permitiu a edição');
+  } else if (papel()==='adm' && s.status==='negada'){
+    db.solicitacao = null; save(); render(); toast('O técnico negou o pedido');
+  }
+}
+document.addEventListener('click', ()=>{ if (papel()==='adm') checkPerm(); });
+document.addEventListener('visibilitychange', ()=>{ if (papel()==='adm') checkPerm(); });
+let tecId = null;
 let osId = null;
 let desenho = false, ctx = null, assinou = false;
 let modoPmoc = false;
@@ -154,51 +185,72 @@ let modoPmoc = false;
 function chipPapel(){
   const t = papel();
   if (t==='tecnico'){
-    return `<button onclick="desvincular()" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-ok">👨‍🔧 Técnico — edição liberada · ✕ sair</button>`;
+    return `<button onclick="sair()" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-ok">👨‍🔧 Técnico — edição liberada · ✕ sair</button>`;
+  }
+  if (admLib){
+    return `<button onclick="encerrarPermissao()" style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-alerta">🏢 ADM — permissão do técnico ativa · ✕ encerrar</button>`;
   }
   return `<div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:60;white-space:nowrap" class="badge b-alerta">🏢 ADM — somente visualização</div>`;
 }
-function desvincular(){
-  if (!confirm('Sair do modo técnico neste aparelho? O app volta para visualização.')) return;
-  devTec = null;
-  try{ localStorage.removeItem(BIND); }catch(e){}
-  tecId = null; osId = null;
-  render(); toast('Aparelho desvinculado — modo visualização');
-}
 function render(){
+  checkPerm();
   if (modoPmoc && osId){ vPmoc(); }
   else {
     const app = $('app');
-    if (!tecId){
-      app.innerHTML = `
-      <div class="card p-6 text-center">
-        <div class="text-[34px]">📱</div>
-        <h1 class="font-sora font-extrabold text-[18px] mt-2">App de Campo</h1>
-        <p class="text-[13px] text-[#78716c] mt-1 mb-5">Quem está em campo hoje?</p>
-        <select class="sel" id="selTec" onchange="entrar(this.value)">
-          <option value="">Escolher técnico…</option>
-          ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
-        </select>
-        <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
-      </div>`;
-    }
+    if (papel()==='adm' && !tecId){ vAdmEscolha(); }
+    else if (!tecId){ vSelecao(); }
     else if (!osId){ vAgenda(); }
     else { vExecucao(); }
   }
   $('app').innerHTML += chipPapel();
 }
-function entrar(id){ if(!id) return; tecId=id; osId=null; render(); }
+function vSelecao(){
+  $('app').innerHTML = `
+  <div class="card p-6 text-center">
+    <div class="text-[34px]">📱</div>
+    <h1 class="font-sora font-extrabold text-[18px] mt-2">App de Campo</h1>
+    <p class="text-[13px] text-[#78716c] mt-1 mb-5">Quem está em campo hoje?</p>
+    <select class="sel" id="selTec" onchange="entrar(this.value)">
+      <option value="">Escolher técnico…</option>
+      ${db.tecnicos.map(t=>`<option value="${t.id}">${t.nome} — ${t.esp}</option>`).join('')}
+    </select>
+    <button class="btn ghost full mt-4" onclick="verEscritorio()">👁 Ver apenas (escritório)</button>
+    <div class="text-[11.5px] text-[#a8a29e] mt-4 leading-relaxed">O escritório entra aqui só para <b>ver</b> — para editar, precisa da permissão do técnico. 📲 <b class="text-[#57534e]">Instale no celular:</b> abra este site no Chrome e toque em <b>“Adicionar à tela inicial”</b>. O app abre em tela cheia e <b>funciona até sem internet</b> — os serviços ficam salvos no aparelho e sincronizam com o escritório quando o sinal volta.</div>
+  </div>`;
+}
+function vAdmEscolha(){
+  $('app').innerHTML = `
+  <div class="card p-6 text-center">
+    <div class="text-[34px]">🏢</div>
+    <h1 class="font-sora font-extrabold text-[18px] mt-2">Visualização do escritório</h1>
+    <p class="text-[13px] text-[#78716c] mt-1 mb-5">Escolha o técnico para ver a agenda — somente leitura. Para editar, toque em “📩 Solicitar permissão”.</p>
+    ${db.tecnicos.map(t=>`<button class="btn ghost full mt-2" onclick="verAgenda('${t.id}')">👁 ${t.nome} — ${t.esp}</button>`).join('')}
+    <button class="btn ghost sm mt-4" onclick="sair()">← Voltar</button>
+  </div>`;
+}
+function entrar(id){ if(!id) return; papelAtual='tecnico'; tecId=id; osId=null; render(); }
+function verEscritorio(){ papelAtual='adm'; tecId=null; osId=null; render(); }
+function verAgenda(id){ if(!id) return; papelAtual='adm'; tecId=id; osId=null; render(); }
 
 function vAgenda(){
   const minhas = db.ordens.filter(o=>o.tecId===tecId && ['agendada','em campo'].includes(o.status)).sort((a,b)=>(a.data||'').localeCompare(b.data||''));
   const t = db.tecnicos.find(x=>x.id===tecId);
+  const pedido = (papel()==='tecnico' && db.solicitacao && db.solicitacao.status==='pendente') ? `
+  <div class="card p-4 mb-3" style="border-color:#f59e0b">
+    <div class="text-[12px] font-bold text-[#92400e]">🏢 O escritório pediu permissão para editar neste app.</div>
+    <div class="flex gap-2 mt-3">
+      <button class="btn full" onclick="permitir()">✓ Permitir</button>
+      <button class="btn ghost full" onclick="negar()">✕ Negar</button>
+    </div>
+  </div>` : '';
   $('app').innerHTML = `
-  ${papel()!=='tecnico'?bannerVer():''}
+  ${papel()==='adm'?bannerVer():''}
   <div class="flex items-center justify-between mb-4">
-    <div><div class="font-sora font-extrabold text-[17px]">Olá, ${t.nome.split(' ')[0]} 👋</div>
-    <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na sua agenda</div></div>
+    <div><div class="font-sora font-extrabold text-[17px]">${papel()==='tecnico'?'Olá, '+t.nome.split(' ')[0]+' 👋':'👁 Agenda de '+t.nome.split(' ')[0]}</div>
+    <div class="text-[12px] text-[#78716c]">${minhas.length} serviço(s) na agenda</div></div>
     <button class="btn ghost sm" onclick="sair()">Trocar</button>
   </div>
+  ${pedido}
   ${minhas.length? minhas.map(o=>{    const c = cliente(o.clienteId);
     return `<div class="card p-4 mb-3" onclick="abrirOS('${o.id}')">
       <div class="flex items-center justify-between gap-2">
@@ -214,13 +266,13 @@ function vAgenda(){
 }
 
 function abrirOS(id){ osId=id; assinou=false; modoPmoc=false; render(); }
-function sair(){ tecId=null; osId=null; render(); }
+function sair(){ osId=null; if (papel()==='tecnico'){ papelAtual=null; tecId=null; } else { tecId=null; } render(); }
 
 function vExecucao(){
   const o = db.ordens.find(x=>x.id===osId);
   const c = cliente(o.clienteId);
   if (!o.checklist.length) o.checklist = CHECKLISTS[o.tipo].map(t=>({t,done:false}));
-  const ro = papel()!=='tecnico';
+  const ro = !podeEditar();
   const todas = o.checklist.every(x=>x.done);
   const faltam = o.checklist.filter(x=>!x.done).length;
   $('app').innerHTML = `
@@ -288,7 +340,7 @@ function vExecucao(){
   </button>`:''}
   <div class="text-center text-[11px] text-[#a8a29e] mb-4">Ao concluir, o escritório recebe o serviço na hora, tudo completo e assinado.</div>`;
 
-  if(papel()==='tecnico') initCanvas(o);
+  if(podeEditar()) initCanvas(o);
 }
 
 function iniciar(){

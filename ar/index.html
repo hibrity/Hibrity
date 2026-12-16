@@ -302,14 +302,13 @@ function vContratos(){
 }
 
 function vEquipe(){
-  return `<div class="text-[11.5px] text-[#a8a29e] mb-3">Envie a cada técnico o link pessoal dele (📱) — é ele que libera a edição no aparelho do técnico. Quem abrir o app por outro caminho só visualiza (ou destrava com a senha/código).</div><div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+  return `<div class="text-[11.5px] text-[#a8a29e] mb-3">Cada técnico abre o app de campo (<a class="underline text-amber-700" href="/ar/tecnico.html">📱 hibrity.com/ar/tecnico</a>) e escolhe o próprio nome para entrar editando. Se o escritório abrir o app, só visualiza — e precisa pedir permissão ao técnico para editar.</div><div class="grid grid-cols-1 md:grid-cols-3 gap-3">
   ${db.tecnicos.map(t=>{
     const n = db.ordens.filter(o=>o.tecId===t.id && ['agendada','em campo','aberta'].includes(o.status)).length;
     return `<div class="card p-4">
       <div class="font-sora font-bold text-[14px]">${t.nome}</div>
       <div class="text-[11.5px] text-[#78716c] mt-0.5">${t.esp} · ${t.fone}</div>
-      <div class="flex items-center justify-between mt-3"><span class="badge b-agendada">${n} OS na fila</span>
-      <button class="text-[12px] font-bold text-amber-600" onclick="copiarLinkTec('${t.nome}')">🔗 copiar link do técnico</button></div>
+      <div class="mt-3"><span class="badge b-agendada">${n} OS na fila</span></div>
     </div>`;
   }).join('')}</div>`;
 }
@@ -465,12 +464,6 @@ function novoTecnico(){
     <label>Telefone</label><input id="tFone" placeholder="(41) 9...">
     <label>Especialidade</label><input id="tEsp" placeholder="Instalação, PMOC, corretiva…">
     <div class="text-center mt-5"><button class="btn" onclick="criarTecnico()">Salvar</button></div>`);
-}
-function copiarLinkTec(nome){
-  const url = location.origin + '/ar/tecnico.html?tec=' + encodeURIComponent(nome);
-  const aviso = () => toast('Link copiado — envie por WhatsApp para '+nome.split(' ')[0]+' ✓');
-  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(aviso).catch(()=>prompt('Copie o link do técnico:', url)); }
-  else prompt('Copie o link do técnico:', url);
 }
 function criarTecnico(){
   const n=$('tNome').value.trim(); if(!n){toast('Digite o nome');return;}

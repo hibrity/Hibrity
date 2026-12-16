@@ -1,5 +1,5 @@
 /* ClimaTec — App de Campo: cache para funcionar offline */
-const CACHE = 'climatec-v4';
+const CACHE = 'climatec-v5';
 const APP = [
   '/ar/tecnico.html',
   '/ar/manifest.json',
