@@ -133,7 +133,9 @@ function seed(){
       fone:'(41) 3000-1000',
       endereco:'R. dos Instaladores, 150 — Curitiba/PR',
       email:'contato@climatec.com.br',
-      crea:'CREA-PR 25.000',
+      respNome:'Eng. João Prado',
+      respCrea:'CREA-PR 25.000',
+      respArt:'ART 2026/1234',
     },
   };
   localStorage.setItem(DB, JSON.stringify(d));
@@ -142,6 +144,7 @@ function seed(){
 
 let db = load() || seed();
 if (!db.empresa) db.empresa = seed().empresa;
+if (db.empresa && !('respNome' in db.empresa)){ db.empresa.respNome=''; db.empresa.respCrea=''; db.empresa.respArt=''; }
 let tab = 'dash';
 let osNum = db.ordens.reduce((m,o)=>Math.max(m,o.num),1000) + 1;
 
@@ -343,8 +346,12 @@ function vEmpresa(){
     <input class="sel mb-2" id="ezFantasia" value="${e.fantasia||''}">
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CNPJ</label>
     <input class="sel mb-2" id="ezCnpj" placeholder="00.000.000/0000-00" value="${e.cnpj||''}">
-    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CREA da empresa</label>
-    <input class="sel mb-2" id="ezCrea" value="${e.crea||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Responsável técnico — nome</label>
+    <input class="sel mb-2" id="ezRespNome" placeholder="Eng./Tec. responsável legal pela empresa" value="${e.respNome||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">CREA do responsável técnico</label>
+    <input class="sel mb-2" id="ezRespCrea" value="${e.respCrea||''}">
+    <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">ART do responsável técnico</label>
+    <input class="sel mb-2" id="ezRespArt" value="${e.respArt||''}">
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Telefone</label>
     <input class="sel mb-2" id="ezFone" value="${e.fone||''}">
     <label class="text-[10.5px] font-bold text-[#a8a29e] uppercase tracking-wider">Endereço</label>
@@ -355,7 +362,7 @@ function vEmpresa(){
   </div>`;
 }
 function salvarEmpresa(){
-  db.empresa = { razao:$('ezRazao').value.trim(), fantasia:$('ezFantasia').value.trim(), cnpj:$('ezCnpj').value.trim(), crea:$('ezCrea').value.trim(), fone:$('ezFone').value.trim(), endereco:$('ezEnd').value.trim(), email:$('ezEmail').value.trim() };
+  db.empresa = { razao:$('ezRazao').value.trim(), fantasia:$('ezFantasia').value.trim(), cnpj:$('ezCnpj').value.trim(), respNome:$('ezRespNome').value.trim(), respCrea:$('ezRespCrea').value.trim(), respArt:$('ezRespArt').value.trim(), fone:$('ezFone').value.trim(), endereco:$('ezEnd').value.trim(), email:$('ezEmail').value.trim() };
   save(); render(); toast('Dados da empresa salvos — já valem para todos os laudos e OS ✓');
 }
 
@@ -393,8 +400,9 @@ function verLaudoADM(id){
     <div class="text-[12.5px] text-[#57534e] leading-relaxed">
       <b>${c.nome}</b> · ${c.endereco}<br>
       Lei 13.589/2018 · emitido em ${L.gerado.split('-').reverse().join('/')}<br><br>
-      <b>Empresa:</b> ClimaTec — CNPJ ${L.cnpj}<br>
-      <b>Técnico responsável:</b> ${t.nome} — CREA ${L.crea}${L.art?' · ART '+L.art:''}<br><br>
+      <b>Empresa:</b> ${db.empresa?.fantasia||'—'} — CNPJ ${L.cnpj}<br>
+      <b>Responsável técnico:</b> ${L.resp?.nome||db.empresa?.respNome||'—'} — ${(L.resp?.crea)||db.empresa?.respCrea||'—'}${(L.resp?.art)||db.empresa?.respArt?' · ART '+(L.resp?.art||db.empresa?.respArt):''}<br>
+      <b>Executor em campo:</b> ${t.nome}<br><br>
       <table style="width:100%;border-collapse:collapse;font-size:11.5px">
         <tr><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">Equipamento</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">T. insufl.</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">T. retorno</th><th style="text-align:left;padding:4px;border-bottom:1px solid #eceae4">Produto</th></tr>${rows}
       </table>
